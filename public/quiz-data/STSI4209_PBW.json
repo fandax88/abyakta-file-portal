@@ -1,0 +1,1605 @@
+{
+  "id": "STSI4209_PBW",
+  "code": "STSI4209",
+  "altCode": "MSIM4309",
+  "title": "Pemrograman Berbasis Web",
+  "sks": "3 SKS",
+  "examType": "pg_uraian",
+  "badge": "55 PG + 5 Uraian",
+  "reference": "BMP STSI4209 / MSIM4309 Pemrograman Berbasis Web (Lutfi Gani Al Achmad /",
+  "summary": "Fokus UAS mencakup fondasi HTML5, CSS3, JavaScript client-side & debugging browser (Modul 1-3 / Inisiasi 1-4), inti Vue.js: Declarative Rendering (Mustaches, v-text, v-html), Conditional (v-if/v-else-if/v-else/v-show), Data Binding (v-bind one-way vs v-model two-way), Computed vs Methods, Watcher dengan kata kunci this (Modul 4-6 / Inisiasi 5-9), Array zero-based vs name-based & v-for, Filter built-in String & Event Handling v-on mouse/keyboard (Modul 7 / Inisiasi 10-11), Vue Components (template multiline backtick, single root element, data function, this.$parent, <slot>, props) serta Canvas/Animasi dan Database MySQL/PHP/XAMPP/HTTP Request Axios & Fetch JSON pada studi kasus SITTA UT (Modul 8-9 / Inisiasi 12 & RAT Tutorial 13-15). Disusun langsung dari seluruh berkas materi mentah (PDF/PPT/PPTX Modul & Materi Inisiasi) serta pola Latihan Mandiri (LM) resmi Universitas Terbuka sebagai sarana belajar kilat menjelang UAS.",
+  "cheatSheetTitle": "Cheat Sheet Hafalan Kilat",
+  "cheatSheet": [
+    {
+      "topic": "Inisiasi 1 / Modul 1: Website & HTML",
+      "content": "Website = sekumpulan halaman web saling berhubungan yang diakses online; manfaat: sumber informasi, promosi, tampil profesional, meningkatkan bisnis, menuangkan ide. Penemu HTML: Sir Timothy John Berners-Lee (1991 diskusi terbuka, 1992 dibuat, 1993 HTML 1, 1994 konferensi pertama, 1995 HTML 2, 1997 HTML 3.3 & 4, 1998 XML, 2000 XHTML, 2014 HTML 5). Struktur dasar: <!DOCTYPE html>, <head> (<meta>, <title>), <body>. Bagian dokumen: Element (bersarang & kosong), Tag (<...>...</...>), Attribute (nama attribute=nilai attribute). Elemen utama: _ _ <b>/<strong>, <i>, <u>, <br>, <a>, <img>, <h1>-<h3>, <p>, <sub>, <sup>, <ol>, <ul>, <meter>, <table>/<tr>/<td>, serta <form> (<input> dengan atribut name & type: text, password, radio, checkbox, date, submit; <select>/<option>; <textarea>)."
+    },
+    {
+      "topic": "Inisiasi 2 / Modul 2: CSS & JavaScript Dasar",
+      "content": "CSS (Cascading Style Sheets) diciptakan Håkon Wium Lie (1994) untuk tata letak dan memperindah tampilan. 3 cara penulisan CSS: Inline, Internal (<style>), Eksternal (<link>). 4 bagian aturan CSS: Selector, Declaration, Property, Value. JavaScript diciptakan Brendan Eich (1995), bersifat client-side (front-end) yang dieksekusi di browser; 3 cara penulisan: Inline, Internal (on-page), Eksternal. Sintaks dasar JS: function, edit DOM, output, comment, variables, data type, object, string, array, operator (arithmetic, bitwise, comparison), loop (for, while, do-while, break, continue)."
+    },
+    {
+      "topic": "Pengayaan NTU: Debugging & Karakteristik JS",
+      "content": "Buka Web Development Tools/Debugger dengan F12 (Inspect Element). Jika perubahan kode JS tidak tereksekusi akibat cache browser, lakukan Hard Refresh: Ctrl+F5 (Windows) atau Cmd+Shift+R (Mac Chrome/Firefox) / Opt+Cmd+E lalu Cmd+R (Safari). Output debugging: console.log() (terbaik, seperti System.out.println() Java / printf() C), document.write() (menulis langsung ke halaman), alert() (hindari untuk debugging rutin karena memblokir interaksi pengguna). Aturan JS: case-sensitive, pernyataan diakhiri ';', whitespace ekstra diabaikan, dan bersifat Interpreter (baris sebelum error tetap berjalan lalu berhenti mendadak saat menemui error, berbeda dari C/C++ yang compiled)."
+    },
+    {
+      "topic": "Inisiasi 3-4 / Modul 3: Praktikum Unit 1 & SITTA Tugas 1",
+      "content": "Alat Praktikum Unit 1: Code Editor (Notepad++, VS Code) dan Web Browser (Microsoft Edge, Mozilla Firefox). Latihan meliputi KB 2 (HTML), KB 3 (CSS selector/property/value), KB 4 (JS looping & logika). Studi kasus SITTA Tugas 1 (tanpa back-end, data dummy dari js/data.js): login.html (validasi email/password dengan alert error + modal box Lupa Password & Daftar), dashboard.html (navigasi menu + greeting berbasis local time Date), tracking (cari Nomor DO -> tampilkan Nama Mahasiswa, Status Pengiriman, ekspedisi, tanggal kirim, paket, total bayar), dan stok.html (render dinamis konstanta dataBahanAjar + tambah baris via JS DOM)."
+    },
+    {
+      "topic": "Inisiasi 5 / Modul 4: Vue.js, Menampilkan Data & Conditional",
+      "content": "Vue.js (dibaca 'vyuu'/'viuu') diciptakan Evan You (2014, open source), framework JavaScript progresif berfokus pada layer View dalam pendekatan MVC (Model-View-Controller). Organisasi file dasar Modul 4: vue.min.js, index.html, app.js (apps.js), style.css. Menampilkan data: Mustaches ({{ ekspresi }} / Declarative Rendering), directive v-text (menimpa teks elemen), directive v-html (merender string berisi tag HTML seperti catatanHTML). Conditional: v-if, v- else-if, v-else (menambah/menghapus node dari DOM sesuai kondisi) vs v-show (elemen tetap di DOM, hanya mengubah CSS display: none)."
+    },
+    {
+      "topic": "Inisiasi 6 / Modul 5 KB 1: Data Binding (v-bind & v-model)",
+      "content": "Data binding = proses mengaitkan atau sinkronisasi antara data (model JS) dan objek data tampilan (HTML/DOM). One-way data binding menggunakan directive v-bind (shorthand ':'): aliran satu arah dari data ke atribut HTML, misal v-bind:src pada <img>, v-bind:class untuk class dinamis, dan v-bind:style untuk inline CSS. Two-way data binding menggunakan directive v-model pada elemen input form (<input>, <select>, <textarea>): perubahan nilai oleh pengguna di DOM langsung memperbarui state data dan sebaliknya."
+    },
+    {
+      "topic": "Inisiasi 7 / Modul 5 KB 2-3: Computed Property vs Methods Property",
+      "content": "Keduanya adalah fasilitas Vue untuk menangani lebih dari satu expression. Computed property mampu menangkap & mengolah data dari v-model (input text, password, radio, date). Perbedaan kunci: Computed property dijalankan otomatis secara reaktif saat dependensi berubah tanpa event klik serta memiliki mekanisme caching (tidak recompute ulang jika dependensi tetap — penting untuk filter stok SITTA). Methods property baru dieksekusi ketika dipicu (di-trigger) oleh event/aksi tertentu (seperti klik tombol) dan selalu dijalankan ulang setiap kali dipanggil."
+    },
+    {
+      "topic": "Inisiasi 8-9 / Modul 6: Watcher & Praktikum Unit-2",
+      "content": "Watcher (watch property) digunakan Vue untuk merespons perubahan suatu data berdasarkan data lain (cocok untuk efek samping, validasi asinkron, atau dependent options seperti reset kategori saat UPBJJ berubah). Watcher dapat mengakses setter atau getter properti data secara langsung menggunakan kata kunci 'this'. Praktikum Unit-2 (Inisiasi 9, Latihan 1-11) mempraktikkan hirarki file (index.html, app.js, style.css) mencakup Mustaches vs v-text (Latihan 1), v- html, v-bind, v-model, setter/getter, computed, methods, dan watcher."
+    },
+    {
+      "topic": "Inisiasi 10 / Modul 7 KB 1: Tipe Data, Array & v-for",
+      "content": "Tipe data umum JavaScript (Modul 7): String, Number, Boolean. Array adalah variabel spesial yang dapat menampung beberapa nilai dari berbagai tipe data; di JavaScript, tipe data array adalah 'object'. Dua pola pengindeksan: Zero-based number index (array numerik dimulai dari indeks 0, misal arr[0]) dan Name-based index (akses via nama key/properti pada Object / Object Array). Directive v-for digunakan untuk list rendering pada Array (v-for='(item, index) in daftar') maupun Object (v-for='(value, key, index) in objek')."
+    },
+    {
+      "topic": "Inisiasi 11 / Modul 7 KB 2-3: Filter & Event Handling",
+      "content": "Filter adalah fasilitas Vue.js untuk memformat/mengubah tampilan teks; filter TIDAK mengubah nilai data asli, melainkan hanya memengaruhi keluaran (output). Fungsi built-in JS pada filters property (Modul 7 Hal 7.28): toUpperCase(), toLowerCase(), charAt(index), slice(), replace(), dan split(). Event Handling menangani aksi event listener dari perangkat input eksternal (mouse, keyboard, pentab, dsb.) menggunakan directive v-on (shorthand '@'): Mouse event (@click, @mouseover/@mouseenter untuk tooltip) dan Keyboard event (@keyup.enter untuk simpan/cari, @keyup.esc untuk reset)."
+    },
+    {
+      "topic": "Inisiasi 12 / Modul 8 KB 1: Vue Components, Template, Slot & Props",
+      "content": "Vue Component adalah Vue instance yang dapat dipakai berulang kali sebagai custom element (penamaan kebab- case, misal Vue.component('ba-stock-table', ...)) tanpa opsi spesial root 'el'. Aturan Vue Template Multiline: (1) wajib single root element (bungkus dalam satu elemen seperti <div>), (2) gunakan backtick (`) di kiri angka 1 sebagai pembatas string multiline (bukan petik tunggal/ganda). Data property pada component wajib berupa fungsi JavaScript yang me-return objek (terisolasi per komponen); akses ke data root menggunakan 'this.$parent'. Elemen <slot></slot> melewatkan konten ke dalam template komponen. Props (format dasar props: ['attr1', 'attr2']) menyediakan atribut custom element untuk nilai default, validasi, dan pemeriksaan nilai."
+    },
+    {
+      "topic": "RAT Tutorial 13-15 / Modul 8- 9: Canvas, Animasi, Database & Fetch/Axios",
+      "content": "Modul 8 KB 2-3 (RAT Tutorial 13): HTML5 Canvas dengan fungsi gambar rect, line, dan arc; serta animasi menggunakan class animasi dan @keyframes. Modul 9 KB 1 (RAT Tutorial 14): Database, DBMS, SQL, MySQL, lingkungan server lokal PHP + Apache dalam paket XAMPP, pengelolaan tabel/struktur/tipe data/Query SQL melalui phpMyAdmin, serta komunikasi HTTP Request menggunakan Axios. Penerapan Tugas 3 SITTA: refaktor menjadi arsitektur Vue Component & Template modular (js/components/, templates/, services/api.js menggunakan Fetch API ke data/dataBahanAjar.json, routing tab state: 'stok' | 'tracking' | 'order')."
+    }
+  ],
+  "multipleChoice": [
+    {
+      "number": 1,
+      "modul": "Inisiasi 1 / Modul 1",
+      "modulGroup": "Modul 1",
+      "question": "Berdasarkan BMP MSIM4309 Modul 1, fitur bawaan pada web browser yang digunakan pengembang untuk memeriksa struktur kode HTML dan tampilan CSS suatu halaman web secara langsung adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "Inspect Element"
+        },
+        {
+          "key": "B",
+          "text": "Address Bar"
+        },
+        {
+          "key": "C",
+          "text": "Landing Page"
+        },
+        {
+          "key": "D",
+          "text": "Search Engine Optimization"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Kode HTML sebuah website dapat dilihat langsung melalui fitur 'Inspect Element' pada web browser, sementara Address Bar hanya tempat menuliskan alamat web [Inisiasi 1 Hal 5-6; Modul 1 Hal 1.6-1.9].",
+      "citation": ""
+    },
+    {
+      "number": 2,
+      "modul": "Inisiasi 1 / Modul 1",
+      "modulGroup": "Modul 1",
+      "question": "Tokoh penemu HTML sekaligus urutan linimasa peluncuran versi HTML yang tepat sesuai materi Modul 1 adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "Brendan Eich; HTML 1 (1992), HTML 2 (1994), HTML 5 (2010)"
+        },
+        {
+          "key": "B",
+          "text": "Sir Timothy John Berners-Lee; HTML 1 (1993), HTML 2 (1995), HTML 5 (2014)"
+        },
+        {
+          "key": "C",
+          "text": "Håkon Wium Lie; HTML 1 (1991), XHTML (1997), HTML 5 (2012)"
+        },
+        {
+          "key": "D",
+          "text": "Evan You; HTML 1 (1994), XML (1996), HTML 5 (2014)"
+        }
+      ],
+      "answer": "B",
+      "explanation": "HTML ditemukan oleh Sir Timothy John Berners-Lee dengan tonggak: 1991 diskusi terbuka, 1992 dibuat, 1993 HTML 1 rilis, 1995 HTML 2, 1997 HTML 3.3 & 4, 1998 XML, 2000 XHTML, dan 2014 HTML 5 [Inisiasi 1 Hal 8-9; Modul 1 Hal 1.14, 1.18-1.19].",
+      "citation": ""
+    },
+    {
+      "number": 3,
+      "modul": "Inisiasi 1 / Modul 1",
+      "modulGroup": "Modul 1",
+      "question": "Pada dokumen HTML terdapat dua jenis elemen yaitu elemen bersarang (nested element) dan elemen kosong (empty element), serta informasi tambahan pada tag pembuka. Manakah pernyataan yang paling tepat menggambarkan tag dan attribute pada HTML?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Attribute hanya boleh ditulis pada tag penutup dengan format </tag attribute=nilai>"
+        },
+        {
+          "key": "B",
+          "text": "Elemen kosong selalu memiliki teks konten di antara tag pembuka dan tag penutup"
+        },
+        {
+          "key": "C",
+          "text": "Attribute merupakan bagian dari tag pembuka yang terdiri atas pasangan nama dan nilai untuk memberi informasi tambahan"
+        },
+        {
+          "key": "D",
+          "text": "Tag HTML selalu ditulis tanpa tanda kurung siku apabila sudah memiliki attribute"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Tag ditandai pembuka (<...>) dan penutup (</...>), sedangkan attribute berada di dalam tag pembuka berupa pasangan nama_attribute=nilai_attribute untuk memberi informasi tambahan [Inisiasi 1 Hal 10; Modul 1 Hal 1.23-1.26].",
+      "citation": ""
+    },
+    {
+      "number": 4,
+      "modul": "Inisiasi 1 / Modul 1",
+      "modulGroup": "Modul 1",
+      "question": "Dalam struktur dasar dokumen HTML5 yang valid, pasangan elemen yang berfungsi mendefinisikan tipe dokumen, menampung metadata/judul tab browser, dan menampung seluruh konten utama yang tampil di halaman secara berurutan adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "<meta>, <title>, dan <footer>"
+        },
+        {
+          "key": "B",
+          "text": "<!DOCTYPE html>, <body>, dan <head>"
+        },
+        {
+          "key": "C",
+          "text": "<header>, <meta>, dan <section>"
+        },
+        {
+          "key": "D",
+          "text": "<!DOCTYPE html>, <head>, dan <body>"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Struktur dasar HTML terdiri dari deklarasi <!DOCTYPE html>, bagian <head> (berisi <meta> dan <title>), serta bagian <body> untuk konten halaman [Inisiasi 1 Hal 11; Modul 1 Hal 1.26-1.28].",
+      "citation": ""
+    },
+    {
+      "number": 5,
+      "modul": "Inisiasi 1 / Modul 1",
+      "modulGroup": "Modul 1",
+      "question": "Perhatikan daftar elemen HTML berikut: <sub>, <sup>, <ol>, <ul>, <tr>, dan <td>. Kombinasi fungsi yang benar untuk menampilkan rumus kimia H2O, daftar berurutan, dan sel kolom pada tabel adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "<sub> untuk angka 2 pada H2O, <ol> untuk daftar berurutan, dan <td> untuk sel kolom tabel"
+        },
+        {
+          "key": "B",
+          "text": "<sup> untuk angka 2 pada H2O, <ul> untuk daftar berurutan, dan <tr> untuk sel kolom tabel"
+        },
+        {
+          "key": "C",
+          "text": "<sub> untuk angka 2 pada H2O, <ul> untuk daftar berurutan, dan <tr> untuk sel kolom tabel"
+        },
+        {
+          "key": "D",
+          "text": "<sup> untuk angka 2 pada H2O, <ol> untuk daftar berurutan, dan <td> untuk sel kolom tabel"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Sesuai Modul 1: <sub> membuat subscript (teks bawah seperti H2O), <sup> superscript, <ol> Ordered List (daftar berurutan), <ul> Unordered List, <tr> baris (row), dan <td> kolom/sel (column) [Inisiasi 1 Hal 12; Modul 1 Hal 1.29-1.55].",
+      "citation": ""
+    },
+    {
+      "number": 6,
+      "modul": "Inisiasi 1 / Modul 1",
+      "modulGroup": "Modul 1",
+      "question": "Pada elemen formulir <form> HTML, dua atribut yang dinilai sangat penting pada tag <input> untuk mengidentifikasi nama field serta menentukan jenis masukan (seperti text, password, radio, checkbox, date, atau submit) adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "src dan href"
+        },
+        {
+          "key": "B",
+          "text": "name dan type"
+        },
+        {
+          "key": "C",
+          "text": "rowspan dan colspan"
+        },
+        {
+          "key": "D",
+          "text": "action dan method"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Pada elemen <input>, atribut name dan type sangat penting untuk memberi identitas field dan menentukan jenis input (text, password, radio button, checkbox, date, submit) [Inisiasi 1 Hal 12; Modul 1 Hal 1.29-1.55].",
+      "citation": ""
+    },
+    {
+      "number": 7,
+      "modul": "Inisiasi 2 / Modul 2",
+      "modulGroup": "Modul 2",
+      "question": "Cascading Style Sheets (CSS) digunakan untuk mengatur tata letak (layout) dan memperindah tampilan halaman web di layar. Tokoh utama pencipta CSS beserta tahun kemunculannya menurut Modul 2 adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "Sir Timothy John Berners-Lee pada tahun 1991"
+        },
+        {
+          "key": "B",
+          "text": "Brendan Eich pada tahun 1995"
+        },
+        {
+          "key": "C",
+          "text": "Håkon Wium Lie pada tahun 1994"
+        },
+        {
+          "key": "D",
+          "text": "Evan You pada tahun 2014"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Sejarah CSS tidak lepas dari tokoh utamanya yaitu Håkon Wium Lie pada tahun 1994 [Inisiasi 2 Hal 2-3; Modul 2 Hal 2.4].",
+      "citation": ""
+    },
+    {
+      "number": 8,
+      "modul": "Inisiasi 2 / Modul 2",
+      "modulGroup": "Modul 2",
+      "question": "Perhatikan potongan aturan CSS berikut: h1 { color: #002855; }. Berdasarkan empat bagian utama CSS pada Modul 2, komponen 'h1', 'color', dan '#002855' secara berturut-turut disebut ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "Declaration, Selector, dan Property"
+        },
+        {
+          "key": "B",
+          "text": "Property, Value, dan Selector"
+        },
+        {
+          "key": "C",
+          "text": "Selector, Value, dan Declaration"
+        },
+        {
+          "key": "D",
+          "text": "Selector, Property, dan Value"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Bagian-bagian CSS terdiri atas Selector (h1), Declaration (blok { color: #002855; }), Property (color), dan Value (#002855) [Inisiasi 2 Hal 5; Modul 2 Hal 2.5-2.8].",
+      "citation": ""
+    },
+    {
+      "number": 9,
+      "modul": "Inisiasi 2 / Modul 2",
+      "modulGroup": "Modul 2",
+      "question": "Pernyataan yang benar mengenai sifat eksekusi dan tokoh pencipta bahasa pemrograman JavaScript berdasarkan Modul 2 adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "Bahasa pemrograman client-side (front-end) yang dieksekusi di sisi klien dan diciptakan Brendan Eich pada tahun 1995"
+        },
+        {
+          "key": "B",
+          "text": "Bahasa pemrograman server-side murni yang dikompilasi di web server Apache dan diciptakan Brendan Eich pada tahun 1991"
+        },
+        {
+          "key": "C",
+          "text": "Bahasa markup pengatur tata letak dokumen yang dieksekusi di sisi klien dan diciptakan Håkon Wium Lie pada tahun 1994"
+        },
+        {
+          "key": "D",
+          "text": "Bahasa query basis data relasional sisi klien yang diciptakan Sir Timothy John Berners-Lee pada tahun 1995"
+        }
+      ],
+      "answer": "A",
+      "explanation": "JavaScript adalah bahasa pemrograman berbasis client-side (front-end) yang dieksekusi di sisi client, diciptakan tahun 1995 oleh Brendan Eich [Inisiasi 2 Hal 7-8; Modul 2 Hal 2.34].",
+      "citation": ""
+    },
+    {
+      "number": 10,
+      "modul": "Inisiasi 2 / Modul 2",
+      "modulGroup": "Modul 2",
+      "question": "Dalam penulisan JavaScript pada proyek web (seperti memisahkan file js/stok-app.js dari stok.html), terdapat tiga cara penempatan yaitu Inline, Internal, dan Eksternal. Selain itu, perintah sintaks JavaScript yang digunakan untuk melompati satu iterasi saat ini dan melanjutkan ke iterasi berikutnya di dalam for/while loop adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "break"
+        },
+        {
+          "key": "B",
+          "text": "continue"
+        },
+        {
+          "key": "C",
+          "text": "return"
+        },
+        {
+          "key": "D",
+          "text": "default"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Modul 2 memperkenalkan tiga penulisan JS (Internal, Eksternal, Inline) serta kontrol loop for, while, do-while, break (menghentikan loop), dan continue (melanjutkan ke iterasi berikutnya) [Inisiasi 2 Hal 9-10; Modul 2 Hal 2.35-2.48].",
+      "citation": ""
+    },
+    {
+      "number": 11,
+      "modul": "Pengayaan / Modul 2",
+      "modulGroup": "Modul 2",
+      "question": "Seorang mahasiswa telah mengubah berkas app.js dan menekan tombol Reload biasa di browser Windows, tetapi perubahan kode JavaScript belum berjalan karena browser masih menyimpan cache versi lama. Sesuai best practice debugging NTU pada materi pengayaan, pintasan keyboard yang tepat untuk membuang cache dan memuat ulang kode baru adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "Alt + F4 untuk mereset memori tab browser"
+        },
+        {
+          "key": "B",
+          "text": "Ctrl + S untuk menyimpan ulang cache lokal"
+        },
+        {
+          "key": "C",
+          "text": "Ctrl + F5 (Hard Refresh) pada Windows atau Cmd + Shift + R pada Mac Chrome/Firefox"
+        },
+        {
+          "key": "D",
+          "text": "F5 dua kali berturut-turut tanpa membuka Web Development Tools"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Best practice NTU menyarankan F12 untuk membuka DevTools dan Ctrl+F5 (Hard Refresh di Windows) atau Command+Shift+R (Mac Chrome/Firefox) untuk membuang cache JS lama [Link Pengayaan Materi / Best Practice NTU].",
+      "citation": ""
+    },
+    {
+      "number": 12,
+      "modul": "Pengayaan / Modul 2",
+      "modulGroup": "Modul 2",
+      "question": "Dalam teknik debugging JavaScript menurut panduan NTU, mengapa penggunaan fungsi alert() sebaiknya dihindari untuk debugging rutin dan lebih disarankan menggunakan console.log()?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Karena alert() tidak mampu menampilkan tipe data String maupun angka"
+        },
+        {
+          "key": "B",
+          "text": "Karena alert() otomatis menghapus seluruh elemen DOM di dalam <body>"
+        },
+        {
+          "key": "C",
+          "text": "Karena console.log() secara otomatis memperbaiki syntax error sebelum dijalankan"
+        },
+        {
+          "key": "D",
+          "text": "Karena alert() memblokir interaksi pengguna di browser, sedangkan console.log() mencetak pesan ke console secara non- blocking seperti System.out.println() atau printf()"
+        }
+      ],
+      "answer": "D",
+      "explanation": "alert() memblokir interaksi pengguna sehingga hanya cocok untuk kasus sederhana, document.write() menulis langsung ke halaman, sementara console.log() menulis ke console layaknya System.out.println() di Java / printf() di C [Link Pengayaan Materi / Best Practice NTU].",
+      "citation": ""
+    },
+    {
+      "number": 13,
+      "modul": "Pengayaan / Modul 2",
+      "modulGroup": "Modul 2",
+      "question": "Sebuah skrip JavaScript terdiri atas 10 baris perintah, namun terdapat kesalahan sintaks/referensi pada baris ke-6. Mengingat JavaScript bersifat interpreter (bukan compiled seperti C/C++), apa perilaku eksekusi yang terjadi saat halaman dijalankan?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Baris ke-1 hingga ke-5 tetap tereksekusi terlebih dahulu, kemudian program berhenti mendadak saat menemui error di baris ke-6"
+        },
+        {
+          "key": "B",
+          "text": "Seluruh 10 baris gagal dijalankan sejak awal sebelum baris ke-1 sempat dieksekusi oleh browser"
+        },
+        {
+          "key": "C",
+          "text": "Browser mengabaikan baris ke-6 dan otomatis mengeksekusi baris ke-7 hingga ke-10 tanpa pesan error di console"
+        },
+        {
+          "key": "D",
+          "text": "JavaScript mengubah dirinya menjadi kode biner executable terlebih dahulu sebelum menampilkan peringatan kompilasi"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Karena JavaScript bersifat interpreter, baris sebelum titik error tetap tereksekusi, lalu program berhenti mendadak ketika menemukan error — berbeda dengan bahasa compiled (C/C++) yang gagal dijalankan sebelum kompilasi selesai [Link Pengayaan Materi / Best Practice NTU].",
+      "citation": ""
+    },
+    {
+      "number": 14,
+      "modul": "Inisiasi 3-4 / Modul 3",
+      "modulGroup": "Modul 3",
+      "question": "Pada Praktikum Unit 1 (Modul 3 KB 1-4), mahasiswa mengimplementasikan struktur hierarki file HTML, CSS, dan JavaScript secara bertahap. Cakupan utama latihan pada Modul 3 Kegiatan Belajar 3 dan Kegiatan Belajar 4 secara berurutan sesuai RAT adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "KB 3 instalasi Vue CLI dan KB 4 konfigurasi database MySQL"
+        },
+        {
+          "key": "B",
+          "text": "KB 3 implementasi styling CSS (selector, property, value) dan KB 4 implementasi konsep looping serta logika JavaScript"
+        },
+        {
+          "key": "C",
+          "text": "KB 3 pembuatan Vue Component dan KB 4 pembuatan animasi HTML5 Canvas"
+        },
+        {
+          "key": "D",
+          "text": "KB 3 pengenalan sejarah internet dan KB 4 pengujian HTTP Request dengan Axios"
+        }
+      ],
+      "answer": "B",
+      "explanation": "RAT Tutorial 4 dan Inisiasi 4 menegaskan Modul 3 KB 3 (hal 3.33-3.48) berfokus pada implementasi styling CSS, sedangkan KB 4 (hal 3.50-3.55) berfokus pada konsep looping dan logika JavaScript [Inisiasi 4 Hal 2, 6; RAT Tutorial 4 Hal 3-4].",
+      "citation": ""
+    },
+    {
+      "number": 15,
+      "modul": "Tugas 1 / Modul 3",
+      "modulGroup": "Modul 3",
+      "question": "Pada studi kasus aplikasi pemesanan bahan ajar SITTA UT (Tugas Praktik 1 tanpa back-end), halaman stok.html menampilkan tabel bahan ajar secara dinamis serta mendukung penambahan baris baru. Mekanisme sumber data dan penambahan baris yang dipersyaratkan pada Tugas 1 adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "Mengambil data dari server MySQL via PHP dan menambah baris menggunakan perintah SQL INSERT"
+        },
+        {
+          "key": "B",
+          "text": "Menyimpan data pada berkas CSV lokal dan menambah baris menggunakan tag <meta refresh>"
+        },
+        {
+          "key": "C",
+          "text": "Membaca variabel konstanta dataBahanAjar dari berkas js/data.js serta menambahkan baris stok baru menggunakan manipulasi JavaScript DOM"
+        },
+        {
+          "key": "D",
+          "text": "Menulis seluruh baris stok secara statis di HTML tanpa melibatkan berkas JavaScript"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Tugas 1 mensyaratkan stok.html membaca data dummy dari konstanta dataBahanAjar di folder js (data.js) dan menyediakan fitur tambah baris stok baru dengan JavaScript DOM [STSI4209 Soal Tugas 1 Hal 3-4].",
+      "citation": ""
+    },
+    {
+      "number": 16,
+      "modul": "Tugas 1 / Modul 3",
+      "modulGroup": "Modul 3",
+      "question": "Pada perancangan halaman login.html dan dashboard.html aplikasi SITTA Tugas 1, fitur validasi antarmuka dan interaksi berbasis waktu yang wajib diimplementasikan adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "Menghapus riwayat browser saat login gagal dan menampilkan stopwatch mundur di dashboard"
+        },
+        {
+          "key": "B",
+          "text": "Mengirim OTP SMS melalui API operator seluler saat tombol Lupa Password ditekan"
+        },
+        {
+          "key": "C",
+          "text": "Mengalihkan pengguna ke halaman PHP session tanpa validasi email di sisi klien"
+        },
+        {
+          "key": "D",
+          "text": "Menampilkan alert/pop-up 'email/password yang anda masukkan salah' saat login tidak sesuai, modal box untuk Lupa Password/Daftar, serta greeting pagi/siang/sore berbasis local time Date"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Soal Tugas 1 merinci alert pesan kesalahan login, modal box/pop-up untuk tombol 'Lupa Password' dan 'Daftar', serta greeting berdasarkan waktu lokal (pagi/siang/sore) pada dashboard.html [STSI4209 Soal Tugas 1 Hal 1-2].",
+      "citation": ""
+    },
+    {
+      "number": 17,
+      "modul": "Tugas 1 / Modul 3",
+      "modulGroup": "Modul 3",
+      "question": "Pada fitur Tracking Pengiriman aplikasi SITTA Tugas 1, ketika pengguna memasukkan Nomor Delivery Order (DO) lalu menekan tombol 'Cari', kelompok informasi yang harus ditampilkan oleh antarmuka web adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "Nama Mahasiswa, Status Pengiriman, detail ekspedisi, tanggal kirim, jenis paket, dan total pembayaran"
+        },
+        {
+          "key": "B",
+          "text": "Kata sandi akun mahasiswa, alamat IP server, versi PHP, dan ukuran cache browser"
+        },
+        {
+          "key": "C",
+          "text": "Daftar seluruh mata kuliah prodi lain beserta nilai ujian semester sebelumnya"
+        },
+        {
+          "key": "D",
+          "text": "Kode sumber file CSS eksternal dan log koneksi phpMyAdmin"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Saat tombol 'Cari' ditekan pada fitur tracking SITTA, sistem menampilkan Nama Mahasiswa, Status Pengiriman (progress bar/warna/tabel/list), detail ekspedisi, tanggal kirim, jenis paket, dan total pembayaran [STSI4209 Soal Tugas 1 Hal 2-3].",
+      "citation": ""
+    },
+    {
+      "number": 18,
+      "modul": "Inisiasi 5 / Modul 4",
+      "modulGroup": "Modul 4",
+      "question": "Berdasarkan Materi Inisiasi 5 (Modul 4), Vue.js merupakan JavaScript framework progresif open source yang diciptakan oleh Evan You pada tahun 2014. Dalam pendekatan arsitektur MVC (Model-View-Controller), fokus utama Vue.js terletak pada lapisan ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "Model (pengelolaan skema tabel database relasional)"
+        },
+        {
+          "key": "B",
+          "text": "View (membangun lapisan antarmuka halaman web yang dinamis dan reaktif)"
+        },
+        {
+          "key": "C",
+          "text": "Controller (routing permintaan HTTP tingkat web server Apache)"
+        },
+        {
+          "key": "D",
+          "text": "Storage Engine (penyimpanan berkas biner pada sisi server)"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Vue.js diciptakan Evan You pada 2014 dan dalam pelaksanaannya berfokus hanya pada layer View dengan pendekatan MVC [Inisiasi 5 Hal 2-3; Modul 4 Hal 4.4].",
+      "citation": ""
+    },
+    {
+      "number": 19,
+      "modul": "Inisiasi 5 / Modul 4",
+      "modulGroup": "Modul 4",
+      "question": "Pada pengenalan organisasi berkas dasar proyek Vue.js tanpa build-tool sesuai Modul 4 halaman 4.6, empat berkas utama yang menyusun struktur folder latihan adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "package.json, webpack.config.js, server.php, dan database.sql"
+        },
+        {
+          "key": "B",
+          "text": "jquery.js, bootstrap.php, header.xml, dan footer.css"
+        },
+        {
+          "key": "C",
+          "text": "vue.min.js, index.html, app.js (apps.js), dan style.css"
+        },
+        {
+          "key": "D",
+          "text": "composer.json, index.php, config.ini, dan main.py"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Organisasi file dasar Vue.js pada Modul 4 terdiri dari file vue.min.js, index.html, app.js (atau apps.js), dan style.css [Inisiasi 5 Hal 4- 5; Modul 4 Hal 4.6].",
+      "citation": ""
+    },
+    {
+      "number": 20,
+      "modul": "Inisiasi 5 / Modul 4",
+      "modulGroup": "Modul 4",
+      "question": "Pada halaman Stok Bahan Ajar SITTA, kolom catatan memiliki data string '<em>Edisi Revisi 2025</em>' pada properti catatanHTML. Agar teks tersebut tampil tercetak miring (bukan menampilkan tag literal '<em>'), cara menampilkan data di Vue.js yang paling tepat digunakan adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "Declarative Rendering dengan Mustaches: {{ item.catatanHTML }}"
+        },
+        {
+          "key": "B",
+          "text": "Directive v-text: <span v-text='item.catatanHTML'></span>"
+        },
+        {
+          "key": "C",
+          "text": "Directive v-model: <span v-model='item.catatanHTML'></span>"
+        },
+        {
+          "key": "D",
+          "text": "Directive v-html: <span v-html='item.catatanHTML'></span>"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Mustaches ({{ }}) dan v-text merender nilai sebagai teks biasa (plain text), sedangkan directive v-html menafsirkan dan merender string HTML menjadi elemen HTML asli [Inisiasi 5 Hal 6; Tugas 2 Hal 1-2].",
+      "citation": ""
+    },
+    {
+      "number": 21,
+      "modul": "Inisiasi 5 / Modul 4",
+      "modulGroup": "Modul 4",
+      "question": "Pada aplikasi SITTA, status stok bahan ajar dibagi tiga: 'Kosong' jika qty === 0, 'Menipis' jika qty > 0 dan qty < safety, serta 'Aman' jika qty >= safety. Rangkaian directive conditional Vue.js yang paling tepat dan saling eksklusif untuk menampilkan satu badge status saja adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "v-if='qty === 0', v-else-if='qty < safety', dan v-else"
+        },
+        {
+          "key": "B",
+          "text": "v-show='qty === 0', v-else-if='qty < safety', dan v-else"
+        },
+        {
+          "key": "C",
+          "text": "v-for='qty === 0', v-bind='qty < safety', dan v-text"
+        },
+        {
+          "key": "D",
+          "text": "v-model='qty === 0', v-if='qty < safety', dan v-html"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Directive v-if, v-else-if, dan v-else membentuk rantai percabangan eksklusif yang hanya merender satu blok kondisi yang terpenuhi pertama kali [Inisiasi 5 Hal 7-8; Tugas 2 Hal 2].",
+      "citation": ""
+    },
+    {
+      "number": 22,
+      "modul": "Inisiasi 5 / Modul 4",
+      "modulGroup": "Modul 4",
+      "question": "Perbedaan teknis paling mendasar antara directive v-if dan directive v-show ketika ekspresi kondisinya bernilai false adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "v-if hanya bekerja pada elemen <input>, sedangkan v-show hanya bekerja pada elemen <table>"
+        },
+        {
+          "key": "B",
+          "text": "v-if benar-benar menghapus elemen dari struktur DOM, sedangkan v-show tetap merender elemen di DOM namun menyembunyikannya dengan CSS display: none"
+        },
+        {
+          "key": "C",
+          "text": "v-show menghapus elemen dari DOM secara permanen, sedangkan v-if hanya mengubah warna teks menjadi transparan"
+        },
+        {
+          "key": "D",
+          "text": "v-if tidak dapat menerima operator perbandingan, sedangkan v-show mendukung rantai v-else-if dan v-else"
+        }
+      ],
+      "answer": "B",
+      "explanation": "v-if melakukan conditional rendering secara penuh pada DOM (membuat/menghapus node), sementara v-show selalu merender elemen di DOM dan hanya men-toggle properti CSS display: none [Inisiasi 5 Hal 7-9; RAT Tutorial 5].",
+      "citation": ""
+    },
+    {
+      "number": 23,
+      "modul": "Inisiasi 5 / Modul 4",
+      "modulGroup": "Modul 4",
+      "question": "Perhatikan potongan template Vue berikut: <p v-if='stok >= 20'>Aman</p><p v-else-if='stok > 0'>Menipis</p><p v- else>Kosong</p>. Jika nilai data stok diubah menjadi 12, elemen apakah yang muncul di DOM?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Elemen <p>Aman</p> dan <p>Menipis</p> tampil bersamaan"
+        },
+        {
+          "key": "B",
+          "text": "Elemen <p>Kosong</p> karena kondisi pertama bernilai false"
+        },
+        {
+          "key": "C",
+          "text": "Hanya elemen <p>Menipis</p> yang dirender di DOM"
+        },
+        {
+          "key": "D",
+          "text": "Ketiga elemen <p> tetap ada di DOM tetapi dua di antaranya memiliki display: none"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Saat stok = 12, kondisi v-if (12 >= 20) bernilai false, sehingga Vue mengevaluasi v-else-if (12 > 0) yang bernilai true dan hanya merender <p>Menipis</p> ke DOM [Inisiasi 5 Hal 7-8; Modul 4].",
+      "citation": ""
+    },
+    {
+      "number": 24,
+      "modul": "Inisiasi 6 / Modul 5",
+      "modulGroup": "Modul 5",
+      "question": "Menurut Materi Inisiasi 6 (Modul 5 halaman 5.4), pengertian Data Binding pada Vue.js beserta pasangan konsep aliran datanya adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "Proses kompilasi file SCSS menjadi CSS melalui perintah terminal"
+        },
+        {
+          "key": "B",
+          "text": "Proses autentikasi pengguna ke server MySQL menggunakan token sesi"
+        },
+        {
+          "key": "C",
+          "text": "Proses pemecahan string menjadi array karakter menggunakan fungsi split()"
+        },
+        {
+          "key": "D",
+          "text": "Proses mengaitkan atau sinkronisasi antara data dengan objek data (HTML/DOM), yang terdiri atas one-way data binding dan two-way data binding"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Data binding pada Vue.js adalah proses mengaitkan atau sinkronisasi antara data dan objek data (HTML, DOM), yang terdiri atas one-way data binding (v-bind) dan two-way data binding (v-model) [Inisiasi 6 Hal 2-3; RAT Tutorial 6; Modul 5 Hal 5.4-5.5].",
+      "citation": ""
+    },
+    {
+      "number": 25,
+      "modul": "Inisiasi 6 / Modul 5",
+      "modulGroup": "Modul 5",
+      "question": "Jika sebuah komponen Vue memiliki properti data gambarBuku: 'assets/img/pbw.png', penulisan directive yang benar untuk mengikat atribut src pada elemen <img> secara dinamis (one-way data binding) adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "<img v-bind:src='gambarBuku' alt='Sampul Buku'>"
+        },
+        {
+          "key": "B",
+          "text": "<img v-model:src='gambarBuku' alt='Sampul Buku'>"
+        },
+        {
+          "key": "C",
+          "text": "<img src='{{ gambarBuku }}' v-html='gambarBuku'>"
+        },
+        {
+          "key": "D",
+          "text": "<img v-text:src='gambarBuku' alt='Sampul Buku'>"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Directive v-bind (atau shorthand :src) digunakan untuk one-way data binding pada atribut HTML seperti src pada elemen <img> [Inisiasi 6 Hal 4; Modul 5 Hal 5.5].",
+      "citation": ""
+    },
+    {
+      "number": 26,
+      "modul": "Inisiasi 6 / Modul 5",
+      "modulGroup": "Modul 5",
+      "question": "Selain pada elemen <img>, Materi Inisiasi 6 secara khusus mempraktikkan penerapan directive v-bind untuk mengatur tampilan visual secara dinamis pada dua atribut HTML yaitu ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "Atribut method dan atribut action pada formulir"
+        },
+        {
+          "key": "B",
+          "text": "Atribut class (v-bind:class) dan inline CSS (v-bind:style)"
+        },
+        {
+          "key": "C",
+          "text": "Atribut charset dan atribut viewport pada tag <meta>"
+        },
+        {
+          "key": "D",
+          "text": "Atribut colspan dan atribut cellpadding pada tag <table>"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Materi Inisiasi 6 membahas tiga penerapan v-bind: pada elemen <img> (Hal 4), pada attribute class (Hal 5), dan pada inline CSS / style (Hal 6) [Inisiasi 6 Hal 4-6].",
+      "citation": ""
+    },
+    {
+      "number": 27,
+      "modul": "Inisiasi 6 / Modul 5",
+      "modulGroup": "Modul 5",
+      "question": "Seorang mahasiswa membuat kotak pencarian Nomor DO pada halaman tracking.html agar setiap huruf yang diketik pengguna langsung memperbarui properti data 'keywordDO' dan tampilan hasil berubah secara real-time. Directive Vue.js yang tepat dipasang pada elemen <input> tersebut adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "v-bind:placeholder='keywordDO'"
+        },
+        {
+          "key": "B",
+          "text": "v-text='keywordDO'"
+        },
+        {
+          "key": "C",
+          "text": "v-model='keywordDO'"
+        },
+        {
+          "key": "D",
+          "text": "v-html='keywordDO'"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Directive v-model menerapkan two-way data binding pada elemen formulir sehingga perubahan input pengguna di DOM langsung memperbarui state data di instance Vue [Inisiasi 6 Hal 3, 7; RAT Tutorial 6].",
+      "citation": ""
+    },
+    {
+      "number": 28,
+      "modul": "Inisiasi 6 / Modul 5",
+      "modulGroup": "Modul 5",
+      "question": "Perhatikan dua elemen berikut: (1) <input v-bind:value='nama'> dan (2) <input v-model='nama'>. Apa yang terjadi pada properti data 'nama' di Vue instance apabila pengguna mengetik kata 'Budi' pada masing-masing kotak input tersebut?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Pada (1) dan (2), properti data 'nama' sama-sama otomatis berubah menjadi 'Budi'"
+        },
+        {
+          "key": "B",
+          "text": "Pada (1) properti 'nama' otomatis berubah menjadi 'Budi', sedangkan pada (2) nilai 'nama' tetap tidak berubah"
+        },
+        {
+          "key": "C",
+          "text": "Kedua elemen akan menimbulkan syntax error karena <input> tidak boleh menerima directive"
+        },
+        {
+          "key": "D",
+          "text": "Pada (1) properti 'nama' tidak ikut berubah karena v-bind bersifat one-way, sedangkan pada (2) properti 'nama' otomatis berubah menjadi 'Budi' karena v-model bersifat two-way"
+        }
+      ],
+      "answer": "D",
+      "explanation": "v-bind hanya mengalirkan data satu arah (model -> DOM), sehingga ketikan pengguna tidak mengubah model kecuali ada event handler tambahan; sedangkan v-model menyinkronkan dua arah secara otomatis [Inisiasi 6 Hal 2-7; RAT Tutorial 6].",
+      "citation": ""
+    },
+    {
+      "number": 29,
+      "modul": "Inisiasi 7 / Modul 5",
+      "modulGroup": "Modul 5",
+      "question": "Menurut Materi Inisiasi 7 (Modul 5 halaman 5.25-5.26), computed property merupakan fasilitas Vue untuk menangani lebih dari satu expression yang dapat menangkap data dari directive v-model. Empat tipe value elemen <input> yang dicontohkan secara eksplisit pada slide Modul 5 adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "text, password, radio, dan date"
+        },
+        {
+          "key": "B",
+          "text": "file, hidden, color, dan image"
+        },
+        {
+          "key": "C",
+          "text": "range, tel, url, dan week"
+        },
+        {
+          "key": "D",
+          "text": "button, reset, submit, dan search"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Inisiasi 7 halaman 3 (Modul 5 hal 5.26) menyebutkan secara eksplisit 4 tipe input yang datanya ditangkap computed property melalui v-model: text, password, radio, dan date [Inisiasi 7 Hal 2-3; Modul 5 Hal 5.25-5.26].",
+      "citation": ""
+    },
+    {
+      "number": 30,
+      "modul": "Inisiasi 7 / Modul 5",
+      "modulGroup": "Modul 5",
+      "question": "Manakah pernyataan yang paling akurat membedakan mekanisme eksekusi antara computed property dan methods property sesuai Modul 5 halaman 5.45-5.46?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Computed property hanya bisa memproses angka, sedangkan methods property hanya bisa memproses string"
+        },
+        {
+          "key": "B",
+          "text": "Computed property langsung dijalankan otomatis saat data dependensi berubah tanpa perlu event/klik, sedangkan methods property baru dieksekusi ketika di-trigger melalui event atau aksi tertentu"
+        },
+        {
+          "key": "C",
+          "text": "Methods property dijalankan otomatis saat halaman dibuka tanpa event, sedangkan computed property wajib dipicu tombol button yang di-click"
+        },
+        {
+          "key": "D",
+          "text": "Computed property tidak boleh mengembalikan nilai (return), sedangkan methods property wajib selalu dipanggil di dalam tag <head>"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Slide Inisiasi 7 menegaskan bahwa computed property langsung dijalankan otomatis tanpa event/aksi seperti tombol click, sementara methods property baru dieksekusi saat di-trigger event/aksi tertentu [Inisiasi 7 Hal 7; Modul 5 Hal 5.45-5.46].",
+      "citation": ""
+    },
+    {
+      "number": 31,
+      "modul": "Inisiasi 7 / Modul 5",
+      "modulGroup": "Modul 5",
+      "question": "Pada Soal Tugas 2 dan 3 SITTA, mahasiswa diminta menerapkan fitur filter stok bahan ajar di Vue.js dengan syarat 'semua filter tidak perlu recompute kembali' apabila kriteria filter dan daftar stok tidak mengalami perubahan. Fitur Vue yang tepat untuk memenuhi efisiensi caching tersebut adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "Menulis logika penyaringan di dalam directive v-html"
+        },
+        {
+          "key": "B",
+          "text": "Memanggil fungsi penyaringan melalui methods setiap kali terjadi render ulang DOM"
+        },
+        {
+          "key": "C",
+          "text": "Menempatkan logika penyaringan dan pengurutan (filter & sort) di dalam computed property"
+        },
+        {
+          "key": "D",
+          "text": "Menyimpan hasil penyaringan menggunakan perintah alert() pada event onload"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Computed property memiliki mekanisme caching berdasarkan dependensi reaktifnya sehingga hasil filter tidak dihitung ulang (recompute) selama data sumber dan filter tidak berubah [Inisiasi 7 Hal 2, 7; Tugas 2 Hal 2; Tugas 3 Hal 4].",
+      "citation": ""
+    },
+    {
+      "number": 32,
+      "modul": "Inisiasi 7 / Modul 5",
+      "modulGroup": "Modul 5",
+      "question": "Pada halaman Stok Bahan Ajar SITTA, pengguna mengklik tombol 'Hapus' pada salah satu baris buku untuk memunculkan konfirmasi dan menghapus data dari array, atau menekan tombol 'Reset Filter' untuk mengosongkan input pencarian. Properti Vue yang paling tepat menampung kedua fungsi aksi tersebut adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "computed property"
+        },
+        {
+          "key": "B",
+          "text": "filters property"
+        },
+        {
+          "key": "C",
+          "text": "props property"
+        },
+        {
+          "key": "D",
+          "text": "methods property"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Aksi yang dijalankan secara imperatif ketika dipicu oleh event pengguna (seperti klik tombol Hapus atau Reset Filter) ditempatkan pada methods property [Inisiasi 7 Hal 7; Tugas 3 Hal 4-5].",
+      "citation": ""
+    },
+    {
+      "number": 33,
+      "modul": "Inisiasi 7 / Modul 5",
+      "modulGroup": "Modul 5",
+      "question": "Perhatikan potongan kode Vue berikut: computed: { totalBayar() { return this.harga * this.jumlah; } }. Cara pemanggilan properti totalBayar yang benar di dalam template Mustaches HTML adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "{{ totalBayar }}"
+        },
+        {
+          "key": "B",
+          "text": "{{ totalBayar() }}"
+        },
+        {
+          "key": "C",
+          "text": "{{ this.computed.totalBayar() }}"
+        },
+        {
+          "key": "D",
+          "text": "{{ v-computed:totalBayar }}"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Computed property diakses seperti properti data biasa di template (tanpa tanda kurung pemanggilan fungsi), yaitu {{ totalBayar }} [Inisiasi 7 Hal 2-7; Modul 5].",
+      "citation": ""
+    },
+    {
+      "number": 34,
+      "modul": "Inisiasi 8 / Modul 6",
+      "modulGroup": "Modul 6",
+      "question": "Berdasarkan Materi Inisiasi 8 (Modul 6 halaman 6.4), fungsi utama dari watcher (watch property) pada Vue.js adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "Menyusun struktur tag HTML valid secara otomatis dari file CSS eksternal"
+        },
+        {
+          "key": "B",
+          "text": "Merespons terjadinya perubahan suatu data berdasarkan pada perubahan data yang lain"
+        },
+        {
+          "key": "C",
+          "text": "Mengubah tipe data array menjadi string JSON sebelum disimpan ke database MySQL"
+        },
+        {
+          "key": "D",
+          "text": "Menggantikan seluruh fungsi directive v-for dalam merender tabel data"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Watcher atau watch property merupakan cara yang digunakan Vue untuk merespons terhadap perubahan data berdasarkan pada data yang lain [Inisiasi 8 Hal 2; Modul 6 Hal 6.4].",
+      "citation": ""
+    },
+    {
+      "number": 35,
+      "modul": "Inisiasi 8 / Modul 6",
+      "modulGroup": "Modul 6",
+      "question": "Di dalam blok watch property pada Vue.js sesuai Modul 6 halaman 6.4, kata kunci khusus yang digunakan agar watcher dapat mengakses setter atau getter properti data secara langsung adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "super"
+        },
+        {
+          "key": "B",
+          "text": "self"
+        },
+        {
+          "key": "C",
+          "text": "this"
+        },
+        {
+          "key": "D",
+          "text": "root"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Materi Inisiasi 8 halaman 3 menyatakan secara eksplisit bahwa watcher dapat mengakses setter atau getter secara langsung dengan menggunakan kata kunci 'this' [Inisiasi 8 Hal 3; Modul 6 Hal 6.4].",
+      "citation": ""
+    },
+    {
+      "number": 36,
+      "modul": "Inisiasi 8 / Modul 6",
+      "modulGroup": "Modul 6",
+      "question": "Pada halaman Stok Bahan Ajar SITTA (Tugas 2 dan 3), sistem menerapkan dependent options: ketika pengguna mengganti pilihan filter 'UT-Daerah' (filterUpbjj), nilai filter 'Kategori Mata Kuliah' (filterKategori) harus otomatis di-reset menjadi kosong agar daftar tetap konsisten. Implementasi Vue yang paling tepat adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "Menambahkan filter string toUpperCase() pada variabel filterUpbjj"
+        },
+        {
+          "key": "B",
+          "text": "Mengganti directive v-model dengan v-html pada elemen <select> UT-Daerah"
+        },
+        {
+          "key": "C",
+          "text": "Menghapus properti filterKategori dari objek data() saat halaman selesai dimuat"
+        },
+        {
+          "key": "D",
+          "text": "Membuat watcher pada properti filterUpbjj yang menjalankan perintah this.filterKategori = '' setiap kali nilai filterUpbjj berubah"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Watcher sangat ideal untuk memicu efek samping/sinkronisasi state (seperti mereset filterKategori melalui this.filterKategori = '' ketika filterUpbjj berubah) [Inisiasi 8 Hal 2-3; Tugas 2 Hal 2, 4].",
+      "citation": ""
+    },
+    {
+      "number": 37,
+      "modul": "Inisiasi 9 / Modul 6",
+      "modulGroup": "Modul 6",
+      "question": "Pada Praktikum Unit-2 Vue.js (Materi Inisiasi 9 / Modul 6 KB 2-3), Latihan 1 membandingkan dua pendekatan untuk menampilkan data dari app.js ke index.html, yaitu sisi kiri menggunakan Mustaches dan sisi kanan menggunakan ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "Directive v-text"
+        },
+        {
+          "key": "B",
+          "text": "Directive v-for"
+        },
+        {
+          "key": "C",
+          "text": "Element <slot>"
+        },
+        {
+          "key": "D",
+          "text": "HTTP Request Axios"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Slide Inisiasi 9 halaman 3 secara eksplisit membandingkan Latihan 1: Kiri menggunakan Mustaches ({{ }}) dan Kanan menggunakan directive v-text [Inisiasi 9 Hal 3; RAT Tutorial 9].",
+      "citation": ""
+    },
+    {
+      "number": 38,
+      "modul": "Inisiasi 10 / Modul 7",
+      "modulGroup": "Modul 7",
+      "question": "Menurut Materi Inisiasi 10 (Modul 7 halaman 7.4 dan 7.9), tiga tipe data dasar yang umum dipakai pada JavaScript adalah String, Number, dan Boolean. Adapun Array didefinisikan sebagai variabel spesial yang menampung beberapa nilai, dan di dalam JavaScript array memiliki tipe data ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "string"
+        },
+        {
+          "key": "B",
+          "text": "object"
+        },
+        {
+          "key": "C",
+          "text": "boolean"
+        },
+        {
+          "key": "D",
+          "text": "tuple"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Materi Inisiasi 10 halaman 2-3 menyatakan tipe data umum JS adalah String, Number, Boolean; sedangkan array pada JavaScript memiliki tipe data yang disebut object [Inisiasi 10 Hal 2-3; Modul 7 Hal 7.4, 7.9].",
+      "citation": ""
+    },
+    {
+      "number": 39,
+      "modul": "Inisiasi 10 / Modul 7",
+      "modulGroup": "Modul 7",
+      "question": "Perhatikan perbedaan dua cara pengindeksan data yang dipelajari pada Modul 7 KB 1: zero-based number index dan name- based index. Jika terdapat array matkul = ['PBW', 'APS', 'SIM'] dan objek buku = { kode: 'STSI4209', qty: 25 }, maka cara akses yang benar untuk mendapatkan 'APS' dan 25 secara berurutan adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "matkul[2] dan buku[1]"
+        },
+        {
+          "key": "B",
+          "text": "matkul['APS'] dan buku[0]"
+        },
+        {
+          "key": "C",
+          "text": "matkul[1] dan buku.qty (atau buku['qty'])"
+        },
+        {
+          "key": "D",
+          "text": "matkul[0] dan buku.kode"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Pada zero-based number index, indeks dimulai dari 0 sehingga elemen kedua ('APS') berada di matkul[1]; sedangkan pada name-based index (Object), nilai diakses lewat nama properti seperti buku.qty atau buku['qty'] [Inisiasi 10 Hal 5, 11; RAT Tutorial 10].",
+      "citation": ""
+    },
+    {
+      "number": 40,
+      "modul": "Inisiasi 10 / Modul 7",
+      "modulGroup": "Modul 7",
+      "question": "Directive Vue.js yang digunakan untuk melakukan perulangan dan merender elemen HTML secara dinamis berdasarkan isi Array maupun Object Array (seperti menampilkan seluruh baris tabel bahan ajar) adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "v-loop"
+        },
+        {
+          "key": "B",
+          "text": "v-repeat"
+        },
+        {
+          "key": "C",
+          "text": "v-each"
+        },
+        {
+          "key": "D",
+          "text": "v-for"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Vue.js menyediakan directive v-for untuk list rendering data Array maupun Object Array [Inisiasi 10 Hal 6-12; RAT Tutorial 10].",
+      "citation": ""
+    },
+    {
+      "number": 41,
+      "modul": "Inisiasi 10 / Modul 7",
+      "modulGroup": "Modul 7",
+      "question": "Jika sebuah objek detailDO = { nomor: 'DO2025-001', ekspedisi: 'JNE Express', total: 120000 } diiterasi menggunakan directive v-for='(nilai, kunci, urutan) in detailDO', maka pada iterasi kedua nilai variabel (nilai, kunci, urutan) secara berurutan adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "'JNE Express', 'ekspedisi', dan 1"
+        },
+        {
+          "key": "B",
+          "text": "'ekspedisi', 'JNE Express', dan 2"
+        },
+        {
+          "key": "C",
+          "text": "'DO2025-001', 'nomor', dan 1"
+        },
+        {
+          "key": "D",
+          "text": "1, 'ekspedisi', dan 'JNE Express'"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Pada iterasi Object dengan v-for (name-based index), urutan parameter adalah (value, key/name, index) dengan index dimulai dari 0, sehingga iterasi kedua menghasilkan 'JNE Express', 'ekspedisi', dan 1 [Inisiasi 10 Hal 11-12; RAT Tutorial 10].",
+      "citation": ""
+    },
+    {
+      "number": 42,
+      "modul": "Inisiasi 10 / Modul 7",
+      "modulGroup": "Modul 7",
+      "question": "Perhatikan potongan kode tabel SITTA berikut: <tr v-for='(item, idx) in daftarStok' :key='item.kode'><td>{{ idx + 1 }}</td> <td>{{ item.judul }}</td></tr>. Tujuan utama penambahan atribut :key='item.kode' pada directive v-for adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "Mengenkripsi kode mata kuliah agar tidak terbaca melalui Inspect Element"
+        },
+        {
+          "key": "B",
+          "text": "Memberikan identitas unik pada setiap node DOM sehingga Vue dapat melacak, memperbarui, dan menyusun ulang baris secara akurat dan efisien saat terjadi filter/sort/hapus"
+        },
+        {
+          "key": "C",
+          "text": "Mengubah array zero-based index menjadi name-based index secara otomatis"
+        },
+        {
+          "key": "D",
+          "text": "Mewajibkan tabel menampilkan kolom nomor urut mulai dari angka 0"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Atribut :key unik (seperti item.kode) membantu mekanisme diffing Virtual DOM Vue mengidentifikasi tiap elemen secara presisi saat daftar diubah, diurutkan, atau disaring [Inisiasi 10 Hal 6-12; Tugas 3 Hal 4].",
+      "citation": ""
+    },
+    {
+      "number": 43,
+      "modul": "Inisiasi 11 / Modul 7",
+      "modulGroup": "Modul 7",
+      "question": "Menurut Materi Inisiasi 11 (Modul 7 halaman 7.27), sifat krusial dari fitur Filter pada Vue.js ketika diterapkan pada sebuah variabel teks adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "Filter langsung menimpa dan mengubah nilai data asli di dalam objek data() secara permanen"
+        },
+        {
+          "key": "B",
+          "text": "Filter hanya dapat dijalankan apabila pengguna menekan tombol keyboard Enter"
+        },
+        {
+          "key": "C",
+          "text": "Filter tidak memengaruhi nilai data asli, tetapi hanya berpengaruh terhadap format keluaran (output) yang ditampilkan"
+        },
+        {
+          "key": "D",
+          "text": "Filter bekerja dengan menghapus elemen DOM yang teksnya tidak sesuai kriteria"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Slide Inisiasi 11 halaman 2 menegaskan: 'Filter tidak terpengaruh pada nilai data, tetapi berpengaruh terhadap keluaran' [Inisiasi 11 Hal 2; Modul 7 Hal 7.27].",
+      "citation": ""
+    },
+    {
+      "number": 44,
+      "modul": "Inisiasi 11 / Modul 7",
+      "modulGroup": "Modul 7",
+      "question": "Kelompok fungsi bawaan (built-in) JavaScript untuk manipulasi string yang secara spesifik tercantum pada Materi Inisiasi 11 (Modul 7 halaman 7.28) untuk diimplementasikan pada filters property adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "push(), pop(), shift(), unshift(), dan splice()"
+        },
+        {
+          "key": "B",
+          "text": "getElementById(), querySelector(), createElement(), dan appendChild()"
+        },
+        {
+          "key": "C",
+          "text": "Math.floor(), Math.ceil(), Math.round(), dan Math.random()"
+        },
+        {
+          "key": "D",
+          "text": "toUpperCase(), toLowerCase(), charAt(index), slice(), replace(), dan split()"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Inisiasi 11 halaman 3 (Modul 7 hal 7.28) merinci fungsi JS untuk filter property: toUpperCase() & toLowerCase(), charAt(index), slice(), replace(), dan split() [Inisiasi 11 Hal 3; Modul 7 Hal 7.28].",
+      "citation": ""
+    },
+    {
+      "number": 45,
+      "modul": "Inisiasi 11 / Modul 7",
+      "modulGroup": "Modul 7",
+      "question": "Diberikan sebuah filter Vue bernama kapitalAwal yang berisi: return val.charAt(0).toUpperCase() + val.slice(1).toLowerCase();. Jika diterapkan pada template {{ 'bAhAn aJaR' | kapitalAwal }}, keluaran yang tampil di layar adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "Bahan ajar"
+        },
+        {
+          "key": "B",
+          "text": "BAHAN AJAR"
+        },
+        {
+          "key": "C",
+          "text": "Bahan Ajar"
+        },
+        {
+          "key": "D",
+          "text": "bAHAN AJAR"
+        }
+      ],
+      "answer": "A",
+      "explanation": "val.charAt(0).toUpperCase() menghasilkan 'B', sedangkan val.slice(1).toLowerCase() mengubah sisa string mulai indeks 1 menjadi huruf kecil 'ahan ajar', sehingga hasilnya 'Bahan ajar' [Inisiasi 11 Hal 3; Modul 7 Hal 7.28].",
+      "citation": ""
+    },
+    {
+      "number": 46,
+      "modul": "Inisiasi 11 / Modul 7",
+      "modulGroup": "Modul 7",
+      "question": "Menurut Materi Inisiasi 11 dan RAT Tutorial 11 (Modul 7 halaman 7.39), directive Vue.js yang digunakan untuk menangani Event Handling dari event listener perangkat input eksternal (seperti mouse, keyboard, dan pentab) adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "v-bind (shorthand ':')"
+        },
+        {
+          "key": "B",
+          "text": "v-on (shorthand '@')"
+        },
+        {
+          "key": "C",
+          "text": "v-if (shorthand '?')"
+        },
+        {
+          "key": "D",
+          "text": "v-for (shorthand '#')"
+        }
+      ],
+      "answer": "B",
+      "explanation": "RAT Tutorial 11 dan Inisiasi 11 menjelaskan penggunaan directive v-on (shorthand '@') untuk event handling perangkat input eksternal seperti mouse event dan keyboard event [Inisiasi 11 Hal 11-12; RAT Tutorial 11 Hal 8; Modul 7 Hal 7.39].",
+      "citation": ""
+    },
+    {
+      "number": 47,
+      "modul": "Inisiasi 11 / Modul 7",
+      "modulGroup": "Modul 7",
+      "question": "Pada Tugas Praktik 3 SITTA, pengguna dapat menekan tombol keyboard 'Enter' untuk langsung mengirim pencarian DO, menekan 'Esc' untuk mereset pencarian, serta mengarahkan kursor mouse (hover) pada kolom Status untuk memunculkan tooltip catatanHTML. Kombinasi event directive Vue yang paling tepat adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "@click.enter, @click.esc, dan @keydown.hover"
+        },
+        {
+          "key": "B",
+          "text": "v-bind:enter, v-bind:esc, dan v-model:hover"
+        },
+        {
+          "key": "C",
+          "text": "@keyup.enter, @keyup.esc, dan @mouseover / @mouseenter (beserta @mouseleave)"
+        },
+        {
+          "key": "D",
+          "text": "v-if.enter, v-else.esc, dan v-show.mouse"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Keyboard event handling di Vue menggunakan modifier tombol seperti @keyup.enter dan @keyup.esc, sedangkan mouse hover menggunakan @mouseover/@mouseenter dan @mouseleave [Inisiasi 11 Hal 12; Tugas 3 Hal 4-5].",
+      "citation": ""
+    },
+    {
+      "number": 48,
+      "modul": "Inisiasi 12 / Modul 8",
+      "modulGroup": "Modul 8",
+      "question": "Berdasarkan Materi Inisiasi 12 (Modul 8 halaman 8.4), Vue Component pada dasarnya adalah Vue instance yang dapat digunakan berulang kali sebagai custom element. Perbedaan mendasar yang dimiliki Vue Component dibandingkan Vue instance root adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "Component tidak dapat memiliki methods, computed, maupun watcher property"
+        },
+        {
+          "key": "B",
+          "text": "Component wajib selalu ditulis dalam file PHP terpisah agar dapat dipanggil di DOM"
+        },
+        {
+          "key": "C",
+          "text": "Component hanya boleh digunakan satu kali di dalam satu halaman index.html"
+        },
+        {
+          "key": "D",
+          "text": "Component tidak mempunyai opsi spesial milik Vue instance root seperti properti 'el'"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Slide Inisiasi 12 halaman 4 menjelaskan bahwa component merupakan Vue instance yang dapat digunakan berulang kali, namun tidak mempunyai opsi spesial Vue instance root seperti 'el' [Inisiasi 12 Hal 4; Modul 8 Hal 8.4].",
+      "citation": ""
+    },
+    {
+      "number": 49,
+      "modul": "Inisiasi 12 / Modul 8",
+      "modulGroup": "Modul 8",
+      "question": "Seorang mahasiswa membuat template multiline pada Vue Component dengan tiga baris elemen HTML (<h3>, <p>, dan <button>). Sesuai dua ketentuan mutlak Vue Template Multiline pada Materi Inisiasi 12 halaman 6, hal yang wajib diterapkan agar template valid dan tidak error adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "Membungkus seluruh elemen ke dalam satu single root element (misal <div>) dan menggunakan tanda backtick (`) sebagai pembatas string"
+        },
+        {
+          "key": "B",
+          "text": "Memisahkan setiap elemen dengan titik koma (;) dan menggunakan tanda petik ganda (\"\") di setiap baris"
+        },
+        {
+          "key": "C",
+          "text": "Menghapus tag penutup </div> dan mengganti pembatas string dengan tanda kurung kurawal ({{ }})"
+        },
+        {
+          "key": "D",
+          "text": "Meletakkan seluruh elemen di luar properti template agar tidak melanggar aturan single root"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Inisiasi 12 halaman 6 menetapkan dua aturan Vue Template Multiline: (1) hanya mendukung single root element (misal dibungkus <div>), dan (2) tanda petik tunggal/ganda harus diganti backtick (`) di sebelah kiri angka 1 [Inisiasi 12 Hal 6].",
+      "citation": ""
+    },
+    {
+      "number": 50,
+      "modul": "Inisiasi 12 / Modul 8",
+      "modulGroup": "Modul 8",
+      "question": "Pada deklarasi Vue Component, bagaimana aturan penulisan 'data' property serta kata kunci khusus yang dipakai apabila component ingin mengakses data property milik Vue instance root/induknya?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Data ditulis sebagai objek literal biasa dan akses ke root memakai kata kunci 'this.$global'"
+        },
+        {
+          "key": "B",
+          "text": "Data wajib ditulis sebagai suatu fungsi JavaScript (mengembalikan objek) dan akses ke data root memakai kata kunci 'this.$parent'"
+        },
+        {
+          "key": "C",
+          "text": "Data wajib ditulis sebagai array string dan akses ke root memakai kata kunci 'this.$el'"
+        },
+        {
+          "key": "D",
+          "text": "Data tidak boleh didefinisikan di dalam component sehingga semua variabel harus diambil lewat 'window.root'"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Inisiasi 12 halaman 7-8 menegaskan: data property dalam component merupakan suatu fungsi JavaScript, dan untuk mengakses data property root dapat menggunakan kata kunci 'this.$parent' [Inisiasi 12 Hal 7-8].",
+      "citation": ""
+    },
+    {
+      "number": 51,
+      "modul": "Inisiasi 12 / Modul 8",
+      "modulGroup": "Modul 8",
+      "question": "Secara bawaan, sebuah Vue template tidak mengizinkan penyisipan konten bebas di antara tag pembuka dan penutup custom element (misal <app-modal>Isi Pesan</app-modal>). Elemen khusus Vue yang diletakkan di dalam template agar konten dari luar tersebut dapat dilewatkan dan tampil di dalam komponen adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "<template></template>"
+        },
+        {
+          "key": "B",
+          "text": "<props></props>"
+        },
+        {
+          "key": "C",
+          "text": "<slot></slot>"
+        },
+        {
+          "key": "D",
+          "text": "<content-pass></content-pass>"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Slide Inisiasi 12 halaman 15 menjelaskan bahwa <slot></slot> adalah elemen khusus yang mampu melewatkan content ke bagian tertentu dalam template komponen [Inisiasi 12 Hal 15].",
+      "citation": ""
+    },
+    {
+      "number": 52,
+      "modul": "Inisiasi 12 / Modul 8",
+      "modulGroup": "Modul 8",
+      "question": "Pada Materi Inisiasi 12 halaman 16, fitur Vue Component yang menggunakan sintaks dasar array seperti props: ['judul', 'status'] untuk membentuk atribut-atribut pelengkap custom element dengan fungsi memberikan nilai default, validasi, dan pemeriksaan nilai adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "Watchers"
+        },
+        {
+          "key": "B",
+          "text": "Filters"
+        },
+        {
+          "key": "C",
+          "text": "Slots"
+        },
+        {
+          "key": "D",
+          "text": "Props"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Props pada component membuat atribut pelengkap custom element (format dasar array props: [attribute1, attribute2, ...]) yang berfungsi memberikan nilai default, validasi, dan memeriksa nilai [Inisiasi 12 Hal 16].",
+      "citation": ""
+    },
+    {
+      "number": 53,
+      "modul": "RAT Tutorial 13 / Modul 8",
+      "modulGroup": "Modul 8",
+      "question": "Berdasarkan RAT STSI4209 Tutorial ke-13 (Modul 8 Kegiatan Belajar 2 dan 3: Canvas dan Animasi), tiga fungsi dasar untuk menggambar bentuk geometris pada elemen HTML5 Canvas beserta mekanisme pengaturan tahapan gerak animasi yang dipelajari adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "Fungsi rect, line, dan arc pada Canvas; serta class animasi dan keyframe pada animasi"
+        },
+        {
+          "key": "B",
+          "text": "Fungsi SELECT, INSERT, dan UPDATE pada Canvas; serta trigger SQL pada animasi"
+        },
+        {
+          "key": "C",
+          "text": "Fungsi charAt, slice, dan split pada Canvas; serta v-text pada animasi"
+        },
+        {
+          "key": "D",
+          "text": "Fungsi alert, prompt, dan confirm pada Canvas; serta document.write pada animasi"
+        }
+      ],
+      "answer": "A",
+      "explanation": "RAT Tutorial 13 (Modul 8 KB 2-3) menetapkan capaian penerapan Canvas menggunakan fungsi rect, line, dan arc, serta penerapan fungsi class animasi dan keyframe [RAT STSI4209 Hal 9].",
+      "citation": ""
+    },
+    {
+      "number": 54,
+      "modul": "RAT Tutorial 14 / Modul 9",
+      "modulGroup": "Modul 9",
+      "question": "Berdasarkan RAT STSI4209 Tutorial ke-14 (Modul 9 Kegiatan Belajar 1: Database), kombinasi perangkat lunak server lokal dan antarmuka web yang digunakan mahasiswa untuk membuat struktur database MySQL, menentukan tipe data, serta menjalankan perintah Query SQL adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "Notepad++, Microsoft Edge, dan Vue.min.js tanpa web server"
+        },
+        {
+          "key": "B",
+          "text": "Paket XAMPP (berisi Apache, PHP, MySQL) bersama phpMyAdmin sebagai antarmuka pengelolaan database"
+        },
+        {
+          "key": "C",
+          "text": "Browser Firefox Inspect Element bersama berkas style.css eksternal"
+        },
+        {
+          "key": "D",
+          "text": "JavaScript Engine V8 murni bersama atribut inline CSS tanpa DBMS"
+        }
+      ],
+      "answer": "B",
+      "explanation": "RAT Tutorial 14 (Modul 9 KB 1) mencakup konsep Database, DBMS, SQL, MySQL, penerapan PHP, Apache, XAMPP, phpMyAdmin, struktur & tipe data MySQL, serta perintah Query [RAT STSI4209 Hal 9-10].",
+      "citation": ""
+    },
+    {
+      "number": 55,
+      "modul": "RAT Tutorial 14 & Tugas 3 / Modul 9",
+      "modulGroup": "Modul 9",
+      "question": "Untuk mengambil data secara asinkron (HTTP Request) ke aplikasi Vue.js—baik ke back-end API pada Modul 9 maupun ke berkas data/dataBahanAjar.json pada arsitektur modular Tugas 3 SITTA (js/services/api.js)—pustaka/API dan pola konvensi penamaan komponen Vue yang diterapkan adalah ....",
+      "options": [
+        {
+          "key": "A",
+          "text": "Perintah SQL CREATE TABLE di HTML dengan penamaan komponen PascalCase wajib di DOM"
+        },
+        {
+          "key": "B",
+          "text": "Tag <marquee> untuk memuat JSON dengan penamaan file snake_case huruf kapital semua"
+        },
+        {
+          "key": "C",
+          "text": "Library Axios (Modul 9) atau Fetch API (services/api.js pada Tugas 3) dengan penamaan file dan registrasi custom element Vue Component bergaya kebab-case (misal 'ba-stock-table')"
+        },
+        {
+          "key": "D",
+          "text": "Fungsi document.write() untuk membaca database langsung dari hard disk klien tanpa HTTP"
+        }
+      ],
+      "answer": "C",
+      "explanation": "RAT Tutorial 14 mengajarkan HTTP Request dan Axios, sementara Tugas 3 SITTA menerapkan services/api.js (fetch JSON dataBahanAjar.json) serta konvensi penamaan komponen bergaya kebab-case seperti Vue.component('ba-stock-table', ...) [RAT STSI4209 Hal 10; Tugas 3 Hal 2-3].",
+      "citation": ""
+    }
+  ],
+  "essays": [
+    {
+      "number": 1,
+      "topic": "Fundamental HTML5, CSS3, JS DOM & Debugging (Modul 1-3 / Tugas 1 SITTA)",
+      "question": "Anda diminta mengembangkan halaman Login (login.html) dan Stok Bahan Ajar (stok.html) untuk aplikasi SITTA UT menggunakan HTML5, CSS3, dan Vanilla JavaScript (tanpa back-end). (a) Jelaskan struktur dasar HTML5 dan perbandingan 3 cara penempatan CSS (Inline, Internal, Eksternal) beserta pilihan terbaik untuk proyek multi-halaman. (b) Jelaskan alur manipulasi JavaScript DOM untuk membaca array konstanta dataBahanAjar dari js/data.js dan menambahkan baris stok baru ke <tbody>. (c) Jelaskan 3 teknik debugging JavaScript sesuai best practice NTU apabila kode baru tidak tereksekusi atau muncul bug saat runtime.",
+      "idealAnswer": "1) Struktur dasar HTML5: <!DOCTYPE html>, <head> (<meta>, <title>, <link>), <body> dengan elemen semantik (<header>, <main>, <form>, <table>). Tiga cara CSS: Inline (atribut style pada tag, sulit dirawat), Internal (<style> di <head>, hanya untuk 1 halaman), Eksternal (<link rel='stylesheet' href='css/style.css'>, paling tepat untuk multi-halaman agar modular dan konsisten). 2) Alur JS DOM pada stok.html: ambil referensi elemen tabel (document.getElementById/querySelector), lakukan iterasi pada konstanta dataBahanAjar (for/forEach) untuk membuat elemen <tr> dan <td> (createElement/innerHTML) lalu tempelkan dengan appendChild; pada form tambah stok, tangkap event submit (preventDefault), validasi input kosong, push objek baru ke array, lalu render ulang baris tabel. 3) Best practice debugging NTU: (i) buka DevTools/Inspect Element dengan F12 untuk melihat pesan error baris kode; (ii) lakukan Hard Refresh (Ctrl+F5 di Windows atau Cmd+Shift+R di Mac) untuk membuang cache JS lama; (iii) gunakan console.log() untuk melacak nilai variabel (hindari alert() rutin karena memblokir UI) dan pahami sifat interpreter JS (baris sebelum error tetap berjalan lalu berhenti mendadak saat menemui error).",
+      "rubricPoints": [
+        "1) Struktur dasar HTML5: <!DOCTYPE html>, <head> (<meta>, <title>, <link>), <body> dengan elemen semantik (<header>, <main>, <form>, <table>). Tiga cara CSS: Inline (atribut style pada tag, sulit dirawat), Internal (<style> di <head>, hanya untuk 1 halaman), Eksternal (<link rel='stylesheet' href='css/style.css'>, paling tepat untuk multi-halaman agar modular dan konsisten).",
+        "2) Alur JS DOM pada stok.html: ambil referensi elemen tabel (document.getElementById/querySelector), lakukan iterasi pada konstanta dataBahanAjar (for/forEach) untuk membuat elemen <tr> dan <td> (createElement/innerHTML) lalu tempelkan dengan appendChild; pada form tambah stok, tangkap event submit (preventDefault), validasi input kosong, push objek baru ke array, lalu render ulang baris tabel.",
+        "3) Best practice debugging NTU: (i) buka DevTools/Inspect Element dengan F12 untuk melihat pesan error baris kode; (ii) lakukan Hard Refresh (Ctrl+F5 di Windows atau Cmd+Shift+R di Mac) untuk membuang cache JS lama; (iii) gunakan console.log() untuk melacak nilai variabel (hindari alert() rutin karena memblokir UI) dan pahami sifat interpreter JS (baris sebelum error tetap berjalan lalu berhenti mendadak saat menemui error)."
+      ]
+    },
+    {
+      "number": 2,
+      "topic": "Directive Vue.js: Rendering Data, Conditional & Data Binding (Modul 4-5 KB 1)",
+      "question": "Pada migrasi aplikasi SITTA ke framework Vue.js (Tugas 2), antarmuka stok harus menampilkan catatan berformat HTML (catatanHTML), label status stok berwarna berdasarkan ambang safety stock, serta formulir pencarian interaktif. (a) Bandingkan fungsi Mustaches ({{ }}), v-text, dan v-html serta jelaskan kapan v-html wajib digunakan. (b) Jelaskan perbedaan teknis v-if/v-else-if/v-else versus v-show, lalu tuliskan potongan template Vue untuk status stok: Kosong (qty === 0, merah), Menipis (qty < safety, oranye), dan Aman (qty >= safety, hijau). (c) Bedakan one-way data binding (v-bind) dan two-way data binding (v-model) beserta contoh sintaks pada atribut class/img dan input form.",
+      "idealAnswer": "1) Perbandingan rendering data: Mustaches ({{ ekspresi }}) dan v-text merender nilai sebagai plain text (aman, tag HTML tampil literal), sedangkan v-html mem-parsing string menjadi elemen HTML asli sehingga wajib digunakan untuk catatanHTML (misal '<b>Cetak Ulang</b>'), namun hanya boleh untuk konten terpercaya agar terhindar dari XSS. 2) Perbedaan conditional: v-if/v-else-if/v-else benar-benar menambahkan atau menghapus elemen dari DOM (hemat beban render awal jika jarang berubah), sedangkan v-show selalu merender elemen di DOM dan hanya men-toggle CSS display: none (cocok jika toggle sering terjadi). Contoh template: <span v-if='item.qty === 0' class='badge-merah'>Kosong</span> <span v-else-if='item.qty < item.safety' class='badge-oranye'>Menipis</span> <span v-else class='badge-hijau'>Aman</span>. 3) Data binding: v-bind bersifat one-way (data -> DOM), contoh <img :src='item.cover'> atau <span :class=\"{ 'teks-bahaya': item.qty === 0 }\" :style=\"{ color: warnaStatus }\">; sedangkan v-model bersifat two-way (DOM <-> data), contoh <input type='text' v-model='keyword'> sehingga ketikan pengguna langsung mengubah state keyword.",
+      "rubricPoints": [
+        "1) Perbandingan rendering data: Mustaches ({{ ekspresi }}) dan v-text merender nilai sebagai plain text (aman, tag HTML tampil literal), sedangkan v-html mem-parsing string menjadi elemen HTML asli sehingga wajib digunakan untuk catatanHTML (misal '<b>Cetak Ulang</b>'), namun hanya boleh untuk konten terpercaya agar terhindar dari XSS.",
+        "2) Perbedaan conditional: v-if/v-else-if/v-else benar-benar menambahkan atau menghapus elemen dari DOM (hemat beban render awal jika jarang berubah), sedangkan v-show selalu merender elemen di DOM dan hanya men-toggle CSS display: none (cocok jika toggle sering terjadi). Contoh template: <span v-if='item.qty === 0' class='badge-merah'>Kosong</span> <span v-else-if='item.qty < item.safety' class='badge-oranye'>Menipis</span> <span v-else class='badge-hijau'>Aman</span>.",
+        "3) Data binding: v-bind bersifat one-way (data -> DOM), contoh <img :src='item.cover'> atau <span :class=\"{ 'teks-bahaya': item.qty === 0 }\" :style=\"{ color: warnaStatus }\">; sedangkan v-model bersifat two-way (DOM <-> data), contoh <input type='text' v-model='keyword'> sehingga ketikan pengguna langsung mengubah state keyword."
+      ]
+    },
+    {
+      "number": 3,
+      "topic": "Computed Property, Methods Property & Watcher (Modul 5 KB 2-3 & Modul 6)",
+      "question": "Halaman Stok Bahan Ajar dan Tracking DO SITTA memiliki kebutuhan: (1) menyaring daftar buku berdasarkan UT-Daerah, kategori, dan stok menipis sekaligus mengurutkannya tanpa menghitung ulang (recompute) secara sia-sia, (2) mereset filter kategori secara otomatis setiap kali pengguna mengganti pilihan UT-Daerah (dependent options), dan (3) mengeksekusi penyimpanan data DO baru dengan nomor otomatis (DO2025-001, DO2025-002, ...) ketika tombol Simpan diklik. Analisis mengapa masing-masing kebutuhan tersebut harus ditempatkan secara tepat pada computed, watch, atau methods property, serta sertakan potongan kode Vue yang menunjukkan penggunaan kata kunci 'this' pada watcher!",
+      "idealAnswer": "1) Filter & Sort -> Computed Property: Karena computed menangani banyak ekspresi secara reaktif otomatis tanpa event klik dan memiliki caching berbasis dependensi. Selama daftarStok, filterUpbjj, filterKategori, dan sortBy tidak berubah, Vue mengembalikan hasil cache tanpa recompute ulang. 2) Dependent Options (reset kategori saat UPBJJ berubah) -> Watch Property: Watcher merespons perubahan satu data untuk memicu perubahan data lain/efek samping dan mengakses setter/getter secara langsung lewat kata kunci 'this'. Contoh kode: watch: { filterUpbjj(nilaiBaru) { this.filterKategori = ''; } }. 3) Simpan DO Baru saat klik tombol -> Methods Property: Methods baru dieksekusi saat di- trigger event klik (@click='tambahDO'), melakukan validasi input, menghasilkan nomor sekuensial (misal 'DO' + tahun + '-' + String(urutan).padStart(3, '0')), lalu mem-push objek DO baru ke array tracking.",
+      "rubricPoints": [
+        "1) Filter & Sort -> Computed Property: Karena computed menangani banyak ekspresi secara reaktif otomatis tanpa event klik dan memiliki caching berbasis dependensi. Selama daftarStok, filterUpbjj, filterKategori, dan sortBy tidak berubah, Vue mengembalikan hasil cache tanpa recompute ulang.",
+        "2) Dependent Options (reset kategori saat UPBJJ berubah) -> Watch Property: Watcher merespons perubahan satu data untuk memicu perubahan data lain/efek samping dan mengakses setter/getter secara langsung lewat kata kunci 'this'. Contoh kode: watch: { filterUpbjj(nilaiBaru) { this.filterKategori = ''; } }.",
+        "3) Simpan DO Baru saat klik tombol -> Methods Property: Methods baru dieksekusi saat di- trigger event klik (@click='tambahDO'), melakukan validasi input, menghasilkan nomor sekuensial (misal 'DO' + tahun + '-' + String(urutan).padStart(3, '0')), lalu mem-push objek DO baru ke array tracking."
+      ]
+    },
+    {
+      "number": 4,
+      "topic": "Array, Directive v-for, Filter String & Event Handling (Modul 7 / Tugas 3 SITTA)",
+      "question": "Pada Tugas Praktik 3 SITTA, data stok berbentuk Array of Objects harus ditampilkan rapi dengan format mata uang 'Rp', satuan 'buah', judul berhuruf kapital rapi, serta interaksi cepat via mouse dan keyboard. (a) Jelaskan perbedaan zero-based number index dan name-based index pada JavaScript serta sintaks v-for untuk keduanya. (b) Mengapa filter Vue tidak merusak data numerik/string asli saat melakukan formatting? Tuliskan contoh filters property yang memanfaatkan minimal 3 fungsi built-in JS dari Modul 7 (toUpperCase, charAt, slice, replace, atau split) dan filter format Rupiah/buah. (c) Tuliskan contoh penerapan directive v-on (@) untuk mouse hover tooltip catatanHTML serta keyboard shortcut Enter (simpan/cari) dan Esc (reset pencarian).",
+      "idealAnswer": "1) Zero-based vs Name-based index: Array JavaScript (bertipe object) menggunakan zero-based number index dimulai dari 0 (v-for='(item, index) in stok' dengan :key='item.kode'), sedangkan Object menggunakan name-based index berbasis nama key properti (v-for='(value, key, idx) in detailPaket'). 2) Sifat Filter Vue: Filter hanya memformat keluaran (output tampilan) di template via operator pipe '|' tanpa memodifikasi nilai asli di state data(), sehingga perhitungan matematis (misal penjumlahan harga atau qty < safety) tetap akurat. Contoh filters: formatRp(v) { return 'Rp ' + Number(v).toLocaleString('id-ID'); }, satuanBuah(v) { return v + ' buah'; }, kapitalKata(s) { return s.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' '); } (memanfaatkan split, charAt, toUpperCase, slice, toLowerCase). 3) Event Handling v-on: Mouse hover pada kolom status menggunakan @mouseenter='activeTooltip = item.kode' dan @mouseleave='activeTooltip = null' (menampilkan preview v-html='item.catatanHTML'); Keyboard event pada input cari DO menggunakan @keyup.enter='cariDO' dan @keyup.esc='resetCari'.",
+      "rubricPoints": [
+        "1) Zero-based vs Name-based index: Array JavaScript (bertipe object) menggunakan zero-based number index dimulai dari 0 (v-for='(item, index) in stok' dengan :key='item.kode'), sedangkan Object menggunakan name-based index berbasis nama key properti (v-for='(value, key, idx) in detailPaket').",
+        "2) Sifat Filter Vue: Filter hanya memformat keluaran (output tampilan) di template via operator pipe '|' tanpa memodifikasi nilai asli di state data(), sehingga perhitungan matematis (misal penjumlahan harga atau qty < safety) tetap akurat. Contoh filters: formatRp(v) { return 'Rp ' + Number(v).toLocaleString('id-ID'); }, satuanBuah(v) { return v + ' buah'; }, kapitalKata(s) { return s.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' '); } (memanfaatkan split, charAt, toUpperCase, slice, toLowerCase).",
+        "3) Event Handling v-on: Mouse hover pada kolom status menggunakan @mouseenter='activeTooltip = item.kode' dan @mouseleave='activeTooltip = null' (menampilkan preview v-html='item.catatanHTML'); Keyboard event pada input cari DO menggunakan @keyup.enter='cariDO' dan @keyup.esc='resetCari'."
+      ]
+    },
+    {
+      "number": 5,
+      "topic": "Arsitektur Vue Components, Template, Slot, Props & Data Asinkron (Modul 8-9 / Tugas 3 SITTA)",
+      "question": "Pada tahap akhir pengembangan aplikasi SITTA (Tugas 3 & Modul 8-9), kode Vue monolitik direfaktor menjadi arsitektur komponen modular (seperti <ba-stock-table>, <status-badge>, dan <app-modal>) serta dihubungkan dengan sumber data eksternal JSON / database server. (a) Jelaskan 5 aturan penting pembuatan Vue Component sesuai Modul 8: (1) ketiadaan opsi 'el' & konvensi kebab-case, (2) template multiline (single root element & backtick), (3) data() sebagai fungsi & akses root via this.$parent, (4) elemen <slot></slot>, dan (5) props. (b) Jelaskan perbedaan pemuatan data asinkron menggunakan Fetch API terhadap dataBahanAjar.json (js/services/api.js di Tugas 3) dibandingkan HTTP Request menggunakan Axios menuju back- end PHP + MySQL (XAMPP/phpMyAdmin di Modul 9).",
+      "idealAnswer": "1) Lima aturan Vue Component (Inisiasi 12 / Modul 8): (i) Component adalah Vue instance reusable tanpa opsi root 'el', diregistrasi bergaya kebab-case misal Vue.component('ba-stock-table', { ... }) agar dapat dipanggil sebagai custom element di DOM; (ii) Template multiline wajib dibungkus satu single root element (misal <div>...</div>) dan diapit backtick (`) bukan tanda petik; (iii) Property data wajib berupa fungsi JavaScript data() { return { ... }; } agar tiap instance komponen punya state independen, dan jika perlu mengakses data root dapat memakai this.$parent; (iv) Elemen <slot></slot> ditempatkan di dalam template (misal pada <app-modal>) agar konten dari luar komponen dapat dilewatkan masuk; (v) Props (props: ['qty', 'safety'] atau bentuk objek validasi/default) menerima atribut masukan dari komponen induk ke anak. 2) Data Asinkron JSON vs Database Server: Pada Tugas 3 SITTA, services/api.js menggunakan Fetch API (fetch('data/dataBahanAjar.json').then(r => r.json())) untuk memuat data dummy statis sisi klien (read-only terhadap berkas, mutasi CRUD sementara di memori state Vue). Sedangkan pada Modul 9 (RAT Tutorial 14), aplikasi menggunakan HTTP Request (GET/POST/PUT/DELETE) lewat Axios ke endpoint PHP di server lokal Apache (XAMPP) yang mengeksekusi perintah Query SQL pada DBMS MySQL (dikelola via phpMyAdmin) sehingga perubahan data tersimpan permanen (persisten) di basis data.",
+      "rubricPoints": [
+        "1) Lima aturan Vue Component (Inisiasi 12 / Modul 8): (i) Component adalah Vue instance reusable tanpa opsi root 'el', diregistrasi bergaya kebab-case misal Vue.component('ba-stock-table', { ... }) agar dapat dipanggil sebagai custom element di DOM; (ii) Template multiline wajib dibungkus satu single root element (misal <div>...</div>) dan diapit backtick (`) bukan tanda petik; (iii) Property data wajib berupa fungsi JavaScript data() { return { ... }; } agar tiap instance komponen punya state independen, dan jika perlu mengakses data root dapat memakai this.$parent; (iv) Elemen <slot></slot> ditempatkan di dalam template (misal pada <app-modal>) agar konten dari luar komponen dapat dilewatkan masuk; (v) Props (props: ['qty', 'safety'] atau bentuk objek validasi/default) menerima atribut masukan dari komponen induk ke anak.",
+        "2) Data Asinkron JSON vs Database Server: Pada Tugas 3 SITTA, services/api.js menggunakan Fetch API (fetch('data/dataBahanAjar.json').then(r => r.json())) untuk memuat data dummy statis sisi klien (read-only terhadap berkas, mutasi CRUD sementara di memori state Vue). Sedangkan pada Modul 9 (RAT Tutorial 14), aplikasi menggunakan HTTP Request (GET/POST/PUT/DELETE) lewat Axios ke endpoint PHP di server lokal Apache (XAMPP) yang mengeksekusi perintah Query SQL pada DBMS MySQL (dikelola via phpMyAdmin) sehingga perubahan data tersimpan permanen (persisten) di basis data."
+      ]
+    }
+  ]
+}

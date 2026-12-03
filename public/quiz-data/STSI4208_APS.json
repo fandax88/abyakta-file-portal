@@ -1,0 +1,1609 @@
+{
+  "id": "STSI4208_APS",
+  "code": "STSI4208",
+  "altCode": "MSIM4302",
+  "title": "Analisis dan Perancangan Sistem",
+  "sks": "3 SKS",
+  "examType": "pg_uraian",
+  "badge": "55 PG + 5 Uraian",
+  "reference": "BMP STSI4208 / MSIM4302 Analisis dan Perancangan Sistem (Edisi 1, Universitas",
+  "summary": "Materi UAS mencakup seluruh siklus Analisis dan Perancangan Sistem (Inisiasi 1–8): konsep dasar SDLC & klasifikasi metodologi (Waterfall, RAD, Agile, Metode Alternatif), perencanaan proyek & studi kelayakan, analisis & elisitasi kebutuhan (fungsional vs nonfungsional), pemodelan terstruktur (LDFD/PDFD, aturan penamaan, dekomposisi, keterbatasan DFD, flowchart), pemodelan berorientasi objek berbasis UML (Use Case, Activity, Class, Object, Sequence, Communication, Behavioral State Machine), transisi desain (transformasi ERD–Relasi, CASE, strategi akuisisi Kustom/Paket/Outsourcing-ASP), serta desain arsitektur (4 fungsi SW, 3 komponen HW, Client-Server, Virtualisasi, Cloud) dan desain UI (6 prinsip UI, ISD, navigasi, input, output). Disusun langsung dari seluruh berkas materi mentah (PDF/PPT/PPTX Modul & Materi Inisiasi) serta pola Latihan Mandiri (LM) resmi Universitas Terbuka sebagai sarana belajar kilat menjelang UAS.",
+  "cheatSheetTitle": "Cheat Sheet Hafalan Kilat",
+  "cheatSheet": [
+    {
+      "topic": "1. Konsep Pengembangan Sistem & SDLC (Inisiasi 1)",
+      "content": "Pengembangan sistem dipicu 3 hal: permasalahan sistem lama, meraih kesempatan, dan adanya instruksi. 7 prinsip: mendukung manajemen, investasi modal besar, butuh orang terdidik, tahapan/tugas jelas, tidak harus berurutan, jangan takut membatalkan proyek, dokumentasi wajib sebagai pedoman. Tim (Jogiyanto, 2008): Analis Sistem (Manager, Ketua, Senior, Analis, Yunior) & Pemrogram (Senior, Pemrogram Aplikasi, Yunior). SDLC kembali ke tahap perencanaan bila masalah kritis tak teratasi di tahap pemeliharaan. CHAOS Report (Standish Group, 2009): 32% berhasil, 44% bermasalah, 24% gagal."
+    },
+    {
+      "topic": "2. Klasifikasi & 6 Kriteria Pemilihan Metodologi (Inisiasi 1 & 2)",
+      "content": "Pendekatan SDLC (Sulianta, 2017): Waterfall (Paralel, V-Model), RAD (Iterative, Prototyping, Throwaway Prototyping — merespons kelemahan Waterfall), Spiral, Incremental, Agile Development (menyederhanakan SDLC, kurangi dokumentasi berlebih, utamakan interaksi langsung pengguna, iterasi memuat fase lengkap). Metode Alternatif (Jogiyanto, 2010): Paket, Outsourcing, End-User Development. 6 Kriteria memilih metodologi: (1) Kejelasan kebutuhan pengguna, (2) Keakraban dengan teknologi, (3) Kompleksitas sistem, (4) Keandalan sistem, (5) Kerangka waktu, (6) Visibilitas jadwal."
+    },
+    {
+      "topic": "3. Perencanaan Proyek & Studi Kelayakan (Inisiasi 2)",
+      "content": "Tim analis wajib mendefinisikan kembali ruang lingkup & sasaran proyek (yang awalnya dibuat staf perencana sistem) karena berdampak langsung pada estimasi biaya dan waktu. Studi kelayakan (Tantra, 2012): tidak layak bila hanya berfungsi sekali atau hanya memperpanjang birokrasi; (Jogiyanto, 2008): diteruskan atau dihentikan; (Sommerville, 2011): layak diteruskan ke rekayasa kebutuhan. Dokumen studi kelayakan mengidentifikasi risiko penting untuk komite persetujuan di akhir inisiasi. Alur rencana proyek: pilih metodologi -> estimasi waktu berdasar ukuran sistem -> daftar tugas/rencana kerja -> pantau & revisi estimasi."
+    },
+    {
+      "topic": "4. Analisis, Jenis, Validasi & Elisitasi Kebutuhan (Inisiasi 3)",
+      "content": "3 langkah analisis (Dennis, 2012): pahami sistem berjalan, identifikasi perbaikan, tentukan kebutuhan sistem baru. 5 jenis kebutuhan: bisnis (kebutuhan sistem bisnis), pengguna (yang dilakukan pengguna), fungsional (yang dilakukan perangkat lunak), nonfungsional (karakteristik sistem), sistem (bagaimana sistem dibangun). Standish Group (Dennis, 2012): kurangnya keterlibatan pengguna adalah penyebab utama kegagalan proyek TI. Pernyataan definisi kebutuhan: teks garis besar kebutuhan fungsional & nonfungsional. Validasi mencegah biaya pengerjaan ulang ekstensif. 7 strategi analisis: Analisis Masalah, Akar Penyebab, Durasi, Informal Benchmarking, Analisis Teknologi, Penghapusan Aktivitas, Membandingkan Strategi Analisis."
+    },
+    {
+      "topic": "5. Pemodelan Terstruktur: DFD & Flowchart (Inisiasi 4)",
+      "content": "DFD menggambarkan sistem secara logika tanpa peduli lingkungan fisik. 2 bentuk (Jogiyanto, 2008; Dennis, 2012): LDFD (proses APA yang ada) vs PDFD (BAGAIMANA diterapkan). 4 elemen & aturan: Entitas Luar (batas sistem, setara aktor utama use case), Proses (KATA KERJA + KATA BENDA), Arus Data (KATA BENDA, dirinci di kamus data), Simpanan Data (KATA BENDA + kode D; bisa file/DB, arsip manual, kotak meja, buku). 5 tahap DFD (Dennis, 2012): Diagram Konteks -> Fragmen DFD tiap use case -> DFD Level 0 -> DFD Level 1/2/dst. -> Validasi. Keterbatasan DFD: tidak menunjukkan keputusan (decision), perulangan (loop), dan perhitungan. Flowchart (Jogiyanto, 2008): digambar atas ke bawah, kiri ke kanan; macamnya: sistem, dokumen, program, skematik, proses."
+    },
+    {
+      "topic": "6. Paradigma OO, UML & Use Case Diagram (Inisiasi 5)",
+      "content": "OO memandang sistem sebagai kumpulan objek mandiri (data + proses), berbeda dari tradisional (data-sentris atau proses-sentris). 5 karakteristik OO: Kelas & Objek, Message & Method, Enkapsulasi & Menyembunyikan Informasi, Inheritance, Polimorfisme & Pengikatan Dinamis. Pencipta UML: Grady Booch, Ivar Jacobson, James Rumbaugh. 3 sifat OO (Dennis, 2012): use case driven, architecture centric, iterative & incremental. OMG: UML untuk memvisualisasikan, menspesifikasi, membangun, dan mendokumentasikan artefak sistem. Deskripsi Use Case punya 2 bagian: Informasi Umum (nama, ID, prioritas, aktor, deskripsi, kondisi awal, pemicu, kesimpulan, kondisi akhir) & Aliran Peristiwa (skenario utama & alternatif). 4 langkah Use Case Diagram (mirip Diagram Konteks & DFD Level 0): identifikasi use case & deskripsi -> batas sistem -> tempatkan use case -> identifikasi aktor."
+    },
+    {
+      "topic": "7. Activity Diagram — Pemodelan Proses Bisnis (Inisiasi 6)",
+      "content": "Activity Diagram (Fowler, 2005) memodelkan logika prosedural, proses bisnis, dan alur kerja; keunggulan utama dibanding flowchart adalah mendukung behavior paralel. Elemen kunci: Action/Activity (sama di Dennis 2009, berbeda simbol di Rational Rose), Object Node (persegi panjang), Control Flow (garis padat berpanah — jalur eksekusi), Object Flow (garis putus-putus berpanah — aliran objek masuk/keluar). 7 Control Node: initial node, final- activity node, final-flow node, decision node, merge node, forking (percabangan), join. Swimlane: kolom pembagi tanggung jawab objek atau individu."
+    },
+    {
+      "topic": "8. Class Diagram & Object Diagram — Pemodelan Struktural (Inisiasi 6)",
+      "content": "Class Diagram (Fowler, 2005): jenis objek, hubungan statis, properti & operasi (istilah umum UML: 'fitur'). Beda dengan ERD: Class mencakup atribut, perilaku (method), dan status; entitas ERD hanya atribut. Atribut turunan: dihitung dari atribut lain dan tidak disimpan. Method umum (create/get/set/delete instance) tidak ditampilkan eksplisit, hanya operasi unik. Relasi: Association (dikelola referensi/pointer internal, bukan PK/FK), Generalization (subclass mewarisi superclass; garis padat + panah berongga ke superclass), Aggregation (kelas tersusun atas kelas lain, misal Tim Layanan Pelanggan mencakup Mekanik Toko & Tenaga Penjualan). Object Diagram: instansiasi seluruh/sebagian Class Diagram dengan nilai atribut nyata."
+    },
+    {
+      "topic": "9. Diagram Interaksi & Behavioral State Machine (Inisiasi 6)",
+      "content": "Sequence Diagram (Fowler, 2005; Dennis, 2012): menekankan pengurutan waktu (time-ordering) pesan antar objek dalam 1 use case; 3 langkah: identifikasi objek -> tempatkan lifeline & eksekusi -> tambahkan pesan. Communication Diagram (Dennis, 2009): setara Sequence Diagram tetapi menekankan aliran pesan/kontrol antar objek yang berkolaborasi; 5 langkah: konteks -> identifikasi objek/aktor & asosiasi -> buat diagram -> tambah pesan -> validasi. Behavioral State Machine (State Chart): model dinamis perubahan status (state) SATU objek sepanjang hidupnya akibat kejadian internal/eksternal; 4 langkah: konteks -> identifikasi state -> identifikasi transisi - > validasi."
+    },
+    {
+      "topic": "10. Transformasi ERD ke Relasi & Strategi Akuisisi SI (Inisiasi 7)",
+      "content": "ERD: Nugroho (2004) menyebut ERD=model konseptual & Diagram Relasi=model logik; Dennis (2012) menyebut ERD=model logik. 3 elemen ERD: entitas, atribut, relasi; 3 model simbol: IDEF1X, Chen, Crow's Foot (tidak ada yang lebih baik/mendominasi). 3 alasan transformasi manual meski ada tool CASE (Nugroho, 2004): CASE tak bisa memodelkan relasi kompleks (ternary & supertype/subtype), pemilihan alternatif transformasi optimal, dan hasil CASE perlu diuji manual. 3 Strategi Akuisisi: (1) Pengembangan Kustom (internal dari awal, Jogiyanto 2005: End User Development; kendali penuh), (2) Paket (perangkat lunak kemasan komersial siap pakai), (3) Outsourcing (sumber daya internal paling sedikit; ASP menghosting, mengelola, memiliki, memelihara server via Internet/WAN)."
+    },
+    {
+      "topic": "11. Desain Arsitektur Sistem & Komputasi Modern (Inisiasi 8)",
+      "content": "Desain arsitektur mengalir dari 4 kebutuhan nonfungsional utama (Dennis, 2012): operasional, kinerja, keamanan, serta budaya & politik. 4 fungsi dasar SW: penyimpanan data, logika akses data, logika aplikasi, logika presentasi. 3 komponen HW: klien, server, jaringan. Server-based: mainframe lakukan 4 fungsi, klien (terminal) hanya input/display. Client-based: klien (PC LAN) lakukan presentasi, aplikasi, akses data; server hanya penyimpanan data. Client-Server: klien=presentasi, server=akses & penyimpanan data, logika aplikasi di klien/server/dibagi keduanya. Virtualisasi: partisi server fisik jadi server virtual/pribadi. Cloud Computing: sumber daya/aplikasi sebagai layanan via Internet sesuai permintaan."
+    },
+    {
+      "topic": "12. Desain Antarmuka Pengguna (UI), Navigasi, Input & Output (Inisiasi 8)",
+      "content": "3 bagian dasar UI: mekanisme navigasi, masukan (input), keluaran (output). 6 prinsip UI: Tata Letak (konsisten, standar Windows/Mac), Penyadaran Konten (content awareness), Estetika ('less is more'), Pengalaman Pengguna (pemula butuh kemudahan belajar; ahli butuh kemudahan penggunaan), Konsistensi (faktor terpenting agar perilaku dapat diprediksi), Meminimalkan Upaya Pengguna (prinsip 3 kali klik). Proses UI: DFD & wawancara -> Interface Structure Diagram (ISD) -> standar/template -> prototipe & evaluasi. Navigasi: cegah kesalahan, mudahkan pemulihan, tata bahasa konsisten (objek-tindakan). Input: online/transaksi vs batch, tangkap data di sumbernya (barcode, strip magnetik, kartu pintar), minimalkan keystroke. Output: pahami penggunaan, kelola beban informasi (spesifik tugas saja), hindari bias (misal urutan daftar)."
+    }
+  ],
+  "multipleChoice": [
+    {
+      "number": 1,
+      "modul": "Inisiasi 1 / Modul 1",
+      "modulGroup": "Modul 1",
+      "question": "Berdasarkan materi Konsep Dasar Pengembangan Sistem, tiga faktor utama yang mendorong perlunya dilakukan pengembangan sistem informasi pada suatu organisasi adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Adanya permasalahan pada sistem lama, keinginan meraih kesempatan, dan adanya instruksi"
+        },
+        {
+          "key": "B",
+          "text": "Kejenuhan karyawan operasional, perubahan logo perusahaan, dan penambahan kapasitas server"
+        },
+        {
+          "key": "C",
+          "text": "Penurunan harga perangkat keras, ketersediaan jaringan internet, dan tren media sosial"
+        },
+        {
+          "key": "D",
+          "text": "Pergantian vendor perangkat lunak, audit keuangan tahunan, dan ekspansi cabang luar negeri"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Perlunya pengembangan sistem disebabkan oleh tiga hal utama: (1) terdapat permasalahan yang timbul pada sistem yang lama, (2) untuk meraih kesempatan, dan (3) adanya instruksi [Inisiasi 1 Hal 4].",
+      "citation": ""
+    },
+    {
+      "number": 2,
+      "modul": "Inisiasi 1 / Modul 1",
+      "modulGroup": "Modul 1",
+      "question": "Salah satu prinsip penting dalam pengembangan sistem informasi yang sering dianggap bertentangan dengan intuisi tim proyek namun wajib dipegang demi efisiensi investasi organisasi adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Sistem informasi dikembangkan semata-mata untuk menggantikan peran seluruh manajer"
+        },
+        {
+          "key": "B",
+          "text": "Proses pengembangan sistem harus selalu berjalan kaku secara berurutan tanpa pengecualian"
+        },
+        {
+          "key": "C",
+          "text": "Dokumentasi baru boleh disusun setelah seluruh sistem dioperasikan oleh pengguna akhir"
+        },
+        {
+          "key": "D",
+          "text": "Jangan takut membatalkan proyek jika proyek dinilai tidak lagi layak diteruskan"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Tujuh prinsip pengembangan sistem antara lain: mendukung manajemen, investasi modal besar, butuh orang terdidik, tahapan jelas, tidak harus berurutan, jangan takut membatalkan proyek, dan dokumentasi harus ada sebagai pedoman [Inisiasi 1 Hal 6].",
+      "citation": ""
+    },
+    {
+      "number": 3,
+      "modul": "Inisiasi 1 / Modul 1",
+      "modulGroup": "Modul 1",
+      "question": "Menurut pembagian tim pengembang sistem informasi oleh Jogiyanto (2008), personel yang termasuk ke dalam kategori Analis Sistem adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Manajer Proyek, Desainer Grafis, Penguji Kualitas, dan Pemrogram Aplikasi Yunior"
+        },
+        {
+          "key": "B",
+          "text": "Administrator Basis Data, Teknisi Jaringan, dan Pemrogram Aplikasi Senior"
+        },
+        {
+          "key": "C",
+          "text": "Staf Perencana Strategis, Auditor TI, Analis Bisnis, dan Operator Entri Data"
+        },
+        {
+          "key": "D",
+          "text": "Manager, Ketua Analis Sistem, Analis Sistem Senior, Analis Sistem, dan Analis Sistem Yunior"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Jogiyanto (2008) membagi tim pengembang SI menjadi dua kelompok: Analis Sistem (Manager, Ketua Analis Sistem, Analis Sistem Senior, Analis Sistem, Analis Sistem Yunior) dan Pemrogram (Pemrogram Aplikasi Senior, Pemrogram Aplikasi, Pemrogram Aplikasi Yunior) [Inisiasi 1 Hal 7].",
+      "citation": ""
+    },
+    {
+      "number": 4,
+      "modul": "Inisiasi 1 / Modul 1",
+      "modulGroup": "Modul 1",
+      "question": "Dalam Siklus Hidup Pengembangan Sistem (SDLC), suatu sistem informasi yang sudah diterapkan dan dioperasikan perlu ditinjau kembali untuk masuk ke tahap awal perencanaan sistem apabila...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Dokumen manual pengguna telah dicetak ulang sebanyak tiga kali dalam satu tahun"
+        },
+        {
+          "key": "B",
+          "text": "Timbul permasalahan kritis selama operasi yang tidak dapat lagi diatasi pada tahap pemeliharaan"
+        },
+        {
+          "key": "C",
+          "text": "Tim pemrogram berganti versi kompilator pada lingkungan pengembangan lokal"
+        },
+        {
+          "key": "D",
+          "text": "Pengguna meminta penyesuaian warna antarmuka pada halaman laporan berkala"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Apabila operasi sistem yang sudah dikembangkan masih memunculkan permasalahan kritis yang tidak dapat diatasi pada tahap pemeliharaan, sistem ditinjau kembali dengan mengimplementasikan ulang tahap awal yaitu perencanaan sistem [Inisiasi 1 Hal 10].",
+      "citation": ""
+    },
+    {
+      "number": 5,
+      "modul": "Inisiasi 1 / Modul 1",
+      "modulGroup": "Modul 1",
+      "question": "Sulianta (2017) dan Jogiyanto (2010) membedakan ragam metodologi pengembangan sistem ke dalam pendekatan SDLC dan metode alternatif. Pasangan yang seluruhnya termasuk kategori metode alternatif adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Paket, Outsourcing, dan End-User Development"
+        },
+        {
+          "key": "B",
+          "text": "RAD, Prototyping, dan Agile Development"
+        },
+        {
+          "key": "C",
+          "text": "Waterfall, Spiral, dan Incremental"
+        },
+        {
+          "key": "D",
+          "text": "V-Model, Throwaway Prototyping, dan Waterfall Paralel"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Pendekatan SDLC (Sulianta, 2017) mencakup Waterfall, RAD, Prototyping, Spiral, Incremental, dan Agile Development; sedangkan metode alternatif (Jogiyanto, 2010) meliputi Paket, Outsourcing, dan End-User Development [Inisiasi 1 Hal 11].",
+      "citation": ""
+    },
+    {
+      "number": 6,
+      "modul": "Inisiasi 1 / Modul 1",
+      "modulGroup": "Modul 1",
+      "question": "Menurut Avison dan Fitzgerald (2006), penerapan metodologi pengembangan sistem secara formal dalam organisasi akan mendorong terwujudnya kondisi berikut, KECUALI...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Terciptanya solusi sistem yang terintegrasi bagi manajemen organisasi yang besar dan kompleks"
+        },
+        {
+          "key": "B",
+          "text": "Meningkatnya kesadaran perlunya analisis permasalahan, kebutuhan, dan perancangan yang lebih baik"
+        },
+        {
+          "key": "C",
+          "text": "Menghilangkan sepenuhnya kebutuhan akan dokumentasi teknis dan keterlibatan analis sistem"
+        },
+        {
+          "key": "D",
+          "text": "Meningkatnya kesadaran perlunya metode yang memandu pengembang menghasilkan aplikasi berkualitas"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Avison & Fitzgerald (2006) menyatakan metodologi formal mendorong kesadaran analisis & perancangan lebih baik, terciptanya solusi terintegrasi bagi organisasi besar/kompleks, serta panduan menghasilkan aplikasi berkualitas—bukan menghilangkan dokumentasi [Inisiasi 1 Hal 12].",
+      "citation": ""
+    },
+    {
+      "number": 7,
+      "modul": "Inisiasi 1 / Modul 1",
+      "modulGroup": "Modul 1",
+      "question": "Berdasarkan data statistik CHAOS Report tahun 2009 yang dirilis oleh Standish Group mengenai keberhasilan proyek pengembangan sistem informasi, persentase proyek yang berhasil, bermasalah, dan gagal berturut-turut adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "24% berhasil, 44% bermasalah, dan 32% gagal"
+        },
+        {
+          "key": "B",
+          "text": "50% berhasil, 30% bermasalah, dan 20% gagal"
+        },
+        {
+          "key": "C",
+          "text": "44% berhasil, 32% bermasalah, dan 24% gagal"
+        },
+        {
+          "key": "D",
+          "text": "32% berhasil, 44% bermasalah, dan 24% gagal"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Standish Group dalam CHAOS Report (2009) melaporkan 32% proyek berhasil (tepat waktu, sesuai anggaran, fungsionalitas penuh), 44% proyek bermasalah, dan 24% proyek gagal (dibatalkan atau tidak pernah digunakan) [Inisiasi 1 Hal 14].",
+      "citation": ""
+    },
+    {
+      "number": 8,
+      "modul": "Inisiasi 2 / Modul 2",
+      "modulGroup": "Modul 2",
+      "question": "Pada tahap perencanaan sistem, alasan utama mengapa tim analis perlu mendefinisikan kembali ruang lingkup dan sasaran proyek sistem adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ruang lingkup awal ditentukan oleh staf perencana tanpa melibatkan tim analis, padahal sangat menentukan estimasi biaya dan waktu"
+        },
+        {
+          "key": "B",
+          "text": "Komite persetujuan proyek hanya menerima usulan ruang lingkup yang berasal dari vendor eksternal"
+        },
+        {
+          "key": "C",
+          "text": "Staf perencana sistem tidak berwenang menyusun dokumen tertulis sehingga seluruh catatan harus ditulis ulang dari nol"
+        },
+        {
+          "key": "D",
+          "text": "Tim analis harus memperluas ruang lingkup proyek agar anggaran pengembangan menjadi lebih besar"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Ruang lingkup dan sasaran awal ditentukan oleh staf perencana sistem tanpa melibatkan tim analis, sehingga perlu didefinisikan kembali oleh analis agar benar-benar dipahami karena erat kaitannya dengan perkiraan biaya dan waktu [Inisiasi 2 Hal 4].",
+      "citation": ""
+    },
+    {
+      "number": 9,
+      "modul": "Inisiasi 2 / Modul 2",
+      "modulGroup": "Modul 2",
+      "question": "Menurut Tantra (2012), suatu proyek pengembangan sistem informasi dinyatakan TIDAK layak untuk direalisasikan apabila...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Melibatkan lebih dari dua divisi operasional selama tahap analisis kebutuhan"
+        },
+        {
+          "key": "B",
+          "text": "Hanya menghasilkan produk/jasa yang berfungsi satu kali saja atau hanya menambah panjang birokrasi tanpa manfaat"
+        },
+        {
+          "key": "C",
+          "text": "Membutuhkan perangkat lunak basis data relasional berlisensi komersial"
+        },
+        {
+          "key": "D",
+          "text": "Menggunakan metodologi pengembangan berulang yang memerlukan beberapa kali pengujian"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Tantra (2012) menegaskan bahwa proyek tidak layak jika hanya menghasilkan produk/jasa yang berfungsi satu kali saja atau tidak memberi manfaat apa pun selain menambah panjang birokrasi [Inisiasi 2 Hal 5].",
+      "citation": ""
+    },
+    {
+      "number": 10,
+      "modul": "Inisiasi 2 / Modul 2",
+      "modulGroup": "Modul 2",
+      "question": "Hasil evaluasi analisis kelayakan yang mengidentifikasi berbagai risiko penting proyek akan digabungkan ke dalam dokumen studi kelayakan untuk disampaikan pada akhir fase inisiasi proyek kepada...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Pemrogram aplikasi yunior sebagai panduan penulisan kode sumber"
+        },
+        {
+          "key": "B",
+          "text": "Pengguna akhir operasional sebagai buku petunjuk pemakaian harian"
+        },
+        {
+          "key": "C",
+          "text": "Komite persetujuan untuk menentukan persetujuan kelanjutan proyek"
+        },
+        {
+          "key": "D",
+          "text": "Penyedia layanan jaringan untuk menentukan lebar pita internet"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Hasil evaluasi kelayakan yang mengidentifikasi risiko penting proyek digabungkan ke dalam dokumen studi kelayakan dan disampaikan kepada komite persetujuan pada akhir inisiasi proyek [Inisiasi 2 Hal 6].",
+      "citation": ""
+    },
+    {
+      "number": 11,
+      "modul": "Inisiasi 2 / Modul 2",
+      "modulGroup": "Modul 2",
+      "question": "Urutan langkah dasar manajemen proyek yang dilakukan manajer proyek dalam menyusun dan menjalankan rencana proyek adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Memilih metodologi -> memperkirakan jangka waktu berdasarkan ukuran sistem -> membuat daftar tugas rencana kerja - > memantau dan merevisi estimasi"
+        },
+        {
+          "key": "B",
+          "text": "Membuat daftar tugas -> memilih metodologi -> memantau hasil -> memperkirakan jangka waktu"
+        },
+        {
+          "key": "C",
+          "text": "Memperkirakan biaya perangkat keras -> merekrut pengguna akhir -> menyusun kode program -> memilih metodologi"
+        },
+        {
+          "key": "D",
+          "text": "Menyusun dokumentasi akhir -> membuat jadwal tugas -> membatalkan proyek -> menilai kelayakan"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Langkah dasar rencana proyek: (1) memilih metodologi sesuai karakteristik proyek, (2) memperkirakan jangka waktu berdasarkan ukuran sistem, (3) membuat daftar tugas sebagai dasar rencana kerja, dan (4) memantau proyek serta merevisi estimasi [Inisiasi 2 Hal 9].",
+      "citation": ""
+    },
+    {
+      "number": 12,
+      "modul": "Inisiasi 2 / Modul 2",
+      "modulGroup": "Modul 2",
+      "question": "Metodologi pengembangan sistem yang lahir secara khusus untuk merespons kelemahan pada metode Waterfall beserta variasinya dan memiliki turunan Iterative, Prototyping, serta Throwaway Prototyping adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Structured System Decomposition"
+        },
+        {
+          "key": "B",
+          "text": "End-User Development"
+        },
+        {
+          "key": "C",
+          "text": "Rapid Application Development (RAD)"
+        },
+        {
+          "key": "D",
+          "text": "Waterfall V-Model"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Rapid Application Development (RAD) adalah kumpulan metodologi yang muncul untuk merespons kelemahan Waterfall dan variasinya, dengan opsi Iterative, Prototyping, dan Throwaway Prototyping [Inisiasi 2 Hal 13–16].",
+      "citation": ""
+    },
+    {
+      "number": 13,
+      "modul": "Inisiasi 2 / Modul 2",
+      "modulGroup": "Modul 2",
+      "question": "Karakteristik khas dari kelompok metodologi Agile Development dalam perencanaan dan pengembangan sistem adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Mengharuskan penyelesaian dokumentasi spesifikasi setebal mungkin sebelum baris kode pertama ditulis"
+        },
+        {
+          "key": "B",
+          "text": "Menutup komunikasi dengan pengguna akhir setelah fase analisis selesai agar ruang lingkup tidak berubah"
+        },
+        {
+          "key": "C",
+          "text": "Menyederhanakan SDLC dengan mengurangi pemodelan/dokumentasi tambahan dan mengutamakan interaksi langsung pengguna secara berulang"
+        },
+        {
+          "key": "D",
+          "text": "Menjalankan fase perencanaan hingga pengujian hanya satu kali dalam satu lintasan linier tanpa iterasi"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Agile Development berfokus pada penyederhanaan SDLC: fitur tambahan pemodelan dan dokumentasi banyak dihilangkan, komunikasi interaksi langsung dengan pengguna lebih disukai, dan setiap perulangan mencakup fase lengkap dari perencanaan hingga dokumentasi [Inisiasi 2 Hal 17].",
+      "citation": ""
+    },
+    {
+      "number": 14,
+      "modul": "Inisiasi 2 / Modul 2",
+      "modulGroup": "Modul 2",
+      "question": "Dalam menentukan pilihan metodologi pengembangan sistem yang paling tepat bagi sebuah proyek, terdapat enam kriteria utama yang dijadikan bahan pertimbangan, yaitu...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Jumlah server fisik, harga lisensi sistem operasi, jumlah cabang kantor, umur perusahaan, jumlah vendor, dan gaya desain warna"
+        },
+        {
+          "key": "B",
+          "text": "Banyaknya laporan bulanan, jenis bahasa pemrograman, lokasi gedung kantor, struktur gaji, jumlah pelanggan, dan merek perangkat"
+        },
+        {
+          "key": "C",
+          "text": "Kejelasan kebutuhan pengguna, keakraban dengan teknologi, kompleksitas sistem, keandalan sistem, kerangka waktu, dan visibilitas jadwal"
+        },
+        {
+          "key": "D",
+          "text": "Tingkat pendidikan manajer, gaji pemrogram, kecepatan internet, ukuran ruang kerja, jumlah printer, dan kapasitas memori"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Enam kriteria untuk memilih metodologi pengembangan sistem adalah: (1) kejelasan kebutuhan pengguna, (2) keakraban dengan teknologi, (3) kompleksitas sistem, (4) keandalan sistem, (5) kerangka waktu, dan (6) visibilitas jadwal [Inisiasi 2 Hal 18].",
+      "citation": ""
+    },
+    {
+      "number": 15,
+      "modul": "Inisiasi 3 / Modul 3",
+      "modulGroup": "Modul 3",
+      "question": "Menurut Jogiyanto (2008), kegiatan penguraian suatu sistem informasi yang utuh ke dalam bagian-bagian komponennya untuk mengidentifikasi dan mengevaluasi permasalahan, kesempatan, hambatan, serta kebutuhan yang diharapkan disebut...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Fase Analisis Sistem"
+        },
+        {
+          "key": "B",
+          "text": "Fase Perancangan Arsitektur"
+        },
+        {
+          "key": "C",
+          "text": "Fase Akuisisi Paket"
+        },
+        {
+          "key": "D",
+          "text": "Fase Validasi Prototipe"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Jogiyanto (2008) mendefinisikan fase analisis sebagai kegiatan penguraian sistem informasi yang utuh ke dalam bagian komponennya untuk mengidentifikasi dan mengevaluasi permasalahan, kesempatan, hambatan, dan kebutuhan agar dapat diusulkan perbaikannya [Inisiasi 3 Hal 3].",
+      "citation": ""
+    },
+    {
+      "number": 16,
+      "modul": "Inisiasi 3 / Modul 3",
+      "modulGroup": "Modul 3",
+      "question": "Menurut Dennis (2012), proses analisis sistem secara sistematis melibatkan tiga langkah utama yang berurutan, yaitu...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Memahami kerja sistem yang sedang berjalan, mengidentifikasi perbaikan yang diharapkan, dan menentukan kebutuhan untuk sistem baru"
+        },
+        {
+          "key": "B",
+          "text": "Membuat prototipe antarmuka, memilih vendor perangkat keras, dan melakukan pelatihan pengguna"
+        },
+        {
+          "key": "C",
+          "text": "Menulis kode program inti, menguji skema basis data, dan memublikasikan aplikasi ke internet"
+        },
+        {
+          "key": "D",
+          "text": "Menyusun kontrak outsourcing, menghitung anggaran tahunan, dan merancang topologi jaringan lokal"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Tiga langkah utama proses analisis sistem menurut Dennis (2012) adalah: (1) memahami kerja sistem yang ada/sedang berjalan, (2) mengidentifikasi perbaikan atau penyempurnaan yang diharapkan, dan (3) menentukan kebutuhan untuk sistem baru [Inisiasi 3 Hal 4].",
+      "citation": ""
+    },
+    {
+      "number": 17,
+      "modul": "Inisiasi 3 / Modul 3",
+      "modulGroup": "Modul 3",
+      "question": "Dalam klasifikasi lima jenis kebutuhan sistem, perbedaan mendasar antara kebutuhan fungsional dan kebutuhan nonfungsional adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Kebutuhan fungsional menjelaskan apa yang harus dilakukan perangkat lunak, sedangkan kebutuhan nonfungsional menjelaskan karakteristik yang harus dimiliki sistem"
+        },
+        {
+          "key": "B",
+          "text": "Kebutuhan fungsional disusun oleh vendor luar, sedangkan kebutuhan nonfungsional disusun setelah sistem pensiun"
+        },
+        {
+          "key": "C",
+          "text": "Kebutuhan fungsional hanya berlaku untuk perangkat keras server, sedangkan kebutuhan nonfungsional hanya berlaku untuk pengguna akhir"
+        },
+        {
+          "key": "D",
+          "text": "Kebutuhan fungsional menggambarkan harga jual aplikasi, sedangkan kebutuhan nonfungsional menggambarkan struktur organisasi"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Lima jenis kebutuhan mencakup: kebutuhan bisnis (apa yang sistem bisnis butuhkan), kebutuhan pengguna (apa yang perlu dilakukan pengguna), kebutuhan fungsional (apa yang harus dilakukan perangkat lunak), kebutuhan nonfungsional (karakteristik yang harus dimiliki sistem), dan kebutuhan sistem (bagaimana sistem harus dibangun) [Inisiasi 3 Hal 6].",
+      "citation": ""
+    },
+    {
+      "number": 18,
+      "modul": "Inisiasi 3 / Modul 3",
+      "modulGroup": "Modul 3",
+      "question": "Studi yang dilakukan oleh Standish Group (sebagaimana dikutip dalam Dennis, 2012) mengungkapkan bahwa penyebab utama kegagalan proyek Teknologi Informasi adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Terlalu seringnya analis melakukan validasi terhadap dokumen kebutuhan"
+        },
+        {
+          "key": "B",
+          "text": "Penggunaan basis data relasional tanpa bantuan tool CASE otomatis"
+        },
+        {
+          "key": "C",
+          "text": "Kurangnya keterlibatan pengguna dalam fase analisis kebutuhan"
+        },
+        {
+          "key": "D",
+          "text": "Pemilihan warna dan tata letak antarmuka yang terlalu sederhana"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Studi Standish Group (dalam Dennis, 2012) menemukan bahwa kurangnya keterlibatan pengguna dalam fase analisis kebutuhan merupakan penyebab utama kegagalan proyek Teknologi Informasi [Inisiasi 3 Hal 7].",
+      "citation": ""
+    },
+    {
+      "number": 19,
+      "modul": "Inisiasi 3 / Modul 3",
+      "modulGroup": "Modul 3",
+      "question": "Laporan atau teks yang secara khusus hanya mencantumkan kebutuhan fungsional dan kebutuhan nonfungsional dalam format garis besar guna menyatakan secara jelas apa yang harus dilakukan sistem baru disebut...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Dokumen Spesifikasi Perangkat Keras"
+        },
+        {
+          "key": "B",
+          "text": "Pernyataan Definisi Kebutuhan"
+        },
+        {
+          "key": "C",
+          "text": "Bagan Alir Skematik"
+        },
+        {
+          "key": "D",
+          "text": "Diagram Struktur Antarmuka"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Pernyataan definisi kebutuhan adalah laporan/teks yang hanya mencantumkan kebutuhan fungsional dan nonfungsional dalam format garis besar untuk menyatakan secara jelas apa yang harus dilakukan sistem baru [Inisiasi 3 Hal 8].",
+      "citation": ""
+    },
+    {
+      "number": 20,
+      "modul": "Inisiasi 3 / Modul 3",
+      "modulGroup": "Modul 3",
+      "question": "Mengapa aktivitas validasi kebutuhan menjadi sangat krusial sebelum tim proyek melangkah ke tahap perancangan dan pemrograman?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Karena validasi kebutuhan bertujuan menghapus seluruh kebutuhan nonfungsional dari daftar persyaratan"
+        },
+        {
+          "key": "B",
+          "text": "Karena kesalahan pada dokumen kebutuhan akan menimbulkan biaya pengerjaan ulang yang ekstensif jika baru ditemukan saat pengembangan atau setelah sistem dipakai"
+        },
+        {
+          "key": "C",
+          "text": "Karena validasi kebutuhan otomatis menghasilkan kode sumber perangkat lunak tanpa perlu pemrogram"
+        },
+        {
+          "key": "D",
+          "text": "Karena validasi kebutuhan menggantikan peran studi kelayakan pada akhir fase inisiasi"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Validasi kebutuhan memastikan kebutuhan benar-benar mendefinisikan sistem yang diinginkan pengguna; kesalahan yang baru ditemukan saat pengembangan atau pemakaian menimbulkan biaya pengerjaan ulang yang ekstensif [Inisiasi 3 Hal 9].",
+      "citation": ""
+    },
+    {
+      "number": 21,
+      "modul": "Inisiasi 3 / Modul 3",
+      "modulGroup": "Modul 3",
+      "question": "Menurut Sommerville (2016), elisitasi kebutuhan adalah sekumpulan aktivitas menemukan kebutuhan sistem melalui komunikasi dengan pengguna bisnis, pengguna akhir, dan stakeholder. Efek samping positif yang penting dari proses definisi kebutuhan ini bagi analis adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Mengalihkan seluruh tanggung jawab penulisan kode program kepada pengguna bisnis"
+        },
+        {
+          "key": "B",
+          "text": "Membangun dukungan politik untuk proyek serta membangun kepercayaan dan hubungan antara tim proyek dengan pengguna akhir"
+        },
+        {
+          "key": "C",
+          "text": "Memastikan bahwa kebutuhan sistem tidak akan pernah berubah sepanjang siklus hidup organisasi"
+        },
+        {
+          "key": "D",
+          "text": "Menghilangkan kebutuhan untuk melakukan pengujian sistem pada akhir proyek"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Salah satu tips penting elisitasi adalah analis harus menyadari bahwa efek samping penting dari proses definisi kebutuhan mencakup membangun dukungan politik bagi proyek serta membangun kepercayaan dan hubungan antara tim proyek dengan end user [Inisiasi 3 Hal 11–12].",
+      "citation": ""
+    },
+    {
+      "number": 22,
+      "modul": "Inisiasi 4 / Modul 4",
+      "modulGroup": "Modul 4",
+      "question": "Jogiyanto (2008) dan Dennis (2012) mengklasifikasikan Data Flow Diagram (DFD) ke dalam dua bentuk utama, yaitu Logical DFD (LDFD) dan Physical DFD (PDFD). Perbedaan fokus keduanya adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "LDFD menekankan proses-proses apa yang terdapat di sistem, sedangkan PDFD menekankan bagaimana proses dari sistem diterapkan"
+        },
+        {
+          "key": "B",
+          "text": "LDFD dibuat setelah implementasi sistem selesai, sedangkan PDFD dibuat sebelum studi kelayakan"
+        },
+        {
+          "key": "C",
+          "text": "LDFD menggambarkan tabel basis data fisik, sedangkan PDFD menggambarkan daftar aktor pada use case"
+        },
+        {
+          "key": "D",
+          "text": "LDFD hanya digunakan untuk sistem terkomputerisasi, sedangkan PDFD hanya digunakan untuk arsip kertas manual"
+        }
+      ],
+      "answer": "A",
+      "explanation": "DFD logika (LDFD) menekankan proses-proses apa yang terdapat di dalam sistem tanpa memandang media fisik, sedangkan DFD fisik (PDFD) menekankan bagaimana proses dari sistem tersebut diterapkan [Inisiasi 4 Hal 3–4].",
+      "citation": ""
+    },
+    {
+      "number": 23,
+      "modul": "Inisiasi 4 / Modul 4",
+      "modulGroup": "Modul 4",
+      "question": "Pada pemodelan DFD, elemen yang berfungsi menetapkan batas-batas sistem, menyediakan atau menerima data dari sistem, dan umumnya dapat disamakan dengan aktor utama dalam use case adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Entitas Luar (External Entity)"
+        },
+        {
+          "key": "B",
+          "text": "Kamus Data (Data Dictionary)"
+        },
+        {
+          "key": "C",
+          "text": "Simpanan Data (Data Store)"
+        },
+        {
+          "key": "D",
+          "text": "Fragmen Proses (Process Fragment)"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Entitas luar (external entity) adalah orang, kelompok, organisasi, atau sistem di luar sistem yang berinteraksi langsung menyediakan/menerima data, menetapkan batas sistem, dan disamakan dengan aktor utama dalam use case [Inisiasi 4 Hal 6].",
+      "citation": ""
+    },
+    {
+      "number": 24,
+      "modul": "Inisiasi 4 / Modul 4",
+      "modulGroup": "Modul 4",
+      "question": "Aturan baku penamaan elemen Proses pada Data Flow Diagram (DFD) agar menggambarkan kegiatan atau fungsi bisnis secara tepat adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Dimulai dengan kata kerja dan diakhiri dengan kata benda, misalnya 'Menentukan Jumlah Permintaan'"
+        },
+        {
+          "key": "B",
+          "text": "Dimulai dengan kata benda dan diakhiri dengan kode huruf D diikuti angka urut"
+        },
+        {
+          "key": "C",
+          "text": "Menuliskan nama media penyimpanan fisik seperti harddisk, formulir kertas, atau lemari arsip"
+        },
+        {
+          "key": "D",
+          "text": "Menggunakan singkatan nama departemen atau jabatan karyawan yang mengerjakan tugas"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Setiap proses dalam DFD wajib dinamai dimulai dengan kata kerja (seperti menghitung, memverifikasi, merekam) dan diakhiri dengan kata benda (contoh: menentukan jumlah permintaan) [Inisiasi 4 Hal 7].",
+      "citation": ""
+    },
+    {
+      "number": 25,
+      "modul": "Inisiasi 4 / Modul 4",
+      "modulGroup": "Modul 4",
+      "question": "Pernyataan yang TEPAT mengenai aturan dan cakupan Simpanan Data (Data Store) dalam pemodelan DFD adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Dinamai dengan kata benda, diberi nomor identifikasi berkode D, dan dapat berupa database komputer maupun arsip manual seperti kotak data di meja atau buku agenda"
+        },
+        {
+          "key": "B",
+          "text": "Hanya muncul pada Diagram Konteks dan tidak diperbolehkan muncul pada DFD Level 0 maupun Level 1"
+        },
+        {
+          "key": "C",
+          "text": "Dinamai dengan kata kerja, tidak diberi kode identifikasi, dan hanya boleh berupa tabel basis data komputer"
+        },
+        {
+          "key": "D",
+          "text": "Digunakan untuk menampung perintah percabangan logika if-else dan perulangan while dalam program"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Setiap penyimpanan data dinamai dengan kata benda dan diberi nomor identifikasi kode D; bentuknya dapat berupa file/database komputer, arsip/catatan manual, kotak data di meja seseorang, tabel acuan manual, maupun agenda/buku [Inisiasi 4 Hal 11].",
+      "citation": ""
+    },
+    {
+      "number": 26,
+      "modul": "Inisiasi 4 / Modul 4",
+      "modulGroup": "Modul 4",
+      "question": "Menurut Dennis (2012), urutan lima tahapan pembuatan satu set Data Flow Diagram (DFD) yang benar adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Diagram Konteks -> Fragmen DFD tiap use case -> DFD Level 0 -> DFD Level 1 (dan dekomposisi lanjut) -> Validasi set DFD"
+        },
+        {
+          "key": "B",
+          "text": "Diagram Konteks -> Bagan Berjenjang -> Kamus Data -> ERD Fisik -> DFD Level 2"
+        },
+        {
+          "key": "C",
+          "text": "DFD Level 1 -> DFD Level 0 -> Diagram Konteks -> Fragmen DFD -> Validasi"
+        },
+        {
+          "key": "D",
+          "text": "Fragmen DFD -> Validasi -> Diagram Konteks -> Bagan Alir Program -> DFD Level 0"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Dennis (2012) merumuskan 5 tahapan pembuatan DFD: (1) membangun Diagram Konteks, (2) membuat fragmen DFD untuk setiap use case, (3) menyusun fragmen menjadi DFD Level 0, (4) mengembangkan DFD Level 1 (dan dekomposisi ke Level 2, 3, dst.), dan (5) memvalidasi set DFD [Inisiasi 4 Hal 14].",
+      "citation": ""
+    },
+    {
+      "number": 27,
+      "modul": "Inisiasi 4 / Modul 4",
+      "modulGroup": "Modul 4",
+      "question": "Meskipun sangat efektif menggambarkan aliran data dan dekomposisi proses bisnis, DFD memiliki dua keterbatasan utama, yaitu...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Tidak dapat menggambarkan entitas luar dan tidak mampu menunjukkan arah aliran data"
+        },
+        {
+          "key": "B",
+          "text": "Tidak dapat menunjukkan proses logika seperti keputusan (decision) dan perulangan (loop), serta tidak menunjukkan proses perhitungan"
+        },
+        {
+          "key": "C",
+          "text": "Tidak memiliki simbol untuk penyimpanan data manual dan tidak dapat didokumentasikan dalam kamus data"
+        },
+        {
+          "key": "D",
+          "text": "Tidak dapat dipecah ke level yang lebih rinci dan tidak bisa digunakan pada sistem berbasis web"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Keterbatasan DFD adalah: (1) tidak dapat menunjukkan proses logika seperti proses keputusan (decision) dan proses perulangan (loop), serta (2) tidak menunjukkan proses perhitungan [Inisiasi 4 Hal 15].",
+      "citation": ""
+    },
+    {
+      "number": 28,
+      "modul": "Inisiasi 4 / Modul 4",
+      "modulGroup": "Modul 4",
+      "question": "Sesuai pedoman menggambar Bagan Alir (Flowchart) dalam pemodelan terstruktur, arah penggambaran standar dan penanganan kegiatan yang terpotong agar disambung di bagian lain halaman adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Digambar melingkar dari pusat halaman keluar, dan bagian terpotong dibiarkan terbuka dengan garis putus-putus"
+        },
+        {
+          "key": "B",
+          "text": "Digambar dari kanan ke kiri dari bawah ke atas, serta diberi catatan kaki tanpa simbol khusus"
+        },
+        {
+          "key": "C",
+          "text": "Digambar dari atas ke bawah dimulai dari bagian kiri halaman, dan bagian terpotong ditunjukkan jelas memakai simbol penghubung"
+        },
+        {
+          "key": "D",
+          "text": "Digambar bebas mengikuti ruang kosong halaman tanpa perlu menandai titik awal dan titik akhir kegiatan"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Pedoman menggambar bagan alir: digambar dari atas ke bawah mulai dari sisi kiri halaman, awal dan akhir kegiatan ditunjukkan jelas, urutan kegiatan semestinya, memakai simbol standar, dan kegiatan terpotong disambung memakai simbol penghubung [Inisiasi 4 Hal 19].",
+      "citation": ""
+    },
+    {
+      "number": 29,
+      "modul": "Inisiasi 5 / Modul 5",
+      "modulGroup": "Modul 5",
+      "question": "Perbedaan paradigma mendasar antara pendekatan berorientasi objek dengan metodologi analisis dan desain sistem tradisional adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Pendekatan berorientasi objek hanya memakai teks naratif tanpa diagram, sedangkan pendekatan tradisional memakai diagram UML"
+        },
+        {
+          "key": "B",
+          "text": "Pendekatan berorientasi objek memandang sistem sebagai kumpulan objek mandiri yang mencakup data dan proses, sedangkan pendekatan tradisional bersifat data-sentris atau proses-sentris"
+        },
+        {
+          "key": "C",
+          "text": "Pendekatan berorientasi objek memisahkan secara ketat struktur data dari perilaku proses, sedangkan pendekatan tradisional menggabungkannya"
+        },
+        {
+          "key": "D",
+          "text": "Pendekatan berorientasi objek tidak memerlukan tahap analisis kebutuhan, sedangkan pendekatan tradisional selalu menggunakannya"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Pendekatan berorientasi objek memandang sistem sebagai kumpulan objek mandiri yang mencakup data dan proses dalam modul kecil, sementara metodologi tradisional bersifat data-sentris atau proses-sentris [Inisiasi 5 Hal 3–4].",
+      "citation": ""
+    },
+    {
+      "number": 30,
+      "modul": "Inisiasi 5 / Modul 5",
+      "modulGroup": "Modul 5",
+      "question": "Lima karakteristik dasar sistem berorientasi objek yang menjadi fondasi pemodelan OO meliputi Kelas dan Objek, Message dan Method, Enkapsulasi dan Menyembunyikan Informasi, Inheritance, serta...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Normalisasi Relasional dan Kunci Asing"
+        },
+        {
+          "key": "B",
+          "text": "Dekomposisi Berjenjang dan Kamus Data"
+        },
+        {
+          "key": "C",
+          "text": "Polimorfisme dan Pengikatan Dinamis"
+        },
+        {
+          "key": "D",
+          "text": "Virtualisasi Server dan Komputasi Awan"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Lima karakteristik dasar sistem berorientasi objek adalah: (1) Kelas dan Objek, (2) Message dan Method, (3) Enkapsulasi dan Menyembunyikan Informasi, (4) Inheritance, dan (5) Polimorfisme dan Pengikatan Dinamis [Inisiasi 5 Hal 5].",
+      "citation": ""
+    },
+    {
+      "number": 31,
+      "modul": "Inisiasi 5 / Modul 5",
+      "modulGroup": "Modul 5",
+      "question": "Tiga tokoh rekayasa perangkat lunak yang berkolaborasi menyatukan teknik diagram berorientasi objek hingga melahirkan Unified Modeling Language (UML) adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Grady Booch, Ivar Jacobson, dan James Rumbaugh"
+        },
+        {
+          "key": "B",
+          "text": "Peter Chen, Chris Gane, dan Trish Sarson"
+        },
+        {
+          "key": "C",
+          "text": "Ian Sommerville, Roger Pressman, dan Jogiyanto"
+        },
+        {
+          "key": "D",
+          "text": "Alan Dennis, Kenneth Kendall, dan Martin Fowler"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Grady Booch, Ivar Jacobson, dan James Rumbaugh bekerja sama menciptakan seperangkat teknik diagram yang dikenal sebagai Unified Modeling Language (UML) [Inisiasi 5 Hal 6].",
+      "citation": ""
+    },
+    {
+      "number": 32,
+      "modul": "Inisiasi 5 / Modul 5",
+      "modulGroup": "Modul 5",
+      "question": "Menurut Dennis (2012), setiap pendekatan berorientasi objek untuk mengembangkan sistem informasi wajib memiliki tiga sifat utama, yaitu...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Data-centric, waterfall-based, dan document-heavy"
+        },
+        {
+          "key": "B",
+          "text": "Use case driven, architecture centric, serta iterative dan incremental"
+        },
+        {
+          "key": "C",
+          "text": "Linear-sequential, hardware-centric, dan non-iterative"
+        },
+        {
+          "key": "D",
+          "text": "Package-oriented, batch-processed, dan centralized"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Dennis (2012) menegaskan bahwa pendekatan berorientasi objek apa pun harus bersifat: (1) use case driven, (2) architecture centric, dan (3) iterative dan incremental [Inisiasi 5 Hal 6].",
+      "citation": ""
+    },
+    {
+      "number": 33,
+      "modul": "Inisiasi 5 / Modul 5",
+      "modulGroup": "Modul 5",
+      "question": "Menurut definisi Object Management Group (OMG), Unified Modeling Language (UML) adalah bahasa grafis standar yang digunakan untuk empat fungsi utama terhadap artefak sistem perangkat lunak, yaitu...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Mengkompilasi, mengenkripsi, mempartisi, dan mendistribusikan kode mesin"
+        },
+        {
+          "key": "B",
+          "text": "Menginstalasi server, memelihara jaringan, menyalin cadangan data, dan menghapus log"
+        },
+        {
+          "key": "C",
+          "text": "Memvisualisasikan, menentukan/menspesifikasi, membangun, dan mendokumentasikan"
+        },
+        {
+          "key": "D",
+          "text": "Mengestimasi biaya, merekrut pemrogram, menandatangani kontrak, dan mengaudit anggaran"
+        }
+      ],
+      "answer": "C",
+      "explanation": "OMG mendefinisikan UML sebagai bahasa grafis untuk memvisualisasikan (notasi grafis), menentukan/menspesifikasi, membangun (dimensi desain), dan mendokumentasikan artefak sistem perangkat lunak [Inisiasi 5 Hal 7].",
+      "citation": ""
+    },
+    {
+      "number": 34,
+      "modul": "Inisiasi 5 / Modul 5",
+      "modulGroup": "Modul 5",
+      "question": "Dalam pemodelan fungsional berorientasi objek, sebuah Deskripsi Use Case (Use Case Description) secara ringkas tersusun atas dua bagian dasar, yaitu...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Bagian Diagram Konteks Global dan Bagian Bagan Alir Program"
+        },
+        {
+          "key": "B",
+          "text": "Bagian Daftar Atribut Turunan dan Bagian Daftar Metode Getter/Setter"
+        },
+        {
+          "key": "C",
+          "text": "Bagian Informasi Umum (nama, ID, prioritas, aktor, kondisi awal, pemicu, kondisi akhir) dan Bagian Aliran Peristiwa (skenario utama dan skenario alternatif)"
+        },
+        {
+          "key": "D",
+          "text": "Bagian Spesifikasi Perangkat Keras dan Bagian Tabel Basis Data Relasional"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Deskripsi use case terdiri atas dua bagian dasar: (1) bagian informasi umum (nama, ID, prioritas, aktor, deskripsi singkat, kondisi awal, pemicu, kesimpulan, kondisi akhir) dan (2) bagian aliran peristiwa (urutan tindakan skenario utama dan skenario alternatif) [Inisiasi 5 Hal 16].",
+      "citation": ""
+    },
+    {
+      "number": 35,
+      "modul": "Inisiasi 6 / Modul 6",
+      "modulGroup": "Modul 6",
+      "question": "Meskipun Activity Diagram memiliki peran yang mirip dengan Flowchart dalam memodelkan proses bisnis dan jalur kerja (Fowler, 2005), perbedaan prinsip yang menjadi keunggulan Activity Diagram dibandingkan Flowchart adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Activity Diagram hanya boleh digunakan untuk proses manual non-komputer"
+        },
+        {
+          "key": "B",
+          "text": "Activity Diagram menggantikan seluruh kebutuhan akan basis data relasional"
+        },
+        {
+          "key": "C",
+          "text": "Activity Diagram mendukung perilaku paralel (parallel behavior)"
+        },
+        {
+          "key": "D",
+          "text": "Activity Diagram tidak memerlukan titik awal dan titik akhir proses"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Fowler (2005) menjelaskan bahwa meskipun Activity Diagram mirip diagram alir (flowchart), perbedaan prinsip di antara keduanya adalah Activity Diagram mendukung behavior paralel [Inisiasi 6 Hal 3].",
+      "citation": ""
+    },
+    {
+      "number": 36,
+      "modul": "Inisiasi 6 / Modul 6",
+      "modulGroup": "Modul 6",
+      "question": "Pada Activity Diagram, perbedaan notasi visual dan fungsi antara Control Flow dengan Object Flow adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Control Flow digambarkan sebagai persegi panjang untuk menyimpan data, sedangkan Object Flow berupa kolom vertikal pembagi aktor"
+        },
+        {
+          "key": "B",
+          "text": "Control Flow digambarkan sebagai garis putus-putus berpanah untuk objek, sedangkan Object Flow berupa garis padat berpanah untuk jalur eksekusi"
+        },
+        {
+          "key": "C",
+          "text": "Control Flow hanya menghubungkan dua Swimlane berbeda, sedangkan Object Flow hanya menghubungkan Initial Node dengan Final Node"
+        },
+        {
+          "key": "D",
+          "text": "Control Flow digambarkan sebagai garis padat berpanah untuk jalur eksekusi proses, sedangkan Object Flow berupa garis putus-putus berpanah untuk aliran objek masuk/keluar action"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Control flow memodelkan jalur eksekusi proses bisnis dan digambarkan dengan garis padat berpanah; sedangkan object flow memodelkan objek aktual yang mengalir masuk/keluar action/activity dan digambarkan dengan garis putus-putus berpanah [Inisiasi 6 Hal 9].",
+      "citation": ""
+    },
+    {
+      "number": 37,
+      "modul": "Inisiasi 6 / Modul 6",
+      "modulGroup": "Modul 6",
+      "question": "Dalam Activity Diagram terdapat tujuh jenis Control Node. Kelompok node berikut yang seluruhnya termasuk tujuh Control Node standar tersebut adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Input node, output node, storage node, process node, connector node, manual node, dan display node"
+        },
+        {
+          "key": "B",
+          "text": "Initial node, final-activity node, final-flow node, decision node, merge node, forking, dan join"
+        },
+        {
+          "key": "C",
+          "text": "Entity node, attribute node, relationship node, cardinality node, ternary node, subtype node, dan key node"
+        },
+        {
+          "key": "D",
+          "text": "Actor node, class node, lifeline node, object node, swimlane node, package node, dan frame node"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Tujuh jenis control node dalam Activity Diagram adalah: initial node, final-activity node, final-flow node, decision node, merge node, node percabangan (forking), dan node join [Inisiasi 6 Hal 10].",
+      "citation": ""
+    },
+    {
+      "number": 38,
+      "modul": "Inisiasi 6 / Modul 6",
+      "modulGroup": "Modul 6",
+      "question": "Fitur pada Activity Diagram yang memecah diagram ke dalam kolom-kolom vertikal atau horizontal untuk membagi tanggung jawab kepada objek atau individu yang menjalankan setiap aktivitas disebut...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Object Node"
+        },
+        {
+          "key": "B",
+          "text": "Guard Condition"
+        },
+        {
+          "key": "C",
+          "text": "Lifeline"
+        },
+        {
+          "key": "D",
+          "text": "Swimlane"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Swimlane memecah activity diagram menjadi kolom-kolom guna membagi tanggung jawab kepada objek atau individu yang melakukan aktivitas dalam alur kerja bisnis [Inisiasi 6 Hal 11].",
+      "citation": ""
+    },
+    {
+      "number": 39,
+      "modul": "Inisiasi 6 / Modul 6",
+      "modulGroup": "Modul 6",
+      "question": "Class Diagram memiliki kemiripan dengan Entity Relationship Diagram (ERD), namun terdapat perbedaan fundamental di antara keduanya, yaitu...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Class Diagram tidak mengenal hubungan antar elemen, sedangkan ERD hanya mengenal relasi pewarisan"
+        },
+        {
+          "key": "B",
+          "text": "Class Diagram mengelola relasi dengan kunci asing (foreign key), sedangkan ERD mengelola relasi dengan pointer objek"
+        },
+        {
+          "key": "C",
+          "text": "Class Diagram hanya memodelkan tampilan form layar, sedangkan ERD memodelkan kode program"
+        },
+        {
+          "key": "D",
+          "text": "Class Diagram menggambarkan kelas yang mencakup atribut, perilaku (operasi/method), dan status, sedangkan entitas dalam ERD hanya menyertakan atribut tanpa operasi"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Class diagram menggambarkan kelas yang mencakup atribut, perilaku (operasi/method), dan status (serta asosiasi dikelola referensi mirip pointer), sementara entitas pada ERD hanya menyertakan atribut tanpa operasi/method [Inisiasi 6 Hal 13 & 17].",
+      "citation": ""
+    },
+    {
+      "number": 40,
+      "modul": "Inisiasi 6 / Modul 6",
+      "modulGroup": "Modul 6",
+      "question": "Pada pemodelan Class Diagram, pernyataan yang BENAR mengenai aturan penggambaran atribut turunan dan operasi (method) adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Atribut turunan dan operasi kelas dilarang dicantumkan selama fase analisis maupun desain"
+        },
+        {
+          "key": "B",
+          "text": "Atribut turunan selalu disimpan permanen di basis data, sedangkan semua operasi get/set wajib ditulis pada kotak kelas"
+        },
+        {
+          "key": "C",
+          "text": "Atribut turunan hanya boleh dimiliki oleh superclass, sedangkan operasi unik hanya boleh dimiliki oleh object diagram"
+        },
+        {
+          "key": "D",
+          "text": "Atribut turunan dihitung dari atribut lain sehingga tidak disimpan, dan operasi umum (seperti membuat/menghapus instance atau get/set) tidak ditampilkan eksplisit—hanya operasi unik kelas yang dicantumkan"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Atribut turunan dapat dihitung dari atribut lain sehingga tidak disimpan; sedangkan fungsi umum bagi semua kelas (membuat/menghapus instance, mengambil/menetapkan nilai atribut) tidak ditampilkan eksplisit dalam kotak kelas—hanya operasi unik kelas yang dimasukkan [Inisiasi 6 Hal 15–16].",
+      "citation": ""
+    },
+    {
+      "number": 41,
+      "modul": "Inisiasi 6 / Modul 6",
+      "modulGroup": "Modul 6",
+      "question": "Hubungan pada Class Diagram di mana suatu kelas (subclass) mewarisi properti dan operasi dari kelas lain (superclass), digambarkan dengan garis padat serta panah berongga menunjuk ke superclass, disebut...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Instantiation (Instansiasi)"
+        },
+        {
+          "key": "B",
+          "text": "Generalization (Generalisasi)"
+        },
+        {
+          "key": "C",
+          "text": "Aggregation (Agregasi)"
+        },
+        {
+          "key": "D",
+          "text": "Association (Asosiasi)"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Generalization menunjukkan subclass mewarisi superclass sehingga properti dan operasi superclass berlaku pada subclass; digambarkan dengan garis padat dari subclass ke superclass dengan panah berongga menunjuk ke superclass [Inisiasi 6 Hal 18].",
+      "citation": ""
+    },
+    {
+      "number": 42,
+      "modul": "Inisiasi 6 / Modul 7",
+      "modulGroup": "Modul 7",
+      "question": "Diagram UML yang pada dasarnya merupakan instansiasi dari seluruh atau sebagian Class Diagram dengan menyertakan satu set nilai atribut tertentu untuk menunjukkan contoh konfigurasi objek yang kompleks adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Use Case Diagram"
+        },
+        {
+          "key": "B",
+          "text": "State Machine Diagram"
+        },
+        {
+          "key": "C",
+          "text": "Communication Diagram"
+        },
+        {
+          "key": "D",
+          "text": "Object Diagram"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Object diagram adalah instansiasi dari semua atau bagian dari class diagram dengan satu set nilai atribut yang sesuai (Dennis, 2009) untuk menunjukkan konfigurasi contoh objek dan membantu menganalisis koneksi objek yang rumit (Fowler, 2005) [Inisiasi 6 Hal 20].",
+      "citation": ""
+    },
+    {
+      "number": 43,
+      "modul": "Inisiasi 6 / Modul 7",
+      "modulGroup": "Modul 7",
+      "question": "Perbedaan penekanan utama antara Sequence Diagram, Communication Diagram, dan Behavioral State Machine Diagram dalam pemodelan perilaku objek adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Sequence Diagram menekankan pengurutan berbasis waktu dari pesan antar objek; Communication Diagram menekankan aliran pesan/kontrol antar objek berkolaborasi; Behavioral State Machine menekankan transisi perubahan status SATU objek selama hidupnya"
+        },
+        {
+          "key": "B",
+          "text": "Sequence Diagram menggambarkan struktur tabel fisik; Communication Diagram menggambarkan topologi jaringan; Behavioral State Machine menggambarkan struktur menu antarmuka"
+        },
+        {
+          "key": "C",
+          "text": "Sequence Diagram tidak terkait dengan use case, sedangkan Communication Diagram menggantikan seluruh fungsi Activity Diagram"
+        },
+        {
+          "key": "D",
+          "text": "Sequence Diagram dan Communication Diagram hanya memodelkan satu objek tunggal, sedangkan Behavioral State Machine memodelkan seluruh aktor eksternal organisasi"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Sequence diagram menekankan pengurutan waktu (time-ordering) pesan untuk satu use case; Communication diagram setara dengannya namun menekankan aliran pesan/kontrol antar objek yang berkolaborasi; Behavioral State Machine menggambarkan transisi status satu objek selama hidupnya akibat kejadian internal/eksternal [Inisiasi 6 Hal 22, 26, 30].",
+      "citation": ""
+    },
+    {
+      "number": 44,
+      "modul": "Inisiasi 7 / Modul 8",
+      "modulGroup": "Modul 8",
+      "question": "Meskipun beberapa perangkat lunak CASE (Computer Aided Software Engineering) dapat melakukan transformasi ERD ke diagram relasi secara otomatis, Nugroho (2004) menyatakan bahwa analis tetap wajib menguasai prosedur transformasi secara manual karena alasan berikut, KECUALI...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hasil proses transformasi yang disajikan oleh tool CASE terkadang tetap perlu diuji secara manual"
+        },
+        {
+          "key": "B",
+          "text": "Tool CASE tidak dapat memodelkan data yang kompleks seperti relasi ternary dan relasi supertype/subtype"
+        },
+        {
+          "key": "C",
+          "text": "Dalam kasus tertentu terdapat beberapa alternatif transformasi sehingga analis perlu memilih opsi paling efektif dan optimal"
+        },
+        {
+          "key": "D",
+          "text": "Tool CASE secara permanen tidak mampu menghasilkan tabel untuk model basis data relasional sederhana"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Tiga alasan mengetahui transformasi manual (Nugroho, 2004): (1) CASE tidak dapat memodelkan relasi kompleks seperti ternary dan supertype/subtype, (2) perlu memilih alternatif transformasi paling efektif/optimal, dan (3) hasil CASE terkadang perlu diuji manual [Inisiasi 7 Hal 4].",
+      "citation": ""
+    },
+    {
+      "number": 45,
+      "modul": "Inisiasi 7 / Modul 8",
+      "modulGroup": "Modul 8",
+      "question": "Dalam pemodelan data secara logika menggunakan Entity Relationship Diagram (ERD), tiga elemen dasar pembentuk ERD beserta tiga model simbol grafis yang dikenal di industri (Dennis, 2012) adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Elemen: navigasi, masukan, keluaran; Model simbol: Windows, Macintosh, dan Web"
+        },
+        {
+          "key": "B",
+          "text": "Elemen: proses, arus data, simpanan data; Model simbol: Gane-Sarson, Yourdon, dan DeMarco"
+        },
+        {
+          "key": "C",
+          "text": "Elemen: kelas, objek, metode; Model simbol: Booch, Jacobson, dan Rumbaugh"
+        },
+        {
+          "key": "D",
+          "text": "Elemen: entitas, atribut, relasi; Model simbol: IDEF1X, Chen, dan Crow's Foot"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Tiga elemen dasar ERD adalah entitas, atribut, dan relasi/hubungan; sedangkan model simbol berbeda yang digunakan di industri meliputi IDEF1X, Chen, dan Crow's Foot (Dennis, 2012), tanpa ada satu pun yang mutlak lebih baik [Inisiasi 7 Hal 6].",
+      "citation": ""
+    },
+    {
+      "number": 46,
+      "modul": "Inisiasi 7 / Modul 8",
+      "modulGroup": "Modul 8",
+      "question": "Dalam literatur pemodelan basis data yang dibahas pada transisi analisis ke desain, perbedaan penyebutan tingkatan ERD menurut Nugroho (2004) dibandingkan dengan Dennis (2012) adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Keduanya sepakat bahwa ERD tidak pernah dapat ditransformasikan menjadi skema basis data relasional"
+        },
+        {
+          "key": "B",
+          "text": "Nugroho (2004) mendefinisikan ERD sebagai model data konseptual dan diagram relasi sebagai model data logik, sedangkan Dennis (2012) mendefinisikan ERD sebagai model data logik"
+        },
+        {
+          "key": "C",
+          "text": "Nugroho (2004) mendefinisikan ERD sebagai kode SQL fisik, sedangkan Dennis (2012) mendefinisikan ERD sebagai arsitektur jaringan"
+        },
+        {
+          "key": "D",
+          "text": "Nugroho (2004) menolak penggunaan basis data relasional, sedangkan Dennis (2012) mewajibkan basis data hierarkis"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Nugroho (2004) mendefinisikan ERD sebagai model data konseptual dan diagram relasi sebagai model data logik, sedangkan referensi lain seperti Dennis (2012) mendefinisikan ERD sebagai model data logik [Inisiasi 7 Hal 3].",
+      "citation": ""
+    },
+    {
+      "number": 47,
+      "modul": "Inisiasi 7 / Modul 8",
+      "modulGroup": "Modul 8",
+      "question": "Strategi akuisisi sistem informasi di mana organisasi membangun sendiri aplikasi dari awal menggunakan tim internal agar memiliki kendali penuh atas tampilan dan fungsi sistem—yang juga disebut End User Development oleh Jogiyanto (2005)— adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Outsourcing berbasis ASP"
+        },
+        {
+          "key": "B",
+          "text": "Konfigurasi Cloud Publik"
+        },
+        {
+          "key": "C",
+          "text": "Pengembangan Kustom (Custom Development)"
+        },
+        {
+          "key": "D",
+          "text": "Pembelian Paket (Package Software)"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Pengembangan khusus/kustom membangun sistem baru dari awal oleh pengembang internal organisasi (Jogiyanto, 2005 menyebutnya End User Development) sehingga tim memiliki kendali penuh atas tampilan dan fungsi sistem [Inisiasi 7 Hal 11].",
+      "citation": ""
+    },
+    {
+      "number": 48,
+      "modul": "Inisiasi 7 / Modul 8",
+      "modulGroup": "Modul 8",
+      "question": "Strategi akuisisi sistem yang membutuhkan sumber daya internal paling sedikit adalah outsourcing. Dalam praktiknya, perusahaan outsourcing yang menghosting, mengelola aplikasi, serta memiliki, mengoperasikan, dan memelihara server melalui WAN atau Internet disebut...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Computer Aided Software Engineering (CASE)"
+        },
+        {
+          "key": "B",
+          "text": "Commercial Package Integrator (CPI)"
+        },
+        {
+          "key": "C",
+          "text": "Application Service Provider (ASP)"
+        },
+        {
+          "key": "D",
+          "text": "Interface Structure Designer (ISD)"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Pilihan akuisisi dengan kebutuhan sumber daya internal paling sedikit adalah outsourcing; perusahaan penyedia layanan aplikasi disebut Application Service Provider (ASP) yang menghosting, mengelola aplikasi, serta memiliki, mengoperasikan, dan memelihara server via WAN/Internet [Inisiasi 7 Hal 13].",
+      "citation": ""
+    },
+    {
+      "number": 49,
+      "modul": "Inisiasi 8 / Modul 9",
+      "modulGroup": "Modul 9",
+      "question": "Desain arsitektur sistem pada fase perancangan terutama mengalir dari empat jenis kebutuhan nonfungsional utama (Dennis, 2012), yaitu...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Kebutuhan entitas, kebutuhan atribut, kebutuhan relasi, serta kebutuhan normalisasi"
+        },
+        {
+          "key": "B",
+          "text": "Kebutuhan tata letak, kebutuhan estetika, kebutuhan keystroke, serta kebutuhan pelaporan"
+        },
+        {
+          "key": "C",
+          "text": "Kebutuhan wawancara, kebutuhan observasi, kebutuhan kuesioner, serta kebutuhan benchmarking"
+        },
+        {
+          "key": "D",
+          "text": "Kebutuhan operasional, kebutuhan kinerja, kebutuhan keamanan, serta kebutuhan budaya dan politik"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Desain arsitektur mengalir terutama dari empat jenis kebutuhan nonfungsional utama menurut Dennis (2012): kebutuhan operasional, kebutuhan kinerja, kebutuhan keamanan, dan kebutuhan budaya dan politik [Inisiasi 8 Hal 3 & 13].",
+      "citation": ""
+    },
+    {
+      "number": 50,
+      "modul": "Inisiasi 8 / Modul 9",
+      "modulGroup": "Modul 9",
+      "question": "Dalam perancangan arsitektur sistem informasi, seluruh perangkat lunak dibagi menjadi empat fungsi dasar yang dialokasikan ke tiga komponen perangkat keras (klien, server, dan jaringan). Keempat fungsi dasar perangkat lunak tersebut adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Mekanisme navigasi, mekanisme masukan, mekanisme keluaran, dan mekanisme keamanan"
+        },
+        {
+          "key": "B",
+          "text": "Fungsi penyimpanan data, logika akses data, logika aplikasi, dan logika presentasi"
+        },
+        {
+          "key": "C",
+          "text": "Enkapsulasi, pewarisan, polimorfisme, dan pengikatan dinamis"
+        },
+        {
+          "key": "D",
+          "text": "Perencanaan, analisis, perancangan, dan implementasi"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Semua sistem perangkat lunak dapat dibagi menjadi empat fungsi dasar: fungsi penyimpanan data, logika akses data, logika aplikasi, dan logika presentasi; sedangkan tiga komponen HW utamanya adalah klien, server, dan jaringan penghubung [Inisiasi 8 Hal 4].",
+      "citation": ""
+    },
+    {
+      "number": 51,
+      "modul": "Inisiasi 8 / Modul 9",
+      "modulGroup": "Modul 9",
+      "question": "Perbandingan alokasi keempat fungsi perangkat lunak pada arsitektur Berbasis Server, Berbasis Klien, dan Klien-Server yang BENAR adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Pada arsitektur Berbasis Server, terminal klien menjalankan logika aplikasi dan logika akses data, sedangkan mainframe hanya menampilkan layar"
+        },
+        {
+          "key": "B",
+          "text": "Pada arsitektur Berbasis Klien, server melakukan keempat fungsi dasar perangkat lunak secara terpusat tanpa beban di komputer mikro"
+        },
+        {
+          "key": "C",
+          "text": "Pada arsitektur Klien-Server, klien bertanggung jawab atas penyimpanan data, sedangkan server bertanggung jawab atas logika presentasi"
+        },
+        {
+          "key": "D",
+          "text": "Pada arsitektur Berbasis Klien, komputer klien menjalankan logika presentasi, logika aplikasi, dan logika akses data, sedangkan server hanya menyediakan penyimpanan data"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Pada arsitektur berbasis klien, komputer klien bertanggung jawab atas logika presentasi, aplikasi, dan akses data sedangkan server hanya penyimpanan data; pada berbasis server, server (mainframe) menjalankan keempat fungsi; pada klien-server, klien=presentasi, server=akses & penyimpanan data, logika aplikasi di klien/server/dibagi keduanya [Inisiasi 8 Hal 5, 7, 9].",
+      "citation": ""
+    },
+    {
+      "number": 52,
+      "modul": "Inisiasi 8 / Modul 9",
+      "modulGroup": "Modul 9",
+      "question": "Perbedaan konseptual antara Virtualisasi Server dengan Cloud Computing dalam perkembangan konfigurasi arsitektur modern adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Virtualisasi server hanya dapat berjalan di jaringan Internet publik, sedangkan Cloud Computing wajib menggunakan komputer mainframe lokal"
+        },
+        {
+          "key": "B",
+          "text": "Virtualisasi server mempartisi satu server fisik menjadi beberapa server virtual/pribadi memakai perangkat lunak, sedangkan Cloud Computing menghadirkan infrastruktur, aplikasi, dan penyimpanan sebagai layanan melalui Internet berdasarkan permintaan pengguna"
+        },
+        {
+          "key": "C",
+          "text": "Virtualisasi server menggabungkan beberapa sistem operasi menjadi satu terminal bodoh, sedangkan Cloud Computing melarang akses jarak jauh"
+        },
+        {
+          "key": "D",
+          "text": "Virtualisasi server dan Cloud Computing keduanya hanya berfungsi untuk merancang skema ERD tanpa perangkat keras"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Virtualisasi server melibatkan partisi server fisik menjadi beberapa lingkungan/server virtual memakai perangkat lunak; sedangkan Cloud Computing menyajikan sekumpulan HW, jaringan, penyimpanan, layanan, dan antarmuka sebagai layanan melalui Internet sesuai permintaan ('di manapun dan kapanpun diperlukan') [Inisiasi 8 Hal 11–12].",
+      "citation": ""
+    },
+    {
+      "number": 53,
+      "modul": "Inisiasi 8 / Modul 9",
+      "modulGroup": "Modul 9",
+      "question": "Dalam enam prinsip desain antarmuka pengguna (UI), faktor yang disebut paling penting untuk membuat sistem mudah digunakan karena memungkinkan pengguna memprediksi apa yang akan terjadi di bagian lain sistem adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Penyadaran Konten (Content Awareness)"
+        },
+        {
+          "key": "B",
+          "text": "Pemrosesan Batch (Batch Processing)"
+        },
+        {
+          "key": "C",
+          "text": "Konsistensi (Consistency)"
+        },
+        {
+          "key": "D",
+          "text": "Estetika dengan prinsip 'less is more'"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Konsistensi merupakan faktor terpenting dalam membuat sistem mudah digunakan karena memungkinkan pengguna memprediksi apa yang akan terjadi ketika berpindah ke bagian lain dari sistem yang sama [Inisiasi 8 Hal 21].",
+      "citation": ""
+    },
+    {
+      "number": 54,
+      "modul": "Inisiasi 8 / Modul 9",
+      "modulGroup": "Modul 9",
+      "question": "Sesuai prinsip Pengalaman Pengguna (User Experience) dan Meminimalkan Upaya Pengguna pada perancangan antarmuka, kebutuhan prioritas pengguna pemula dibandingkan pengguna ahli serta batas ideal klik navigasi adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Pengguna pemula mementingkan kemudahan penggunaan cepat, pengguna ahli mementingkan kemudahan belajar, dengan batas maksimal tujuh kali klik"
+        },
+        {
+          "key": "B",
+          "text": "Pengguna pemula hanya membutuhkan desain keluaran cetak, sedangkan pengguna ahli membutuhkan minimal lima klik konfirmasi"
+        },
+        {
+          "key": "C",
+          "text": "Pengguna pemula dan pengguna ahli sama-sama hanya memerlukan antarmuka berbasis baris perintah tanpa klik mouse"
+        },
+        {
+          "key": "D",
+          "text": "Pengguna pemula mementingkan kemudahan belajar, pengguna ahli mementingkan kemudahan penggunaan (kecepatan menyelesaikan tugas), dengan prinsip tidak lebih dari tiga kali klik"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Pengguna pemula mementingkan kemudahan belajar, sedangkan pengguna ahli mementingkan kemudahan penggunaan; prinsip meminimalkan upaya pengguna menerapkan aturan tiga kali klik dari menu utama ke informasi/tindakan yang diinginkan [Inisiasi 8 Hal 20 & 22].",
+      "citation": ""
+    },
+    {
+      "number": 55,
+      "modul": "Inisiasi 8 / Modul 9",
+      "modulGroup": "Modul 9",
+      "question": "Pasangan prinsip yang TEPAT antara desain navigasi, desain masukan (input), dan desain keluaran (output) dalam proses perancangan antarmuka pengguna adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Navigasi: gunakan istilah berbeda di setiap layar; Masukan: larang penggunaan pemindai barcode; Keluaran: abaikan cara pengguna memakai laporan"
+        },
+        {
+          "key": "B",
+          "text": "Navigasi: cegah kesalahan & tata bahasa konsisten; Masukan: tangkap data langsung di sumbernya (barcode/strip magnetik/kartu pintar) & minimalkan keystroke; Keluaran: kelola beban informasi spesifik tugas & hindari bias pengurutan data"
+        },
+        {
+          "key": "C",
+          "text": "Navigasi: perbanyak pilihan menu bebas; Masukan: selalu mengetik ulang seluruh data secara manual; Keluaran: tampilkan seluruh isi basis data dalam satu laporan raksasa"
+        },
+        {
+          "key": "D",
+          "text": "Navigasi: hilangkan pesan umpan balik; Masukan: wajibkan pemrosesan batch untuk semua transaksi kasir; Keluaran: urutkan data acak agar tampak netral"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Prinsip navigasi: mencegah kesalahan, menyederhanakan pemulihan kesalahan, urutan tata bahasa konsisten (objek-tindakan). Prinsip masukan: pemrosesan online vs batch tepat, tangkap data di sumbernya (barcode, strip magnetik, kartu pintar), minimalkan keystroke. Prinsip keluaran: pahami penggunaan laporan, kelola beban informasi sesuai tugas spesifik, dan hindari bias (misal dari urutan daftar) [Inisiasi 8 Hal 26, 28, 30].",
+      "citation": ""
+    }
+  ],
+  "essays": [
+    {
+      "number": 1,
+      "topic": "Perencanaan Proyek, Studi Kelayakan & Pemilihan Metodologi (Modul 1 & 2)",
+      "question": "Sebuah perguruan tinggi swasta berencana membangun Sistem Informasi Akademik Terpadu baru untuk menggantikan sistem lama yang sering mengalami keterlambatan pencatatan nilai dan duplikasi data mahasiswa. Namun, kebutuhan pengguna antar fakultas masih berkembang dinamis dan jadwal peluncuran semester baru sangat ketat (4 bulan). (a) Jelaskan mengapa tim analis tetap perlu mendefinisikan kembali ruang lingkup dan sasaran proyek serta melakukan studi kelayakan sebelum pengembangan dimulai! (b) Evaluasi pilihan metodologi pengembangan sistem (Waterfall, RAD, atau Agile Development) menggunakan 6 kriteria pemilihan metodologi yang Anda pelajari dan tentukan rekomendasi terbaik beserta alasannya!",
+      "idealAnswer": "Poin kunci jawaban ideal: (a) Definisi ulang ruang lingkup & sasaran: awalnya ditetapkan staf perencana tanpa melibatkan analis, padahal pemahaman ruang lingkup sangat menentukan estimasi biaya dan waktu [Inisiasi 2 Hal 4]. Studi kelayakan (Tantra 2012; Jogiyanto 2008; Sommerville 2011) memastikan proyek benar-benar memberi manfaat (bukan sekali pakai/menambah birokrasi), mengidentifikasi risiko penting, dan menghasilkan dokumen studi kelayakan bagi komite persetujuan [Inisiasi 2 Hal 5–6]. (b) Evaluasi 6 kriteria pemilihan metodologi [Inisiasi 2 Hal 18]: (1) Kejelasan kebutuhan pengguna (masih berkembang -> Waterfall kurang cocok), (2) Keakraban dengan teknologi, (3) Kompleksitas sistem, (4) Keandalan sistem, (5) Kerangka waktu (ketat 4 bulan -> butuh SDLC dipercepat), (6) Visibilitas jadwal. Rekomendasi: RAD (Iterative/Prototyping) atau Agile Development, karena keduanya merespons kelemahan Waterfall, mendukung interaksi intensif dengan pengguna di tengah kebutuhan yang belum stabil, serta memungkinkan pengiriman bertahap/iteratif dalam kerangka waktu pendek sambil tetap memantau dan merevisi estimasi rencana kerja [Inisiasi 2 Hal 9, 13–17].",
+      "rubricPoints": [
+        "Poin kunci jawaban ideal: (a) Definisi ulang ruang lingkup & sasaran: awalnya ditetapkan staf perencana tanpa melibatkan analis, padahal pemahaman ruang lingkup sangat menentukan estimasi biaya dan waktu [Inisiasi 2 Hal 4]. Studi kelayakan (Tantra 2012; Jogiyanto 2008; Sommerville",
+        "2011) memastikan proyek benar-benar memberi manfaat (bukan sekali pakai/menambah birokrasi), mengidentifikasi risiko penting, dan menghasilkan dokumen studi kelayakan bagi komite persetujuan [Inisiasi 2 Hal 5–6]. (b) Evaluasi 6 kriteria pemilihan metodologi [Inisiasi 2 Hal 18]: (1) Kejelasan kebutuhan pengguna (masih berkembang -> Waterfall kurang cocok), (2) Keakraban dengan teknologi, (3) Kompleksitas sistem, (4) Keandalan sistem, (5) Kerangka waktu (ketat 4 bulan -> butuh SDLC dipercepat), (6) Visibilitas jadwal. Rekomendasi: RAD (Iterative/Prototyping) atau Agile Development, karena keduanya merespons kelemahan Waterfall, mendukung interaksi intensif dengan pengguna di tengah kebutuhan yang belum stabil, serta memungkinkan pengiriman bertahap/iteratif dalam kerangka waktu pendek sambil tetap memantau dan merevisi estimasi rencana kerja [Inisiasi 2 Hal 9, 13–17]."
+      ]
+    },
+    {
+      "number": 2,
+      "topic": "Analisis Kebutuhan & Pemodelan Terstruktur DFD–Flowchart (Modul 3 & 4)",
+      "question": "Pada proyek Sistem Informasi Perpustakaan Universitas XYZ Berbasis Web, analis diminta memetakan kebutuhan dan alur proses peminjaman serta pengembalian buku. (a) Berikan masing-masing 2 contoh konkret Kebutuhan Fungsional dan Kebutuhan Nonfungsional sistem tersebut, lalu jelaskan mengapa keterlibatan pengguna dan validasi kebutuhan sangat menentukan keberhasilan proyek menurut temuan Standish Group! (b) Jelaskan urutan 5 tahapan pembuatan DFD menurut Dennis (2012), aturan penamaan elemen Proses dan Simpanan Data, serta jelaskan mengapa analis tetap membutuhkan Bagan Alir (Flowchart) untuk melengkapi keterbatasan DFD!",
+      "idealAnswer": "Poin kunci jawaban ideal: (a) Contoh Kebutuhan Fungsional (apa yang harus dilakukan perangkat lunak): sistem mampu mencatat transaksi peminjaman buku anggota dan menghitung denda keterlambatan otomatis. Contoh Kebutuhan Nonfungsional (karakteristik sistem): sistem web harus melindungi akun dengan autentikasi aman dan merespons pencarian katalog cepat [Inisiasi 3 Hal 6]. Keterlibatan pengguna krusial karena Standish Group (Dennis, 2012) membuktikan kurangnya keterlibatan pengguna pada fase analisis adalah penyebab utama kegagalan proyek TI; sementara validasi mencegah kesalahan definisi yang memicu biaya pengerjaan ulang ekstensif saat pengembangan/pemakaian [Inisiasi 3 Hal 7, 9]. (b) 5 Tahap DFD (Dennis, 2012): (1) Diagram Konteks, (2) Fragmen DFD tiap use case, (3) Menyusun fragmen menjadi DFD Level 0, (4) Mengembangkan DFD Level 1 (dan dekomposisi Level 2, 3, dst.), (5) Validasi set DFD [Inisiasi 4 Hal 14]. Aturan penamaan: Proses wajib Kata Kerja + Kata Benda (misal 'Mencatat Peminjaman Buku'); Simpanan Data wajib Kata Benda + kode identifikasi D (misal 'D1 Data Buku') [Inisiasi 4 Hal 7, 11]. Keterbatasan DFD: tidak dapat menunjukkan proses logika keputusan (decision), perulangan (loop), dan perhitungan—sehingga dilengkapi Flowchart (digambar atas ke bawah, kiri ke kanan, dengan simbol standar & penghubung) [Inisiasi 4 Hal 15, 17–19].",
+      "rubricPoints": [
+        "Poin kunci jawaban ideal: (a) Contoh Kebutuhan Fungsional (apa yang harus dilakukan perangkat lunak): sistem mampu mencatat transaksi peminjaman buku anggota dan menghitung denda keterlambatan otomatis. Contoh Kebutuhan Nonfungsional (karakteristik sistem): sistem web harus melindungi akun dengan autentikasi aman dan merespons pencarian katalog cepat [Inisiasi 3 Hal 6]. Keterlibatan pengguna krusial karena Standish Group (Dennis,",
+        "2012) membuktikan kurangnya keterlibatan pengguna pada fase analisis adalah penyebab utama kegagalan proyek TI; sementara validasi mencegah kesalahan definisi yang memicu biaya pengerjaan ulang ekstensif saat pengembangan/pemakaian [Inisiasi 3 Hal 7, 9]. (b) 5 Tahap DFD (Dennis, 2012): (1) Diagram Konteks, (2) Fragmen DFD tiap use case, (3) Menyusun fragmen menjadi DFD Level 0, (4) Mengembangkan DFD Level 1 (dan dekomposisi Level 2, 3, dst.), (5) Validasi set DFD [Inisiasi 4 Hal 14]. Aturan penamaan: Proses wajib Kata Kerja + Kata Benda (misal 'Mencatat Peminjaman Buku'); Simpanan Data wajib Kata Benda + kode identifikasi D (misal 'D1 Data Buku') [Inisiasi 4 Hal 7, 11]. Keterbatasan DFD: tidak dapat menunjukkan proses logika keputusan (decision), perulangan (loop), dan perhitungan—sehingga dilengkapi Flowchart (digambar atas ke bawah, kiri ke kanan, dengan simbol standar & penghubung) [Inisiasi 4 Hal 15, 17–19]."
+      ]
+    },
+    {
+      "number": 3,
+      "topic": "Pemodelan Berorientasi Objek: Use Case, Activity & Class Diagram (Modul 5 & 6)",
+      "question": "Sebuah klinik kesehatan ingin memodelkan sistem pemeriksaan pasien menggunakan pendekatan berorientasi objek berbasis UML. (a) Uraikan dua bagian dasar yang wajib ada dalam Deskripsi Use Case serta empat langkah pembuatan Use Case Diagram! (b) Jelaskan bagaimana Activity Diagram memodelkan proses bisnis pemeriksaan pasien (jelaskan peran behavior paralel, Control Flow vs Object Flow, minimal 4 dari 7 Control Node, dan Swimlane)! (c) Jelaskan perbedaan Class Diagram dengan ERD serta bedakan hubungan Association, Generalization, dan Aggregation dengan contoh nyata di konteks klinik!",
+      "idealAnswer": "Poin kunci jawaban ideal: (a) Deskripsi Use Case terdiri atas: (1) Informasi Umum (nama, ID, prioritas, aktor, deskripsi singkat, kondisi awal, pemicu, kesimpulan, kondisi akhir) dan (2) Aliran Peristiwa (skenario utama & alternatif) [Inisiasi 5 Hal 16]. 4 langkah Use Case Diagram: identifikasi use case & deskripsi -> gambarkan batas sistem -> tempatkan use case pada diagram -> identifikasi aktor [Inisiasi 5 Hal 19]. (b) Activity Diagram mendukung behavior paralel (keunggulan atas flowchart); Control Flow (garis padat berpanah) untuk jalur eksekusi, Object Flow (garis putus-putus berpanah) untuk aliran objek seperti Rekam Medis (Object Node persegi panjang); 7 Control Node: initial, final- activity, final-flow, decision, merge, forking, join; Swimlane membagi tanggung jawab ke kolom Pasien, Petugas Administrasi, dan Dokter [Inisiasi 6 Hal 3, 8–11]. (c) Beda Class Diagram vs ERD: kelas memuat atribut, perilaku/operasi, dan status (asosiasi dikelola referensi internal/pointer), sedangkan entitas ERD hanya memuat atribut tanpa operasi [Inisiasi 6 Hal 13, 17]. Association: relasi antar kelas (misal Dokter memeriksa Pasien); Generalization: pewarisan superclass-subclass dengan panah berongga (misal TenagaMedis -> Dokter, Perawat); Aggregation: keseluruhan tersusun atas bagian (misal TimLayananKlinik mencakup Dokter dan Apoteker) [Inisiasi 6 Hal 17–19].",
+      "rubricPoints": [
+        "Poin kunci jawaban ideal: (a) Deskripsi Use Case terdiri atas: (1) Informasi Umum (nama, ID, prioritas, aktor, deskripsi singkat, kondisi awal, pemicu, kesimpulan, kondisi akhir) dan (2) Aliran Peristiwa (skenario utama & alternatif) [Inisiasi 5 Hal 16]. 4 langkah Use Case Diagram: identifikasi use case & deskripsi -> gambarkan batas sistem -> tempatkan use case pada diagram -> identifikasi aktor [Inisiasi 5 Hal 19]. (b) Activity Diagram mendukung behavior paralel (keunggulan atas flowchart)",
+        "Control Flow (garis padat berpanah) untuk jalur eksekusi, Object Flow (garis putus-putus berpanah) untuk aliran objek seperti Rekam Medis (Object Node persegi panjang)",
+        "7 Control Node: initial, final- activity, final-flow, decision, merge, forking, join",
+        "Swimlane membagi tanggung jawab ke kolom Pasien, Petugas Administrasi, dan Dokter [Inisiasi 6 Hal 3, 8–11]. (c) Beda Class Diagram vs ERD: kelas memuat atribut, perilaku/operasi, dan status (asosiasi dikelola referensi internal/pointer), sedangkan entitas ERD hanya memuat atribut tanpa operasi [Inisiasi 6 Hal 13, 17]. Association: relasi antar kelas (misal Dokter memeriksa Pasien)",
+        "Generalization: pewarisan superclass-subclass dengan panah berongga (misal TenagaMedis -> Dokter, Perawat)",
+        "Aggregation: keseluruhan tersusun atas bagian (misal TimLayananKlinik mencakup Dokter dan Apoteker) [Inisiasi 6 Hal 17–19]."
+      ]
+    },
+    {
+      "number": 4,
+      "topic": "Pemodelan Interaksi & Perilaku Objek: Sequence, Communication & State Machine (Modul 6 & 7)",
+      "question": "Merujuk pada studi kasus Sistem Informasi Perpustakaan Universitas XYZ Berbasis Web (use case Peminjaman Buku dan siklus hidup objek Buku/Transaksi Peminjaman): (a) Jelaskan perbedaan fokus antara Sequence Diagram dan Communication Diagram serta sebutkan langkah-langkah pembuatan masing-masing! (b) Jelaskan konsep Behavioral State Machine Diagram (State Chart Diagram) dan susun contoh rangkaian state beserta transisi kehidupan satu objek 'Eksemplar Buku' atau 'Transaksi Peminjaman' sesuai 4 langkah pembuatannya!",
+      "idealAnswer": "Poin kunci jawaban ideal: (a) Sequence Diagram (Fowler, 2005; Dennis, 2012) menekankan pengurutan pesan berbasis waktu (time-ordering) antar objek dalam satu use case; 3 langkah pembuatannya: (1) Mengidentifikasi Object, (2) Menempatkan Lifeline dan Eksekusi, (3) Menambahkan Pesan [Inisiasi 6 Hal 22, 25]. Communication Diagram (Dennis, 2009) setara dengan Sequence Diagram namun menekankan aliran pesan/kontrol dan kolaborasi struktural antar objek; 5 langkah pembuatannya: (1) Menentukan konteks/ruang lingkup, (2) Mengidentifikasi objek/aktor dan asosiasi kolaborasi, (3) Membuat communication diagram, (4) Menambahkan pesan, (5) Validasi diagram [Inisiasi 6 Hal 26–27]. (b) Behavioral State Machine Diagram menggambarkan transisi dan perubahan keadaan (state) SATU objek sepanjang hidupnya sebagai respons terhadap kejadian internal maupun eksternal [Inisiasi 6 Hal 30]. 4 langkah: (1) Menentukan konteks (objek Eksemplar Buku / Transaksi Peminjaman), (2) Mengidentifikasi state (misal Eksemplar Buku: Tersedia -> Dipinjam -> Terlambat -> Dikembalikan / Rusak; atau Transaksi: Diajukan -> Aktif/Dipinjam -> Selesai/Lunas), (3) Mengidentifikasi transisi dan pemicu kejadian (event peminjaman disetujui, jatuh tempo terlewati, buku dikembalikan), (4) Validasi diagram [Inisiasi 6 Hal 33].",
+      "rubricPoints": [
+        "Poin kunci jawaban ideal: (a) Sequence Diagram (Fowler, 2005; Dennis,",
+        "2012) menekankan pengurutan pesan berbasis waktu (time-ordering) antar objek dalam satu use case; 3 langkah pembuatannya: (1) Mengidentifikasi Object, (2) Menempatkan Lifeline dan Eksekusi, (3) Menambahkan Pesan [Inisiasi 6 Hal 22, 25]. Communication Diagram (Dennis,",
+        "2009) setara dengan Sequence Diagram namun menekankan aliran pesan/kontrol dan kolaborasi struktural antar objek; 5 langkah pembuatannya: (1) Menentukan konteks/ruang lingkup, (2) Mengidentifikasi objek/aktor dan asosiasi kolaborasi, (3) Membuat communication diagram, (4) Menambahkan pesan, (5) Validasi diagram [Inisiasi 6 Hal 26–27]. (b) Behavioral State Machine Diagram menggambarkan transisi dan perubahan keadaan (state) SATU objek sepanjang hidupnya sebagai respons terhadap kejadian internal maupun eksternal [Inisiasi 6 Hal 30]. 4 langkah: (1) Menentukan konteks (objek Eksemplar Buku / Transaksi Peminjaman), (2) Mengidentifikasi state (misal Eksemplar Buku: Tersedia -> Dipinjam -> Terlambat -> Dikembalikan / Rusak; atau Transaksi: Diajukan -> Aktif/Dipinjam -> Selesai/Lunas), (3) Mengidentifikasi transisi dan pemicu kejadian (event peminjaman disetujui, jatuh tempo terlewati, buku dikembalikan), (4) Validasi diagram [Inisiasi 6 Hal 33]."
+      ]
+    },
+    {
+      "number": 5,
+      "topic": "Transisi Desain, Akuisisi SI, Desain Arsitektur & Desain UI (Modul 8 & 9)",
+      "question": "Setelah analisis selesai, sebuah perusahaan ritel nasional memasuki tahap transisi dan perancangan sistem penjualan multisabang berbasis web. (a) Bandingkan tiga strategi akuisisi sistem informasi (Pengembangan Kustom, Paket, dan Outsourcing/ASP) dan jelaskan alasan analis tetap perlu memahami transformasi manual ERD ke Diagram Relasi meskipun memiliki tool CASE! (b) Bandingkan arsitektur Berbasis Server, Berbasis Klien, dan Klien-Server berdasarkan distribusi empat fungsi dasar perangkat lunak, serta jelaskan peran Cloud Computing bagi sistem ritel tersebut! (c) Uraikan bagaimana 6 prinsip desain UI dan prinsip desain masukan (input) diterapkan pada antarmuka kasir agar cepat dan minim kesalahan!",
+      "idealAnswer": "Poin kunci jawaban ideal: (a) 3 Strategi Akuisisi [Inisiasi 7 Hal 9, 11–13]: Kustom/End User Development (kendali penuh untuk proses penjualan khusus, biaya/waktu internal tinggi); Paket (software kemasan komersial murah/cepat untuk fungsi umum seperti pengolah kata/akuntansi standar); Outsourcing (kebutuhan sumber daya internal paling sedikit, misal via ASP yang menghosting, mengelola, memiliki, dan memelihara server lewat Internet/WAN). Transformasi manual ERD ke Relasi tetap penting (Nugroho, 2004): CASE tidak mampu memodelkan relasi kompleks (ternary & supertype/subtype), perlu memilih alternatif transformasi paling optimal, dan hasil CASE perlu diuji manual [Inisiasi 7 Hal 4]. (b) 4 fungsi dasar SW: penyimpanan data, logika akses data, logika aplikasi, logika presentasi [Inisiasi 8 Hal 4]. Berbasis Server: mainframe menjalankan 4 fungsi, klien hanya terminal input/tampilan; Berbasis Klien: klien menjalankan presentasi, aplikasi, akses data, server hanya menyimpan data; Klien-Server: klien=presentasi, server=akses & penyimpanan data, logika aplikasi di klien/server/dibagi keduanya [Inisiasi 8 Hal 5, 7, 9]. Cloud Computing memungkinkan ritel menyewa infrastruktur, aplikasi, dan penyimpanan sebagai layanan via Internet sesuai permintaan ('di manapun dan kapanpun') tanpa mengelola server fisik sendiri [Inisiasi 8 Hal 12]. (c) 6 Prinsip UI [Inisiasi 8 Hal 17–22]: Tata Letak konsisten, Penyadaran Konten jelas, Estetika minimalis ('less is more'), Pengalaman Pengguna (mudah dipelajari kasir baru & cepat bagi kasir ahli), Konsistensi (faktor terpenting agar perilaku terprediksi), Meminimalkan Upaya (aturan maksimal 3 kali klik). Prinsip Masukan kasir [Inisiasi 8 Hal 28]: pemrosesan online/transaksi real-time saat belanja, menangkap data langsung di sumbernya (pemindai barcode produk, pembaca strip magnetik/kartu pintar pembayaran), dan meminimalkan keystroke.",
+      "rubricPoints": [
+        "Poin kunci jawaban ideal: (a) 3 Strategi Akuisisi [Inisiasi 7 Hal 9, 11–13]: Kustom/End User Development (kendali penuh untuk proses penjualan khusus, biaya/waktu internal tinggi)",
+        "Paket (software kemasan komersial murah/cepat untuk fungsi umum seperti pengolah kata/akuntansi standar)",
+        "Outsourcing (kebutuhan sumber daya internal paling sedikit, misal via ASP yang menghosting, mengelola, memiliki, dan memelihara server lewat Internet/WAN). Transformasi manual ERD ke Relasi tetap penting (Nugroho, 2004): CASE tidak mampu memodelkan relasi kompleks (ternary & supertype/subtype), perlu memilih alternatif transformasi paling optimal, dan hasil CASE perlu diuji manual [Inisiasi 7 Hal 4]. (b) 4 fungsi dasar SW: penyimpanan data, logika akses data, logika aplikasi, logika presentasi [Inisiasi 8 Hal 4]. Berbasis Server: mainframe menjalankan 4 fungsi, klien hanya terminal input/tampilan",
+        "Berbasis Klien: klien menjalankan presentasi, aplikasi, akses data, server hanya menyimpan data",
+        "Klien-Server: klien=presentasi, server=akses & penyimpanan data, logika aplikasi di klien/server/dibagi keduanya [Inisiasi 8 Hal 5, 7, 9]. Cloud Computing memungkinkan ritel menyewa infrastruktur, aplikasi, dan penyimpanan sebagai layanan via Internet sesuai permintaan ('di manapun dan kapanpun') tanpa mengelola server fisik sendiri [Inisiasi 8 Hal 12]. (c) 6 Prinsip UI [Inisiasi 8 Hal 17–22]: Tata Letak konsisten, Penyadaran Konten jelas, Estetika minimalis ('less is more'), Pengalaman Pengguna (mudah dipelajari kasir baru & cepat bagi kasir ahli), Konsistensi (faktor terpenting agar perilaku terprediksi), Meminimalkan Upaya (aturan maksimal 3 kali klik). Prinsip Masukan kasir [Inisiasi 8 Hal 28]: pemrosesan online/transaksi real-time saat belanja, menangkap data langsung di sumbernya (pemindai barcode produk, pembaca strip magnetik/kartu pintar pembayaran), dan meminimalkan keystroke."
+      ]
+    }
+  ]
+}

@@ -23,3 +23,6 @@ dist-ssr/
 Thumbs.db
 *.log
 
+# Raw local UAS PDFs (sudah diekstrak bersih ke public/quiz-data/*.json tanpa data NIM pribadi)
+Dummy/
+

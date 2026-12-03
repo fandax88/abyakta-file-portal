@@ -1,0 +1,1599 @@
+{
+  "id": "STSI4206_PB",
+  "code": "STSI4206",
+  "altCode": null,
+  "title": "Proses Bisnis",
+  "sks": "3 SKS",
+  "examType": "pg_uraian",
+  "badge": "55 PG + 5 Uraian",
+  "reference": "BMP STSI4206 Proses Bisnis (UT)",
+  "summary": "Fokus UAS STSI4206 mencakup penguasaan konseptual dan studi kasus atas 8 materi inti: (1) Analisis Proses Bisnis & Pengukuran Kinerja, (2) Integrasi Six Sigma (DMAIC/DMADV, peran sabuk, alat mutu, metrik DPMO/RTY/PCI/ROI) dalam Siklus Manajemen Proses, (3) Metodologi Manajemen Proyek Lean (5 prinsip, 8 pemborosan, VSM, Kaizen) dan PMBOK Edisi ke-7 (12 prinsip, 8 domain, 4 pendekatan, 5 kelompok proses), (4) Siklus Hidup Proyek & Peran Manajer Proyek (termasuk Issue Management & Pengelolaan Biaya), (5) Kerangka 5 Langkah Manajemen Risiko & 4 Strategi Respons, (6) Pekerja Pengetahuan dan 5 Siklus Manajemen Pengetahuan (KM), (7) Sistem Informasi Eksekutif (EIS), integrasi data internal-eksternal, aliran TPS-MIS-EIS, dan fitur antarmuka, serta (8) Pemodelan BPMN (OMG, BPD, 4 elemen dasar, BPEL, BPMS, dan 5 langkah perancangan). Disusun langsung dari seluruh berkas materi mentah (PDF/PPT/PPTX Modul & Materi Inisiasi) serta pola Latihan Mandiri (LM) resmi Universitas Terbuka sebagai sarana belajar kilat menjelang UAS.",
+  "cheatSheetTitle": "Cheat Sheet Hafalan Kilat",
+  "cheatSheet": [
+    {
+      "topic": "Sesi 1: Analisis Proses Bisnis & Pengukuran",
+      "content": "Proses Bisnis = aktivitas terstruktur, terukur, berulang dengan input-output jelas untuk pelanggan. Analisis Proses = pemetaan as-is, identifikasi bottleneck, analisis nilai tambah, pengukuran kinerja, benchmarking, dan pemodelan to- be. Statistik: 68% proyek transformasi gagal tanpa analisis proses memadai; manufaktur menengah RI kehilangan 15- 20% pendapatan akibat inefisiensi. Siklus: Desain -> Implementasi -> Pengukuran (KPI: waktu siklus, kesalahan, biaya, kepuasan) -> Analisis -> Perbaikan (Peter Drucker: 'Apa yang tidak dapat diukur, tidak dapat dikelola'). 4 Alat: Process Mapping, Time & Motion Study, Root Cause Analysis (5 Whys, Fishbone, Fault Tree Analysis), dan Simulation. Proses terencana mengeliminasi Single Point of Failure, meningkatkan kepatuhan regulasi, mempercepat onboarding, dan memudahkan skalabilitas."
+    },
+    {
+      "topic": "Sesi 1: Studi Kasus & 8 Langkah Metodologi",
+      "content": "Metodologi 8 langkah: (1) Definisi Ruang Lingkup, (2) Pengumpulan Data, (3) Pemetaan Proses (BPMN), (4) Analisis Nilai, (5) Identifikasi Masalah, (6) Root Cause Analysis, (7) Pemodelan Alternatif, (8) Analisis Dampak. Hindari jebakan 'Solusi Mencari Masalah' dan fokus pada gejala (bukan akar masalah). Benchmark kasus modul: PT Mitra Sejahtera (error kirim 23%->3%, hemat Rp 1,2M/th), PT Indah Karya (pesanan hilang 30%-><1%, waktu 12->3 hari, hemat Rp 3,8M/th), Bank Nusantara (titik kontak 7->2, resolusi 23->4 hari, eskalasi 42%->9%, hemat Rp 5,2M/th, NPS 18->42)."
+    },
+    {
+      "topic": "Sesi 2: Konsep Six Sigma & DMAIC vs DMADV",
+      "content": "Dikembangkan Motorola (1980-an); target 99,99966% bebas cacat = 3,4 DPMO (Defects Per Million Opportunities). 5 Prinsip: Fokus pelanggan, berbasis data/fakta, perbaikan proses (eliminasi variasi), manajemen proaktif, kolaborasi tanpa batas. DMAIC (proses eksisting): Define (Project Charter, VOC, SIPOC) -> Measure (Data Collection Plan, Process Capability, MSA) -> Analyze (RCA, Fishbone, Hypothesis Testing) -> Improve (Design of Experiments, Solution Selection Matrix, Pilot) -> Control (Control Charts, SOP, Monitoring Plan). DMADV (Define, Measure, Analyze, Design, Verify) khusus pengembangan proses baru."
+    },
+    {
+      "topic": "Sesi 2: Integrasi Siklus Manajemen, Alat & Metrik",
+      "content": "Pemetaan siklus manajemen tradisional ke Six Sigma: Perencanaan -> Define; Pengorganisasian -> Measure & Analyze; Pelaksanaan -> Improve; Pengendalian -> Control (+ Evaluasi berkelanjutan). Peran tim: Champions, Black Belts, Green Belts. 4 Kategori Alat: Statistik (Control Charts, Regression, DoE), Pemetaan Proses (VSM, SIPOC, Swim Lane, Spaghetti Diagram), Analisis Penyebab (Fishbone, 5 Whys, Pareto, FMEA), Manajemen Proyek (Charter, Gantt, Stakeholder Analysis, Risk Matrix). 4 Metrik: DPMO, RTY (Rolled Throughput Yield), PCI (Process Capability Index), dan ROI."
+    },
+    {
+      "topic": "Sesi 3: Metodologi Lean & 8 Jenis Pemborosan",
+      "content": "Berasal dari Toyota Production System (1950-an) untuk mengeliminasi pemborosan (muda). 5 Prinsip Lean: Nilai, Aliran Nilai (Value Stream), Aliran Kerja (Flow), Sistem Tarik (Pull), dan Kesempurnaan (Perfection). 8 Jenis Pemborosan: (1) Kelebihan produksi, (2) Waktu tunggu, (3) Transportasi, (4) Pemrosesan berlebih, (5) Inventori, (6) Gerakan, (7) Cacat, (8) Bakat yang tidak dimanfaatkan. Cara kerja: Identifikasi Pemborosan, Value Stream Mapping (VSM), dan Kaizen (perbaikan berkelanjutan). Manfaat terukur: biaya -20%, produktivitas +35%, waktu proses -90% (kasus drainase Bekasi hemat Rp 2,8 miliar)."
+    },
+    {
+      "topic": "Sesi 3: PMBOK Edisi ke-7 & Sinergi Lean-PMBOK",
+      "content": "Project Management Body of Knowledge (PMBOK) diterbitkan PMI; Edisi ke-7 (2021) berevolusi dari berbasis proses menjadi berbasis prinsip yang menekankan outcomes (bukan hanya deliverables). Terdiri atas 12 Prinsip universal, 8 Domain kinerja, dan 4 Pendekatan (prediktif, adaptif, agile, hybrid), tetap selaras dengan 5 kelompok fase: Inisiasi, Perencanaan, Pelaksanaan, Pemantauan & Pengendalian, dan Penutupan. Sinergi Lean (eliminasi pemborosan) + PMBOK (standarisasi & tata kelola risiko/stakeholder) menurunkan biaya hingga 30% dan mempercepat proyek hingga 40%."
+    },
+    {
+      "topic": "Sesi 4: Siklus Hidup Proyek & Peran Manajer Proyek",
+      "content": "5 Fase Siklus Hidup: Inisiasi -> Perencanaan -> Eksekusi -> Monitoring -> Penutupan. Peran Pemantauan PM: Pemantauan Data (verifikasi lembar tugas), Pengawasan Konstruksi (konstruksi & akuisisi mesin), Koordinasi Subkontrak (operasi & biaya dukungan). Pemimpin Teknis: pengujian sistem/fitur, fitur baru, uji integrasi, dokumentasi uji. Issue Management (Analisis & Kebijakan): (1) Identifikasi Masalah, (2) Analisis Masalah, (3) Pengembangan Kebijakan, (4) Implementasi Solusi. Keputusan: Fasilitator Utama, Penyedia Data, Pengambil Keputusan Akhir. Biaya: pastikan biaya teknik = biaya proses desain per unit (Estimasi, Pemantauan Anggaran, Analisis Varian)."
+    },
+    {
+      "topic": "Sesi 5: Kerangka 5 Langkah Manajemen Risiko",
+      "content": "Manajemen risiko bukan menghilangkan risiko, melainkan mengelolanya proaktif demi melindungi aset, reputasi, dan keberlanjutan. 5 Langkah: (1) Identifikasi (brainstorming, wawancara pakar, data historis, checklist, SWOT -> output: Register Risiko), (2) Analisis (faktor Kemungkinan & Dampak; kualitatif/kuantitatif), (3) Prioritas (Ekstrem: intervensi senior segera; Tinggi: mitigasi aktif; Sedang: pantau berkala & mitigasi selektif; Rendah: terima dgn pantau minimal), (4) Penerapan Solusi (Avoid/Hindari, Transfer, Mitigate/Mitigasi, Accept/Terima), (5) Pemantauan (KRI, dashboard, audit internal, tinjauan register, eskalasi). Kelemahan manual: beban dokumen, minim kolaborasi, analisis tren terbatas, pemantauan reaktif (tidak real-time)."
+    },
+    {
+      "topic": "Sesi 6: Pekerja Pengetahuan & 5 Siklus KM",
+      "content": "Pekerja Pengetahuan (Knowledge Worker) bekerja dengan pemikiran, keahlian, dan analisis data kompleks; 4 karakteristik: Pemikiran Analitis, Inovasi Berkelanjutan, Kolaborasi Efektif, Pembelajaran Kontinu. 5 Siklus KM: (1) Identifikasi Pengetahuan, (2) Akuisisi & Penciptaan, (3) Organisasi & Penyimpanan, (4) Berbagi & Transfer, (5) Aplikasi & Pemanfaatan. 3 Aktivitas Utama: Identifikasi & Perbaikan Kesalahan, Antisipasi Masalah Masa Depan, Kolaborasi & Berbagi (komunitas praktisi, DMS). 3 Tantangan: Resistensi berbagi ('pengetahuan adalah kekuatan'), Overload informasi, Kehilangan pengetahuan tacit. Kunci sukses KM: integrasi Orang, Proses, dan Teknologi."
+    },
+    {
+      "topic": "Sesi 7: Sistem Informasi Eksekutif (EIS) & Aliran Data",
+      "content": "EIS = sistem tingkat strategis di puncak piramida TI, dioperasikan langsung eksekutif, menyajikan informasi tidak terstruktur dan pandangan holistik ('melihat hutan, bukan hanya pohon-pohon'). Aliran hierarki: TPS (transaksi harian) -> MIS (agregasi laporan terstruktur departemen) -> EIS (penyaringan info strategis). Sumber Internal: TPS, MIS, DSS, Data Warehouse. Sumber Eksternal: analisis pasar, laporan kompetitor, data ekonomi makro, riset industri, media sosial (perspektif 360 derajat)."
+    },
+    {
+      "topic": "Sesi 7: Antarmuka EIS & Arah Pengembangan",
+      "content": "Antarmuka ramah pengguna krusial karena eksekutif berwaktu terbatas, mungkin tanpa keahlian teknis dalam, butuh akses cepat, dan multi-perspektif (agar EIS benar-benar dipakai, bukan sekadar diimplementasi). 4 Elemen Desain Antarmuka EIS: Dashboard Kustomisasi, Kemampuan Drill-down (ringkasan -> detail transaksi), Visualisasi Intuitif, dan Sistem Peringatan (early warning anomali/tren). Arah masa depan: integrasi AI prediktif, analitik real-time lebih canggih, visualisasi interaktif/imersif, dan akses mobile komprehensif."
+    },
+    {
+      "topic": "Sesi 8: Pemodelan Proses Bisnis dengan BPMN",
+      "content": "BPMN = standar global pemodelan proses oleh Object Management Group (OMG) berupa Business Process Diagram (BPD), ibarat 'notasi musik' universal. 4 Tujuan: Standarisasi, Jembatan Komunikasi (bisnis <-> teknis, terpetakan langsung ke BPEL), Visualisasi, Introspeksi. 4 Elemen Dasar: Events (lingkaran: Start/Intermediate/End), Activities (persegi panjang sudut membulat: Task/Sub-Process), Gateways (berlian: Exclusive/Parallel), Connecting Objects (Sequence Flow, Message Flow untuk sistem eksternal, Association). 5 Langkah Perancangan: Identifikasi Proses -> Tentukan Aktivitas -> Gambarkan Alur -> Tambahkan Detail (events, swimlanes, artifacts) -> Validasi Model. Manfaat: efisiensi +25%, biaya operasional -20%, mendukung otomasi BPMS."
+    }
+  ],
+  "multipleChoice": [
+    {
+      "number": 1,
+      "modul": "Sesi 1 / Urgensi Analisis Proses Bisnis",
+      "modulGroup": "Sesi 1",
+      "question": "Sebuah perusahaan manufaktur beroperasi tanpa dokumentasi proses yang jelas sehingga bagian pembelian dan bagian inventaris sama-sama memesan bahan baku secara terpisah hingga memicu kelebihan stok. Dampak ini dalam analisis proses bisnis dikategorikan sebagai...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ketidakkonsistenan layanan terhadap pelanggan"
+        },
+        {
+          "key": "B",
+          "text": "Inefisiensi operasional akibat duplikasi pekerjaan"
+        },
+        {
+          "key": "C",
+          "text": "Kesulitan pelatihan karyawan baru melalui trial and error"
+        },
+        {
+          "key": "D",
+          "text": "Ketidakmampuan bersaing dalam penawaran tender"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Duplikasi pemesanan bahan baku antara bagian pembelian dan inventaris karena tidak ada dokumentasi pembagian tanggung jawab merupakan contoh langsung inefisiensi operasional [PDF 1 Analisis Proses Bisnis Hal 2].",
+      "citation": ""
+    },
+    {
+      "number": 2,
+      "modul": "Sesi 1 / Pengukuran Kinerja Proses",
+      "modulGroup": "Sesi 1",
+      "question": "Prinsip 'Apa yang tidak dapat diukur, tidak dapat dikelola' yang dikutip dari Peter Drucker melandasi siklus perbaikan proses berkelanjutan. Urutan tahapan siklus hubungan antara proses bisnis, kinerja, dan pengukuran yang benar adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Pengukuran -> Desain Proses -> Implementasi -> Analisis -> Perbaikan"
+        },
+        {
+          "key": "B",
+          "text": "Desain Proses -> Analisis -> Pengukuran -> Implementasi -> Perbaikan"
+        },
+        {
+          "key": "C",
+          "text": "Desain Proses -> Implementasi -> Pengukuran -> Analisis -> Perbaikan"
+        },
+        {
+          "key": "D",
+          "text": "Implementasi -> Desain Proses -> Pengukuran -> Perbaikan -> Analisis"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Siklus perbaikan berkelanjutan berbasis pengukuran terdiri dari urutan: Desain Proses, Implementasi, Pengukuran (berdasarkan KPI), Analisis (membandingkan aktual vs target), dan Perbaikan [PDF 1 Analisis Proses Bisnis Hal 4].",
+      "citation": ""
+    },
+    {
+      "number": 3,
+      "modul": "Sesi 1 / Mitigasi Risiko Proses Terencana",
+      "modulGroup": "Sesi 1",
+      "question": "Pada transformasi proses pemesanan PT Indah Karya di Jepara, dokumentasi proses yang terencana mampu mencegah terhentinya operasional apabila seorang staf kunci mengundurkan diri karena pengetahuan tidak lagi hanya berada di kepala satu karyawan. Manfaat mitigasi risiko tersebut disebut...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Meningkatkan kepatuhan terhadap regulasi industri"
+        },
+        {
+          "key": "B",
+          "text": "Memudahkan skalabilitas dan replikasi ekspansi bisnis"
+        },
+        {
+          "key": "C",
+          "text": "Mengeliminasi Single Point of Failure"
+        },
+        {
+          "key": "D",
+          "text": "Menurunkan biaya administrasi per pesanan secara langsung"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Mengeliminasi Single Point of Failure memastikan pengetahuan proses terdokumentasi dan tidak bergantung hanya pada satu orang karyawan [PDF 1 Analisis Proses Bisnis Hal 5].",
+      "citation": ""
+    },
+    {
+      "number": 4,
+      "modul": "Sesi 1 / Proses vs Analisis Proses Bisnis",
+      "modulGroup": "Sesi 1",
+      "question": "Mengapa analisis proses bisnis dianggap sebagai langkah yang sangat krusial sebelum perusahaan melakukan rekayasa ulang atau proyek transformasi bisnis?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Karena statistik menunjukkan 68% proyek transformasi bisnis gagal akibat tidak melakukan analisis proses yang memadai sebelum perubahan diterapkan"
+        },
+        {
+          "key": "B",
+          "text": "Karena analisis proses dapat langsung menggantikan tahap implementasi dan evaluasi dalam siklus proyek"
+        },
+        {
+          "key": "C",
+          "text": "Karena proses bisnis tidak memiliki input dan output yang jelas sebelum dilakukan simulasi komputer"
+        },
+        {
+          "key": "D",
+          "text": "Karena analisis proses hanya diperlukan pada perusahaan yang memiliki lebih dari tujuh titik kontak pelanggan"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Tanpa pemahaman mendalam mengenai proses saat ini (as-is), perubahan bisa memperburuk kondisi atau menyelesaikan masalah yang salah; 68% proyek transformasi gagal karena analisis proses tidak memadai [PDF 1 Analisis Proses Bisnis Hal 6].",
+      "citation": ""
+    },
+    {
+      "number": 5,
+      "modul": "Sesi 1 / Identifikasi Masalah",
+      "modulGroup": "Sesi 1",
+      "question": "Sebuah perusahaan ritel langsung membeli perangkat lunak otomatisasi terbaru yang sedang tren tanpa menyelidiki terlebih dahulu apakah hambatan utamanya memang disebabkan oleh proses manual. Dalam tahapan identifikasi masalah, kekeliruan ini disebut jebakan...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Solusi mencari masalah"
+        },
+        {
+          "key": "B",
+          "text": "Benchmarking yang tidak sesuai industri"
+        },
+        {
+          "key": "C",
+          "text": "Fragmentasi tanggung jawab antar departemen"
+        },
+        {
+          "key": "D",
+          "text": "Over-engineering pada pemodelan to-be"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Identifikasi masalah sangat krusial untuk menghindari 'Solusi Mencari Masalah', yaitu menerapkan solusi tren seperti otomatisasi/digitalisasi tanpa memastikan apakah solusi itu benar-benar dibutuhkan [PDF 1 Analisis Proses Bisnis Hal 7].",
+      "citation": ""
+    },
+    {
+      "number": 6,
+      "modul": "Sesi 1 / Kesalahan Umum Analisis Masalah",
+      "modulGroup": "Sesi 1",
+      "question": "Ketika jumlah keluhan pelanggan melonjak tajam, manajemen sebuah perusahaan segera merekrut sepuluh staf layanan pelanggan tambahan tanpa memeriksa penyebab cacat pengiriman. Tindakan tersebut mencerminkan kesalahan umum dalam identifikasi masalah, yaitu...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Menentukan ruang lingkup proses terlalu sempit saat pengumpulan data"
+        },
+        {
+          "key": "B",
+          "text": "Terlalu cepat melakukan pemodelan alternatif sebelum analisis dampak"
+        },
+        {
+          "key": "C",
+          "text": "Fokus pada penanganan gejala alih-alih memperbaiki akar masalah"
+        },
+        {
+          "key": "D",
+          "text": "Menggunakan observasi lapangan tanpa wawancara pemangku kepentingan"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Menambah staf untuk menangani keluhan tanpa memperbaiki proses penyebab keluhan merupakan contoh fokus pada gejala bukan akar masalah, yang mahal dan tidak berkelanjutan [PDF 1 Analisis Proses Bisnis Hal 7].",
+      "citation": ""
+    },
+    {
+      "number": 7,
+      "modul": "Sesi 1 / Teknik dan Alat Analisis Proses",
+      "modulGroup": "Sesi 1",
+      "question": "Sebuah pabrik perakitan otomotif ingin menghitung kapasitas proses kerja manual secara presisi sekaligus mengukur efisiensi detail gerakan operator pada stasiun kerja. Teknik analisis proses bisnis yang paling tepat digunakan adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Simulation"
+        },
+        {
+          "key": "B",
+          "text": "Fault Tree Analysis"
+        },
+        {
+          "key": "C",
+          "text": "Swimlane Diagram"
+        },
+        {
+          "key": "D",
+          "text": "Time & Motion Study"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Time & Motion Study menganalisis detail waktu dan gerakan dalam tugas tertentu untuk menemukan inefisiensi proses manual serta menghitung kapasitas proses secara akurat [PDF 1 Analisis Proses Bisnis Hal 8].",
+      "citation": ""
+    },
+    {
+      "number": 8,
+      "modul": "Sesi 2 / Konsep Dasar Six Sigma",
+      "modulGroup": "Sesi 2",
+      "question": "Metodologi Six Sigma yang pertama kali dikembangkan oleh Motorola pada tahun 1980-an merujuk pada tingkat kualitas proses yang sangat ketat, yaitu sebesar...",
+      "options": [
+        {
+          "key": "A",
+          "text": "99,9% bebas cacat atau maksimal 340 cacat per sejuta peluang"
+        },
+        {
+          "key": "B",
+          "text": "100% bebas cacat tanpa toleransi variasi statistik sama sekali"
+        },
+        {
+          "key": "C",
+          "text": "99,95% bebas cacat atau maksimal 34 cacat per sejuta peluang"
+        },
+        {
+          "key": "D",
+          "text": "99,99966% bebas cacat atau maksimal 3,4 cacat per sejuta peluang (DPMO)"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Tingkat kinerja Six Sigma berarti 99,99966% output bebas cacat atau hanya 3,4 Defects Per Million Opportunities (DPMO) [PDF 2 Six Sigma Hal 4].",
+      "citation": ""
+    },
+    {
+      "number": 9,
+      "modul": "Sesi 2 / Perbandingan DMAIC dan DMADV",
+      "modulGroup": "Sesi 2",
+      "question": "Sebuah perusahaan logistik tidak ingin memperbaiki proses lama, melainkan hendak merancang layanan pengiriman berbasis drone yang benar-benar baru dari nol dengan standar kualitas Six Sigma. Pendekatan yang tepat digunakan adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "DMADV (Define, Measure, Analyze, Design, Verify)"
+        },
+        {
+          "key": "B",
+          "text": "DMAIC (Define, Measure, Analyze, Improve, Control)"
+        },
+        {
+          "key": "C",
+          "text": "PDCA (Plan, Do, Check, Act)"
+        },
+        {
+          "key": "D",
+          "text": "SIPOC (Supplier, Input, Process, Output, Customer)"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Six Sigma memakai DMAIC untuk perbaikan proses yang sudah ada dan DMADV (Define, Measure, Analyze, Design, Verify) khusus untuk pengembangan proses baru [PDF 2 Six Sigma Hal 4].",
+      "citation": ""
+    },
+    {
+      "number": 10,
+      "modul": "Sesi 2 / Tahapan DMAIC - Define",
+      "modulGroup": "Sesi 2",
+      "question": "Pada tahap awal perbaikan kualitas menggunakan metodologi DMAIC, tim proyek menyusun Project Charter, mengumpulkan Voice of Customer (VOC), dan memetakan SIPOC Diagram. Ketiga alat tersebut secara spesifik digunakan pada tahap...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Measure"
+        },
+        {
+          "key": "B",
+          "text": "Analyze"
+        },
+        {
+          "key": "C",
+          "text": "Define"
+        },
+        {
+          "key": "D",
+          "text": "Control"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Tahap Define bertujuan mengidentifikasi masalah, ruang lingkup, dan tujuan dengan alat Project Charter, Voice of Customer (VOC), dan SIPOC Diagram [PDF 2 Six Sigma Hal 5].",
+      "citation": ""
+    },
+    {
+      "number": 11,
+      "modul": "Sesi 2 / Tahapan DMAIC - Improve vs Control",
+      "modulGroup": "Sesi 2",
+      "question": "Setelah akar penyebab cacat produksi ditemukan melalui Hypothesis Testing, tim Six Sigma menjalankan Design of Experiments (DoE), Solution Selection Matrix, dan Pilot Implementation. Aktivitas tersebut berada pada tahap...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Measure"
+        },
+        {
+          "key": "B",
+          "text": "Analyze"
+        },
+        {
+          "key": "C",
+          "text": "Control"
+        },
+        {
+          "key": "D",
+          "text": "Improve"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Tahap Improve berfokus mengembangkan dan mengimplementasikan solusi akar masalah menggunakan Design of Experiments, Solution Selection Matrix, dan Pilot Implementation [PDF 2 Six Sigma Hal 5].",
+      "citation": ""
+    },
+    {
+      "number": 12,
+      "modul": "Sesi 2 / Integrasi Siklus Manajemen & Six Sigma",
+      "modulGroup": "Sesi 2",
+      "question": "Dalam kerangka integrasi Six Sigma ke dalam siklus manajemen proses tradisional, fungsi manajemen 'Pengorganisasian' (mengalokasikan sumber daya berbasis data) dipetakan secara langsung ke dalam tahapan DMAIC yaitu...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Define"
+        },
+        {
+          "key": "B",
+          "text": "Measure dan Analyze"
+        },
+        {
+          "key": "C",
+          "text": "Improve"
+        },
+        {
+          "key": "D",
+          "text": "Control"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Integrasi siklus manajemen dengan Six Sigma memetakan: Perencanaan -> Define, Pengorganisasian -> Measure & Analyze, Pelaksanaan -> Improve, dan Pengendalian -> Control [PDF 2 Six Sigma Hal 6].",
+      "citation": ""
+    },
+    {
+      "number": 13,
+      "modul": "Sesi 2 / Kategori Alat Six Sigma",
+      "modulGroup": "Sesi 2",
+      "question": "Dalam pengelompokan alat dan teknik Six Sigma, Spaghetti Diagram dan Value Stream Mapping termasuk dalam kategori...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Alat Statistik"
+        },
+        {
+          "key": "B",
+          "text": "Alat Analisis Penyebab"
+        },
+        {
+          "key": "C",
+          "text": "Alat Manajemen Proyek"
+        },
+        {
+          "key": "D",
+          "text": "Alat Pemetaan Proses"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Alat Pemetaan Proses dalam Six Sigma mencakup Value Stream Mapping, Process Flow Diagram, SIPOC Diagram, Swim Lane Diagram, dan Spaghetti Diagram [PDF 2 Six Sigma Hal 7].",
+      "citation": ""
+    },
+    {
+      "number": 14,
+      "modul": "Sesi 2 / Metrik Pengukuran Keberhasilan Six Sigma",
+      "modulGroup": "Sesi 2",
+      "question": "Manajer kualitas ingin mengukur probabilitas sebuah produk melewati seluruh tahapan proses produksi dari awal hingga akhir tanpa mengalami cacat maupun pengerjaan ulang (rework). Metrik keberhasilan Six Sigma yang paling tepat digunakan adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Rolled Throughput Yield (RTY)"
+        },
+        {
+          "key": "B",
+          "text": "Process Capability Index (PCI)"
+        },
+        {
+          "key": "C",
+          "text": "Return on Investment (ROI)"
+        },
+        {
+          "key": "D",
+          "text": "Key Risk Indicator (KRI)"
+        }
+      ],
+      "answer": "A",
+      "explanation": "RTY (Rolled Throughput Yield) mengukur probabilitas produk bebas cacat melalui seluruh proses, sedangkan PCI mengukur kemampuan proses memenuhi spesifikasi [PDF 2 Six Sigma Hal 8].",
+      "citation": ""
+    },
+    {
+      "number": 15,
+      "modul": "Sesi 2 / Langkah Implementasi Six Sigma",
+      "modulGroup": "Sesi 2",
+      "question": "Sebelum memperluas adopsi Six Sigma ke seluruh departemen (penskalaan dan institusionalisasi), rekomendasi langkah yang sebaiknya dilakukan organisasi setelah pengembangan kapabilitas Black Belts dan Green Belts adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Langsung menghapus seluruh prosedur operasi standar lama secara serentak"
+        },
+        {
+          "key": "B",
+          "text": "Menjalankan implementasi pilot pada satu proses berdampak tinggi untuk membangun momentum"
+        },
+        {
+          "key": "C",
+          "text": "Menunda dokumentasi hingga seluruh divisi mencapai level 3,4 DPMO"
+        },
+        {
+          "key": "D",
+          "text": "Mengganti seluruh manajer lini dengan konsultan eksternal Six Sigma"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Urutan rekomendasi implementasi Six Sigma adalah: Penilaian Kesiapan Organisasi -> Pengembangan Kapabilitas -> Implementasi Pilot (proses berdampak tinggi) -> Penskalaan & Institusionalisasi -> Perbaikan Berkelanjutan [PDF 2 Six Sigma Hal 10].",
+      "citation": ""
+    },
+    {
+      "number": 16,
+      "modul": "Sesi 3 / Filosofi dan Asal Usul Lean",
+      "modulGroup": "Sesi 3",
+      "question": "Metodologi manajemen proyek Lean yang menekankan identifikasi serta eliminasi pemborosan (muda) di setiap tahapan proses berakar dari sistem produksi yang dikembangkan pada tahun 1950-an, yaitu...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Motorola Quality Control System"
+        },
+        {
+          "key": "B",
+          "text": "General Electric Work-Out System"
+        },
+        {
+          "key": "C",
+          "text": "Ford Assembly Line Standardization"
+        },
+        {
+          "key": "D",
+          "text": "Toyota Production System (TPS)"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Lean berasal dari Toyota Production System yang dikembangkan pada tahun 1950-an dengan fokus mengidentifikasi dan menghilangkan pemborosan (muda) [PDF 3 Lean & PMBOK Hal 3].",
+      "citation": ""
+    },
+    {
+      "number": 17,
+      "modul": "Sesi 3 / Lima Prinsip Dasar Lean",
+      "modulGroup": "Sesi 3",
+      "question": "Dalam filosofi Lean, setelah organisasi mendefinisikan nilai (value), memetakan aliran nilai (value stream), dan menciptakan aliran kerja (flow) yang lancar, prinsip keempat yang memastikan pekerjaan hanya dipicu oleh permintaan pelanggan adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Sistem dorong (push system)"
+        },
+        {
+          "key": "B",
+          "text": "Integrasi vertikal (vertical integration)"
+        },
+        {
+          "key": "C",
+          "text": "Pengendalian statistik (statistical control)"
+        },
+        {
+          "key": "D",
+          "text": "Sistem tarik (pull system)"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Lima prinsip dasar filosofi Lean adalah nilai, aliran nilai, aliran kerja, sistem tarik (pull), dan kesempurnaan [PDF 3 Lean & PMBOK Hal 3].",
+      "citation": ""
+    },
+    {
+      "number": 18,
+      "modul": "Sesi 3 / Delapan Jenis Pemborosan Lean",
+      "modulGroup": "Sesi 3",
+      "question": "Seorang insinyur perangkat lunak senior yang ahli merancang arsitektur sistem justru ditugaskan sepanjang minggu melakukan entri data administratif rutin secara manual. Dalam 8 jenis pemborosan Lean, kondisi ini mencerminkan pemborosan berupa...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Pemrosesan berlebih (overprocessing)"
+        },
+        {
+          "key": "B",
+          "text": "Gerakan yang tidak perlu (motion)"
+        },
+        {
+          "key": "C",
+          "text": "Kelebihan produksi (overproduction)"
+        },
+        {
+          "key": "D",
+          "text": "Bakat yang tidak dimanfaatkan (unused talent)"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Delapan pemborosan Lean meliputi kelebihan produksi, waktu tunggu, transportasi, pemrosesan berlebih, inventori, gerakan, cacat, dan bakat yang tidak dimanfaatkan [PDF 3 Lean & PMBOK Hal 4].",
+      "citation": ""
+    },
+    {
+      "number": 19,
+      "modul": "Sesi 3 / Cara Kerja Lean dalam Proyek",
+      "modulGroup": "Sesi 3",
+      "question": "Teknik visualisasi dalam manajemen proyek Lean yang digunakan untuk memetakan seluruh aliran nilai sekaligus menyingkap aktivitas tidak bernilai tambah dan titik kemacetan (bottleneck) adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Value Stream Mapping (VSM)"
+        },
+        {
+          "key": "B",
+          "text": "Gantt Chart"
+        },
+        {
+          "key": "C",
+          "text": "Stakeholder Analysis Matrix"
+        },
+        {
+          "key": "D",
+          "text": "Hypothesis Testing"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Value Stream Mapping adalah teknik visualisasi Lean untuk memetakan seluruh aliran nilai serta mengidentifikasi aktivitas tak bernilai tambah dan bottleneck [PDF 3 Lean & PMBOK Hal 4].",
+      "citation": ""
+    },
+    {
+      "number": 20,
+      "modul": "Sesi 3 / Struktur PMBOK Edisi Ke-7",
+      "modulGroup": "Sesi 3",
+      "question": "Project Management Body of Knowledge (PMBOK) Edisi ke-7 yang dirilis oleh Project Management Institute (PMI) pada tahun 2021 membawa perubahan paradigma mendasar, yaitu...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Menghapus seluruh pendekatan hybrid agar proyek hanya memakai metode prediktif"
+        },
+        {
+          "key": "B",
+          "text": "Beralih dari pendekatan berbasis proses menjadi berbasis prinsip yang menekankan pencapaian hasil (outcomes), bukan hanya deliverables"
+        },
+        {
+          "key": "C",
+          "text": "Mengurangi jumlah domain kinerja dari 12 domain menjadi 4 kelompok proses saja"
+        },
+        {
+          "key": "D",
+          "text": "Mewajibkan penggunaan alat statistik Six Sigma pada setiap penutupan proyek"
+        }
+      ],
+      "answer": "B",
+      "explanation": "PMBOK Edisi ke-7 (2021) berevolusi dari pendekatan berbasis proses menjadi berbasis prinsip yang lebih fleksibel dengan fokus pada outcomes, bukan sekadar deliverables [PDF 3 Lean & PMBOK Hal 5-6].",
+      "citation": ""
+    },
+    {
+      "number": 21,
+      "modul": "Sesi 3 / Komponen PMBOK Edisi Ke-7",
+      "modulGroup": "Sesi 3",
+      "question": "Kerangka kerja standar global PMBOK Edisi ke-7 disusun atas kombinasi komponen utama yang terdiri dari...",
+      "options": [
+        {
+          "key": "A",
+          "text": "10 area pengetahuan, 5 prinsip dasar, dan 3 pendekatan proyek"
+        },
+        {
+          "key": "B",
+          "text": "8 prinsip dasar, 12 domain kinerja, dan 5 pendekatan proyek"
+        },
+        {
+          "key": "C",
+          "text": "12 prinsip dasar universal, 8 domain kinerja proyek, dan 4 pendekatan (prediktif, adaptif, agile, hybrid)"
+        },
+        {
+          "key": "D",
+          "text": "5 prinsip Lean, 8 jenis pemborosan, dan 4 tahap kontrol proyek"
+        }
+      ],
+      "answer": "C",
+      "explanation": "PMBOK Edisi ke-7 mencakup 12 prinsip dasar manajemen proyek universal, 8 domain kinerja yang saling terhubung, dan mendukung 4 pendekatan (prediktif, adaptif, agile, hybrid) [PDF 3 Lean & PMBOK Hal 5].",
+      "citation": ""
+    },
+    {
+      "number": 22,
+      "modul": "Sesi 3 / Sinergi Lean dan PMBOK",
+      "modulGroup": "Sesi 3",
+      "question": "Pengintegrasian teknik Lean dengan kerangka kerja PMBOK pada proyek konstruksi dan teknologi modern memberikan sinergi terukur. Menurut materi inisiasi, kombinasi keduanya mampu menghasilkan...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Pengurangan biaya hingga 30% dan penyelesaian proyek lebih cepat hingga 40%"
+        },
+        {
+          "key": "B",
+          "text": "Pengurangan biaya hingga 10% dan penghapusan seluruh risiko eksternal proyek"
+        },
+        {
+          "key": "C",
+          "text": "Peningkatan jumlah dokumen proyek hingga 50% demi audit kepatuhan"
+        },
+        {
+          "key": "D",
+          "text": "Pengurangan kebutuhan manajer proyek hingga 90% pada fase inisiasi"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Proyek konstruksi dan teknologi yang mengintegrasikan Lean dan PMBOK menunjukkan pengurangan biaya hingga 30% dan penyelesaian proyek lebih cepat hingga 40% [PDF 3 Lean & PMBOK Hal 7].",
+      "citation": ""
+    },
+    {
+      "number": 23,
+      "modul": "Sesi 4 / Fase Siklus Hidup Manajemen Proyek",
+      "modulGroup": "Sesi 4",
+      "question": "Dalam siklus hidup manajemen proyek, fase di mana cetak biru rencana mulai diwujudkan menjadi tindakan nyata untuk membangun deliverables proyek sekaligus berjalan beriringan dengan pemantauan kemajuan adalah fase...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Inisiasi"
+        },
+        {
+          "key": "B",
+          "text": "Perencanaan"
+        },
+        {
+          "key": "C",
+          "text": "Eksekusi"
+        },
+        {
+          "key": "D",
+          "text": "Penutupan"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Fase Eksekusi berfokus pada implementasi rencana dan pembangunan deliverables, berjalan beriringan dengan fase monitoring/pengendalian [PDF 4 Siklus Hidup Proyek Hal 3; Rangkuman Video Project Lifecycle].",
+      "citation": ""
+    },
+    {
+      "number": 24,
+      "modul": "Sesi 4 / Peran Pemantauan Manajer Proyek",
+      "modulGroup": "Sesi 4",
+      "question": "Pada sebuah proyek pengembangan sistem yang melibatkan tim internal dan konsultan luar, manajer proyek secara rutin memeriksa kebenaran catatan kemajuan pada lembar tugas (task sheets) dan mengawasi operasi serta biaya dukungan subkontraktor. Aktivitas ini termasuk dalam peran manajer proyek sebagai...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Pemimpin teknis penulisan dokumentasi pengujian"
+        },
+        {
+          "key": "B",
+          "text": "Pelaksana pemantauan data dan koordinasi subkontrak"
+        },
+        {
+          "key": "C",
+          "text": "Penyusun strategi transfer risiko melalui asuransi"
+        },
+        {
+          "key": "D",
+          "text": "Evaluator penutupan proyek dan arsip pelajaran"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Peran manajer proyek dalam pemantauan mencakup Pemantauan Data (memastikan kebenaran data dari lembar tugas), Pengawasan Konstruksi, dan Koordinasi Subkontrak beserta biaya dukungannya [PDF 4 Siklus Hidup Proyek Hal 5].",
+      "citation": ""
+    },
+    {
+      "number": 25,
+      "modul": "Sesi 4 / Manajer Proyek sebagai Pemimpin Teknis",
+      "modulGroup": "Sesi 4",
+      "question": "Selain fungsi manajerial, seorang manajer proyek juga berperan sebagai pemimpin teknis. Ruang lingkup arahan teknis yang diberikan manajer proyek meliputi...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Pengujian sistem dan fitur, pengembangan fitur baru, pengujian integrasi, serta penulisan dokumentasi pengujian"
+        },
+        {
+          "key": "B",
+          "text": "Penyusunan laporan makroekonomi, riset kompetitor, dan sentimen media sosial"
+        },
+        {
+          "key": "C",
+          "text": "Penetapan struktur organisasi perusahaan dan kebijakan penggajian lintas divisi"
+        },
+        {
+          "key": "D",
+          "text": "Negosiasi kontrak asuransi pihak ketiga dan audit kepatuhan pajak tahunan"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Sebagai pemimpin teknis, manajer proyek memberikan arahan untuk pengujian sistem dan fitur, pengembangan fitur baru, pengujian integrasi, dan penulisan dokumentasi pengujian [PDF 4 Siklus Hidup Proyek Hal 6].",
+      "citation": ""
+    },
+    {
+      "number": 26,
+      "modul": "Sesi 4 / Tanggung Jawab Analisis dan Kebijakan (Issue Management)",
+      "modulGroup": "Sesi 4",
+      "question": "Ketika muncul kendala krusial yang menghambat proyek, manajer proyek menjalankan tanggung jawab analisis dan kebijakan melalui empat tahap berurutan. Urutan langkah yang tepat adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Identifikasi Masalah -> Analisis Masalah -> Pengembangan Kebijakan -> Implementasi Solusi"
+        },
+        {
+          "key": "B",
+          "text": "Analisis Masalah -> Pengembangan Kebijakan -> Identifikasi Masalah -> Implementasi Solusi"
+        },
+        {
+          "key": "C",
+          "text": "Pengembangan Kebijakan -> Identifikasi Masalah -> Implementasi Solusi -> Analisis Masalah"
+        },
+        {
+          "key": "D",
+          "text": "Identifikasi Masalah -> Implementasi Solusi -> Analisis Masalah -> Pengembangan Kebijakan"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Empat langkah tanggung jawab analisis dan kebijakan (issue management) manajer proyek adalah: (1) Identifikasi Masalah, (2) Analisis Masalah, (3) Pengembangan Kebijakan, dan (4) Implementasi Solusi [PDF 4 Siklus Hidup Proyek Hal 7].",
+      "citation": ""
+    },
+    {
+      "number": 27,
+      "modul": "Sesi 4 / Peran dalam Pengambilan Keputusan",
+      "modulGroup": "Sesi 4",
+      "question": "Dalam dinamika rapat tim proyek, seorang manajer proyek tidak selalu langsung memaksakan kehendaknya, melainkan pertama-tama memandu diskusi tim serta menyajikan informasi faktual yang dibutuhkan sebelum mengambil putusan final bila diperlukan. Tiga peran keputusan yang dimaksud adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Sponsor, Auditor, dan Pengawas Eksternal"
+        },
+        {
+          "key": "B",
+          "text": "Inisiator, Desainer Teknis, dan Negosiator Vendor"
+        },
+        {
+          "key": "C",
+          "text": "Champion, Black Belt, dan Green Belt"
+        },
+        {
+          "key": "D",
+          "text": "Fasilitator Utama, Penyedia Data, dan Pengambil Keputusan Akhir"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Dalam pengambilan keputusan, manajer proyek menjalankan tiga peran: Fasilitator Utama (memimpin proses diskusi tim), Penyedia Data, dan Pengambil Keputusan Akhir [PDF 4 Siklus Hidup Proyek Hal 8].",
+      "citation": ""
+    },
+    {
+      "number": 28,
+      "modul": "Sesi 4 / Pengelolaan Biaya Proyek",
+      "modulGroup": "Sesi 4",
+      "question": "Menurut materi Siklus Hidup Manajemen Proyek, tujuan utama pengelolaan biaya proyek yang didukung oleh estimasi biaya, pemantauan anggaran, dan analisis varian adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Memastikan seluruh pekerjaan dialihkan ke pihak subkontraktor termurah"
+        },
+        {
+          "key": "B",
+          "text": "Memangkas seluruh aktivitas pengujian integrasi demi menghemat anggaran"
+        },
+        {
+          "key": "C",
+          "text": "Memastikan biaya teknik proyek sama dengan biaya proses desain per unit untuk semua proyek"
+        },
+        {
+          "key": "D",
+          "text": "Menghapus kebutuhan analisis varian selama proyek berjalan kurang dari enam bulan"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Tujuan utama pengelolaan biaya proyek adalah memastikan biaya teknik proyek sama dengan biaya proses desain per unit untuk semua proyek melalui Estimasi Biaya, Pemantauan Anggaran, dan Analisis Varian [PDF 4 Siklus Hidup Proyek Hal 9].",
+      "citation": ""
+    },
+    {
+      "number": 29,
+      "modul": "Sesi 5 / Esensi Manajemen Risiko",
+      "modulGroup": "Sesi 5",
+      "question": "Pernyataan yang paling tepat menggambarkan filosofi dasar manajemen risiko dalam organisasi modern adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Manajemen risiko bertujuan menghilangkan 100% potensi risiko sebelum proyek dimulai"
+        },
+        {
+          "key": "B",
+          "text": "Manajemen risiko hanya dijalankan secara reaktif setelah kerugian finansial terjadi"
+        },
+        {
+          "key": "C",
+          "text": "Manajemen risiko bukan tentang menghilangkan risiko, melainkan mengelolanya secara efektif untuk menciptakan nilai bagi pemangku kepentingan"
+        },
+        {
+          "key": "D",
+          "text": "Manajemen risiko sepenuhnya menjadi tanggung jawab divisi asuransi dan hukum perusahaan"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Manajemen risiko adalah proses sistematis dan proaktif untuk melindungi aset, reputasi, dan keberlanjutan; bukan menghilangkan risiko, tetapi mengelolanya secara efektif untuk menciptakan nilai [PDF 5 Manajemen Risiko Hal 3].",
+      "citation": ""
+    },
+    {
+      "number": 30,
+      "modul": "Sesi 5 / Langkah 1 Identifikasi Risiko",
+      "modulGroup": "Sesi 5",
+      "question": "Setelah tim lintas departemen melaksanakan brainstorming, wawancara pakar, analisis data historis, checklist standar, dan analisis SWOT pada langkah pertama manajemen risiko, keluaran utama (output) yang wajib dihasilkan adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Diagram SIPOC proses operasional"
+        },
+        {
+          "key": "B",
+          "text": "Register risiko (risk register) yang komprehensif"
+        },
+        {
+          "key": "C",
+          "text": "Control Chart variasi cacat bulanan"
+        },
+        {
+          "key": "D",
+          "text": "Laporan audit kepatuhan eksternal"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Hasil dari tahap Identifikasi Risiko adalah register risiko (risk register) yang komprehensif mencakup semua potensi risiko yang dapat memengaruhi tujuan organisasi [PDF 5 Manajemen Risiko Hal 5].",
+      "citation": ""
+    },
+    {
+      "number": 31,
+      "modul": "Sesi 5 / Analisis Risiko",
+      "modulGroup": "Sesi 5",
+      "question": "Pada langkah kedua kerangka manajemen risiko, setiap potensi risiko yang tercatat dalam register dievaluasi secara kualitatif maupun kuantitatif berdasarkan dua faktor kunci, yaitu...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Anggaran proyek dan jumlah anggota tim yang terlibat"
+        },
+        {
+          "key": "B",
+          "text": "Kemungkinan terjadinya risiko (likelihood) dan besarnya dampak (impact)"
+        },
+        {
+          "key": "C",
+          "text": "Kecepatan respons vendor dan durasi kontrak kerja sama"
+        },
+        {
+          "key": "D",
+          "text": "Jumlah dokumen fisik dan tingkat kompleksitas teknologi"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Analisis risiko mengevaluasi dua faktor kunci: Kemungkinan (peluang terjadinya risiko) dan Dampak (besarnya kerugian atau konsekuensi jika risiko terjadi) [PDF 5 Manajemen Risiko Hal 6].",
+      "citation": ""
+    },
+    {
+      "number": 32,
+      "modul": "Sesi 5 / Kategori Prioritas Risiko",
+      "modulGroup": "Sesi 5",
+      "question": "Dalam pemetaan prioritas risiko berdasarkan gabungan tingkat kemungkinan dan dampak, kategori risiko yang wajib mendapatkan perhatian serta intervensi manajemen senior secara segera adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Risiko Rendah"
+        },
+        {
+          "key": "B",
+          "text": "Risiko Sedang"
+        },
+        {
+          "key": "C",
+          "text": "Risiko Tinggi"
+        },
+        {
+          "key": "D",
+          "text": "Risiko Ekstrem"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Prioritas risiko dibagi menjadi: Risiko Ekstrem (perhatian & intervensi manajemen senior segera), Risiko Tinggi (mitigasi aktif terencana), Risiko Sedang (pemantauan berkala & mitigasi selektif), dan Risiko Rendah (diterima dengan pemantauan minimal) [PDF 5 Manajemen Risiko Hal 6].",
+      "citation": ""
+    },
+    {
+      "number": 33,
+      "modul": "Sesi 5 / Strategi Respons Risiko - Transfer vs Mitigate",
+      "modulGroup": "Sesi 5",
+      "question": "Pada proyek aplikasi 'Eco-Travel', manajer proyek memasukkan klausul denda keterlambatan (SLA) dalam kontrak konsultan subkontrak pengumpul data sekaligus mengasuransikan perangkat server proyek terhadap kerusakan fisik. Strategi respons risiko yang diterapkan adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hindari (Avoid)"
+        },
+        {
+          "key": "B",
+          "text": "Terima (Accept)"
+        },
+        {
+          "key": "C",
+          "text": "Mitigasi (Mitigate)"
+        },
+        {
+          "key": "D",
+          "text": "Transfer"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Strategi Transfer memindahkan sebagian atau seluruh risiko ke pihak ketiga melalui asuransi, outsourcing, atau kontrak dengan vendor [PDF 5 Manajemen Risiko Hal 7].",
+      "citation": ""
+    },
+    {
+      "number": 34,
+      "modul": "Sesi 5 / Strategi Respons Risiko - Accept",
+      "modulGroup": "Sesi 5",
+      "question": "Suatu risiko minor memiliki peluang kejadian yang sangat kecil dan estimasi biaya penanganannya justru jauh lebih mahal daripada potensi kerugian jika risiko itu terjadi. Strategi penanganan risiko yang paling rasional dipilih organisasi adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Terima (Accept)"
+        },
+        {
+          "key": "B",
+          "text": "Hindari (Avoid)"
+        },
+        {
+          "key": "C",
+          "text": "Transfer"
+        },
+        {
+          "key": "D",
+          "text": "Eskalasi segera ke dewan direksi"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Strategi Terima (Accept) dipilih saat biaya mitigasi lebih tinggi daripada potensi dampak atau kemungkinan terjadinya risiko sangat rendah [PDF 5 Manajemen Risiko Hal 7].",
+      "citation": ""
+    },
+    {
+      "number": 35,
+      "modul": "Sesi 5 / Pemantauan Risiko & Kelemahan Sistem Manual",
+      "modulGroup": "Sesi 5",
+      "question": "Perusahaan yang masih mengelola pemantauan risiko secara manual melalui berkas fisik sering terlambat mendeteksi eskalasi ancaman sehingga tindakan yang diambil bersifat reaktif, bukan proaktif. Untuk mengatasi hal ini, komponen utama dalam pemantauan risiko modern mencakup...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Penghapusan tinjauan berkala terhadap register risiko agar menghemat waktu"
+        },
+        {
+          "key": "B",
+          "text": "Penetapan Key Risk Indicators (KRI), dashboard risiko reguler, audit internal, tinjauan berkala register risiko, dan mekanisme eskalasi"
+        },
+        {
+          "key": "C",
+          "text": "Penyimpanan catatan risiko di kepala masing-masing kepala divisi tanpa pelaporan"
+        },
+        {
+          "key": "D",
+          "text": "Penghentian seluruh proyek baru sampai risiko eksternal benar-benar hilang"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Komponen pemantauan risiko meliputi penetapan KRI, pelaporan/dashboard reguler, audit internal & kepatuhan, tinjauan berkala register risiko, dan mekanisme eskalasi; sistem manual gagal karena pemantauan tidak real-time dan reaktif [PDF 5 Manajemen Risiko Hal 8-9].",
+      "citation": ""
+    },
+    {
+      "number": 36,
+      "modul": "Sesi 6 / Karakteristik Pekerja Pengetahuan",
+      "modulGroup": "Sesi 6",
+      "question": "Ahli strategi digital, analis data, dan desainer kreatif di sebuah agensi dikategorikan sebagai Pekerja Pengetahuan (Knowledge Worker). Salah satu dari empat karakteristik utama pekerja pengetahuan yang memungkinkan mereka menemukan pola tersembunyi dari data kompleks adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Kepatuhan mekanis terhadap rutinitas manual"
+        },
+        {
+          "key": "B",
+          "text": "Pemikiran analitis"
+        },
+        {
+          "key": "C",
+          "text": "Kemampuan mengoperasikan mesin produksi berat"
+        },
+        {
+          "key": "D",
+          "text": "Penguasaan penuh atas seluruh otoritas anggaran"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Empat karakteristik utama pekerja pengetahuan adalah Pemikiran Analitis (mengidentifikasi pola dari data kompleks), Inovasi Berkelanjutan, Kolaborasi Efektif, dan Pembelajaran Kontinu [PDF 6 Pekerjaan Pengetahuan Hal 3].",
+      "citation": ""
+    },
+    {
+      "number": 37,
+      "modul": "Sesi 6 / Siklus Manajemen Pengetahuan",
+      "modulGroup": "Sesi 6",
+      "question": "Urutan lima tahapan dalam Siklus Manajemen Pengetahuan yang berjalan secara berkelanjutan untuk mengubah pengetahuan individu menjadi nilai organisasi adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Identifikasi -> Akuisisi & Penciptaan -> Organisasi & Penyimpanan -> Berbagi & Transfer -> Aplikasi & Pemanfaatan"
+        },
+        {
+          "key": "B",
+          "text": "Akuisisi & Penciptaan -> Identifikasi -> Berbagi & Transfer -> Organisasi & Penyimpanan -> Aplikasi & Pemanfaatan"
+        },
+        {
+          "key": "C",
+          "text": "Organisasi & Penyimpanan -> Identifikasi -> Akuisisi & Penciptaan -> Aplikasi & Pemanfaatan -> Berbagi & Transfer"
+        },
+        {
+          "key": "D",
+          "text": "Identifikasi -> Berbagi & Transfer -> Akuisisi & Penciptaan -> Organisasi & Penyimpanan -> Aplikasi & Pemanfaatan"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Siklus Manajemen Pengetahuan terdiri atas 5 tahap berurutan: Identifikasi Pengetahuan, Akuisisi & Penciptaan, Organisasi & Penyimpanan, Berbagi & Transfer, serta Aplikasi & Pemanfaatan [PDF 6 Pekerjaan Pengetahuan Hal 5].",
+      "citation": ""
+    },
+    {
+      "number": 38,
+      "modul": "Sesi 6 / Aktivitas Utama Manajemen Pengetahuan",
+      "modulGroup": "Sesi 6",
+      "question": "Tim analis data sebuah perusahaan secara berkala menganalisis tren data historis, membangun sistem peringatan dini, menyusun rencana kontingensi, dan membagikan prediksi tersebut kepada tim terkait. Kegiatan tersebut termasuk dalam aktivitas utama manajemen pengetahuan berupa...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Identifikasi dan perbaikan kesalahan database"
+        },
+        {
+          "key": "B",
+          "text": "Antisipasi masalah masa depan"
+        },
+        {
+          "key": "C",
+          "text": "Evaluasi kinerja karyawan baru"
+        },
+        {
+          "key": "D",
+          "text": "Standardisasi proses penggajian"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Tiga aktivitas utama KM adalah: Identifikasi & Perbaikan Kesalahan, Antisipasi Masalah Masa Depan (tren historis, peringatan dini, skenario & kontingensi), serta Kolaborasi & Berbagi Pengetahuan [PDF 6 Pekerjaan Pengetahuan Hal 6].",
+      "citation": ""
+    },
+    {
+      "number": 39,
+      "modul": "Sesi 6 / Tantangan Manajemen Pengetahuan - Tacit Knowledge",
+      "modulGroup": "Sesi 6",
+      "question": "Seorang konsultan senior yang memiliki intuisi tajam dan pengalaman bertahun-tahun dalam menangani klien kunci tiba-tiba pensiun tanpa pernah mendokumentasikan cara kerjanya, sehingga perusahaan kehilangan keahlian berharga tersebut. Tantangan manajemen pengetahuan ini disebut...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Overload informasi akibat data tidak terstruktur"
+        },
+        {
+          "key": "B",
+          "text": "Resistensi teknologi dari tim pengembang"
+        },
+        {
+          "key": "C",
+          "text": "Kehilangan pengetahuan tacit (implisit)"
+        },
+        {
+          "key": "D",
+          "text": "Kegagalan integrasi perangkat keras jaringan"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Kehilangan pengetahuan tacit terjadi karena pengetahuan implisit yang sulit didokumentasikan ikut hilang saat karyawan meninggalkan organisasi [PDF 6 Pekerjaan Pengetahuan Hal 8].",
+      "citation": ""
+    },
+    {
+      "number": 40,
+      "modul": "Sesi 6 / Tantangan Budaya Berbagi Pengetahuan",
+      "modulGroup": "Sesi 6",
+      "question": "Di beberapa organisasi, karyawan senior enggan membagikan informasi dan teknik terbaik yang mereka kuasai kepada rekan satu tim karena khawatir kehilangan posisi tawar. Dalam materi Manajemen Pengetahuan, akar hambatan resistensi ini dikenal dengan pola pikir...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Pengetahuan adalah kekuatan"
+        },
+        {
+          "key": "B",
+          "text": "Apa yang tidak diukur tidak dapat dikelola"
+        },
+        {
+          "key": "C",
+          "text": "Solusi mencari masalah"
+        },
+        {
+          "key": "D",
+          "text": "Melihat hutan bukan hanya pohon-pohon"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Resistensi berbagi pengetahuan sering dipicu oleh pola pikir 'Pengetahuan adalah kekuatan' yang membuat individu enggan membagikan informasi berharga [PDF 6 Pekerjaan Pengetahuan Hal 8].",
+      "citation": ""
+    },
+    {
+      "number": 41,
+      "modul": "Sesi 6 / Strategi dan Kunci Keberhasilan KM",
+      "modulGroup": "Sesi 6",
+      "question": "Menurut rangkuman strategi implementasi Manajemen Pengetahuan, keberhasilan jangka panjang dalam mengubah potensi pekerja pengetahuan menjadi keunggulan kompetitif organisasi terletak pada integrasi efektif antara tiga pilar, yaitu...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Anggaran, vendor eksternal, dan kontrak SLA"
+        },
+        {
+          "key": "B",
+          "text": "Hardware, jaringan lokal, dan keamanan fisik"
+        },
+        {
+          "key": "C",
+          "text": "Pemasaran, produksi, dan distribusi logistik"
+        },
+        {
+          "key": "D",
+          "text": "Orang, proses, dan teknologi"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Poin kunci implementasi manajemen pengetahuan menegaskan bahwa keberhasilan terletak pada integrasi efektif antara orang, proses, dan teknologi [PDF 6 Pekerjaan Pengetahuan Hal 10].",
+      "citation": ""
+    },
+    {
+      "number": 42,
+      "modul": "Sesi 7 / Karakteristik Utama EIS",
+      "modulGroup": "Sesi 7",
+      "question": "Berbeda dari sistem pelaporan operasional yang kaku dan terformat tetap, salah satu karakteristik kunci dari Sistem Informasi Eksekutif (EIS) yang membedakannya untuk kebutuhan pimpinan puncak adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hanya memproses transaksi harian penjualan dan stok barang"
+        },
+        {
+          "key": "B",
+          "text": "Wajib dioperasikan oleh operator teknis TI karena berbasis perintah baris kode"
+        },
+        {
+          "key": "C",
+          "text": "Menyajikan informasi yang tidak terstruktur dengan kemampuan drill-down dan visualisasi komprehensif"
+        },
+        {
+          "key": "D",
+          "text": "Memisahkan secara ketat data internal perusahaan dari informasi pasar eksternal"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Empat karakteristik kunci EIS adalah antarmuka ramah pengguna, kemampuan drill-down, visualisasi data komprehensif, dan penyajian informasi yang tidak terstruktur [PDF STSI4206 EIS Hal 3].",
+      "citation": ""
+    },
+    {
+      "number": 43,
+      "modul": "Sesi 7 / Peran Strategis EIS",
+      "modulGroup": "Sesi 7",
+      "question": "Ungkapan bahwa EIS memungkinkan para eksekutif untuk 'melihat hutan, bukan hanya pohon-pohon' dalam lanskap bisnis menggambarkan kemampuan EIS dalam...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Mencetak nota transaksi pelanggan secara individual setiap detik"
+        },
+        {
+          "key": "B",
+          "text": "Memberikan pandangan holistik dan gambaran besar (big picture) dari berbagai variabel untuk merumuskan strategi jangka panjang"
+        },
+        {
+          "key": "C",
+          "text": "Menggantikan seluruh fungsi Sistem Pemrosesan Transaksi di tingkat kasir"
+        },
+        {
+          "key": "D",
+          "text": "Membatasi akses manajer puncak agar tidak bisa melihat rincian kinerja cabang"
+        }
+      ],
+      "answer": "B",
+      "explanation": "EIS menyajikan pandangan holistik operasi bisnis untuk mengidentifikasi pola, tren historis, KPI real-time, peringatan dini, dan simulasi skenario sehingga eksekutif melihat 'hutan, bukan hanya pohon-pohon' [PDF STSI4206 EIS Hal 3-4].",
+      "citation": ""
+    },
+    {
+      "number": 44,
+      "modul": "Sesi 7 / Sumber Data Internal vs Eksternal EIS",
+      "modulGroup": "Sesi 7",
+      "question": "Agar menghasilkan perspektif 360 derajat bagi dewan direksi, EIS mengintegrasikan sumber data internal dan eksternal. Kelompok sumber data yang seluruhnya merupakan sumber data EKSTERNAL bagi EIS adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Transaction Processing System (TPS), Data Warehouse, dan laporan kinerja departemen MIS"
+        },
+        {
+          "key": "B",
+          "text": "Decision Support System (DSS), catatan inventaris harian, dan laporan keuangan internal"
+        },
+        {
+          "key": "C",
+          "text": "Analisis pasar, laporan kompetitor, indikator makroekonomi, riset industri, dan sentimen media sosial"
+        },
+        {
+          "key": "D",
+          "text": "Data Warehouse, riset analis industri, dan rekap absensi karyawan bulanan"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Sumber data eksternal EIS meliputi analisis pasar, laporan kompetitor, data ekonomi makro, riset industri, dan media sosial; sedangkan TPS, MIS, DSS, dan Data Warehouse adalah sumber internal [PDF STSI4206 EIS Hal 5].",
+      "citation": ""
+    },
+    {
+      "number": 45,
+      "modul": "Sesi 7 / Hierarki Aliran Informasi TPS-MIS-EIS",
+      "modulGroup": "Sesi 7",
+      "question": "Dalam hierarki pengolahan informasi organisasi yang sistematis menuju level strategis, urutan aliran dan fungsi sistem informasi yang paling tepat adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "MIS mencatat transaksi harian -> TPS merangkum laporan departemen -> EIS memproses gaji karyawan"
+        },
+        {
+          "key": "B",
+          "text": "TPS menangkap transaksi harian -> MIS mengagregasi menjadi laporan terstruktur -> EIS menyaring dan menyajikan informasi strategis bagi eksekutif"
+        },
+        {
+          "key": "C",
+          "text": "EIS menangkap transaksi harian -> MIS menyaring strategi -> TPS menyusun proyeksi makroekonomi"
+        },
+        {
+          "key": "D",
+          "text": "TPS langsung mengirim data mentah ke media sosial -> EIS merangkum -> MIS menyusun kontrak vendor"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Aliran hierarki informasi: TPS menangkap dan memproses transaksi harian -> MIS mengagregasi dan merangkum menjadi laporan terstruktur -> EIS menyaring dan menyajikan informasi strategis kepada eksekutif [PDF STSI4206 EIS Hal 7].",
+      "citation": ""
+    },
+    {
+      "number": 46,
+      "modul": "Sesi 7 / Urgensi Antarmuka Ramah Pengguna EIS",
+      "modulGroup": "Sesi 7",
+      "question": "Mengapa antarmuka (interface) yang intuitif dan dapat disesuaikan bukan sekadar fitur estetika, melainkan faktor kritis keberhasilan implementasi EIS?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Karena eksekutif memiliki waktu terbatas, mungkin tidak memiliki keahlian teknis mendalam, dan butuh akses cepat sehingga antarmuka yang baik menjamin EIS benar-benar digunakan"
+        },
+        {
+          "key": "B",
+          "text": "Karena eksekutif perlu menulis kueri SQL mentah secara langsung pada antarmuka dashboard setiap pagi"
+        },
+        {
+          "key": "C",
+          "text": "Karena antarmuka yang ramah pengguna secara otomatis menghilangkan kebutuhan akan sumber data eksternal"
+        },
+        {
+          "key": "D",
+          "text": "Karena peraturan pemerintah mewajibkan tampilan warna seragam pada seluruh dashboard perusahaan"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Eksekutif berwaktu terbatas, mungkin tanpa keahlian teknis dalam, butuh akses cepat dan multi-perspektif; antarmuka intuitif menjamin EIS benar-benar digunakan, bukan hanya diimplementasikan [PDF STSI4206 EIS Hal 8].",
+      "citation": ""
+    },
+    {
+      "number": 47,
+      "modul": "Sesi 7 / Fitur Drill-Down pada Desain Antarmuka EIS",
+      "modulGroup": "Sesi 7",
+      "question": "Saat melihat grafik pendapatan nasional yang menurun pada dashboard EIS, CEO mengklik wilayah Jawa Barat lalu mengklik lagi cabang Bandung hingga menemukan rincian transaksi produk yang mengalami penurunan drastis. Elemen desain antarmuka EIS yang sedang digunakan CEO tersebut adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Sistem Peringatan (Alert System)"
+        },
+        {
+          "key": "B",
+          "text": "Dashboard Kustomisasi"
+        },
+        {
+          "key": "C",
+          "text": "Kemampuan Drill-down"
+        },
+        {
+          "key": "D",
+          "text": "Simulasi Skenario Eksternal"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Kemampuan Drill-down memungkinkan eksekutif mengeksplorasi data mulai dari tingkat ringkasan strategis hingga ke detail transaksi untuk analisis mendalam [PDF STSI4206 EIS Hal 9].",
+      "citation": ""
+    },
+    {
+      "number": 48,
+      "modul": "Sesi 7 / Arah Pengembangan Masa Depan EIS",
+      "modulGroup": "Sesi 7",
+      "question": "Perkembangan teknologi mutakhir terus memperluas kapabilitas EIS. Empat arah pengembangan EIS masa depan yang ditekankan dalam materi kuliah mencakup...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Penggunaan arsip kertas terstandar, pemrosesan batch mingguan, laporan tabel statis, dan akses khusus desktop kantor"
+        },
+        {
+          "key": "B",
+          "text": "Pengalihan seluruh keputusan strategis kepada operator entry data tanpa keterlibatan eksekutif"
+        },
+        {
+          "key": "C",
+          "text": "Penghapusan Data Warehouse, pemisahan sistem TPS dan MIS, serta pembatasan visualisasi grafik"
+        },
+        {
+          "key": "D",
+          "text": "Integrasi kecerdasan buatan (AI) untuk analisis prediktif, analitik real-time lebih canggih, visualisasi interaktif/imersif, dan akses mobile komprehensif"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Arah pengembangan masa depan EIS meliputi integrasi AI untuk analisis prediktif, analitik real-time yang lebih canggih, visualisasi data interaktif/imersif, dan akses mobile yang lebih komprehensif [PDF STSI4206 EIS Hal 10].",
+      "citation": ""
+    },
+    {
+      "number": 49,
+      "modul": "Sesi 8 / Definisi dan Pengembang Standar BPMN",
+      "modulGroup": "Sesi 8",
+      "question": "Business Process Model and Notation (BPMN) merupakan standar global untuk memvisualisasikan alur kerja proses bisnis melalui Business Process Diagram (BPD). Lembaga konsorsium internasional yang mengembangkan standar BPMN adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Project Management Institute (PMI)"
+        },
+        {
+          "key": "B",
+          "text": "International Organization for Standardization (ISO)"
+        },
+        {
+          "key": "C",
+          "text": "Object Management Group (OMG)"
+        },
+        {
+          "key": "D",
+          "text": "Institute of Electrical and Electronics Engineers (IEEE)"
+        }
+      ],
+      "answer": "C",
+      "explanation": "BPMN dikembangkan oleh Object Management Group (OMG) sebagai standar global pemodelan proses bisnis melalui Business Process Diagram (BPD) [PDF STSI4206 2 BPMN Hal 2].",
+      "citation": ""
+    },
+    {
+      "number": 50,
+      "modul": "Sesi 8 / Elemen Dasar BPMN - Events & Activities",
+      "modulGroup": "Sesi 8",
+      "question": "Dalam notasi grafis BPMN, simbol lingkaran digunakan untuk menggambarkan kejadian yang terjadi selama proses berlangsung, sedangkan simbol persegi panjang dengan sudut membulat digunakan untuk merepresentasikan...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Gateways (kontrol percabangan alur keputusan)"
+        },
+        {
+          "key": "B",
+          "text": "Activities (pekerjaan yang dilakukan seperti Task dan Sub-Process)"
+        },
+        {
+          "key": "C",
+          "text": "Message Flow (pertukaran pesan antar sistem eksternal)"
+        },
+        {
+          "key": "D",
+          "text": "Swimlanes (pembagian peran antar departemen)"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Dalam 4 elemen dasar BPMN: Events dilambangkan lingkaran, Activities (Task, Sub-Process) dilambangkan persegi panjang dengan sudut membulat, Gateways berbentuk berlian, dan Connecting Objects menghubungkan elemen [PDF STSI4206 2 BPMN Hal 4].",
+      "citation": ""
+    },
+    {
+      "number": 51,
+      "modul": "Sesi 8 / Elemen Dasar BPMN - Gateways",
+      "modulGroup": "Sesi 8",
+      "question": "Pada diagram proses pemesanan produk, setelah pesanan diverifikasi terdapat pengecekan ketersediaan stok di gudang: jika barang tersedia lanjut ke pembayaran, jika kosong dialihkan ke jalur alternatif pemberitahuan stok habis. Elemen BPMN berbentuk berlian yang mengatur percabangan ini disebut...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Intermediate Event"
+        },
+        {
+          "key": "B",
+          "text": "Association"
+        },
+        {
+          "key": "C",
+          "text": "Sub-Process"
+        },
+        {
+          "key": "D",
+          "text": "Gateway"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Gateways dilambangkan dengan bentuk berlian (seperti Exclusive Gateway dan Parallel Gateway) untuk mengontrol percabangan dan penggabungan alur proses [PDF STSI4206 2 BPMN Hal 4 & 6].",
+      "citation": ""
+    },
+    {
+      "number": 52,
+      "modul": "Sesi 8 / Jembatan Komunikasi Bisnis-Teknis & BPEL",
+      "modulGroup": "Sesi 8",
+      "question": "Salah satu keunggulan utama BPMN dalam menjembatani kesenjangan antara tim bisnis dan tim TI adalah kemampuannya mendukung perspektif teknis berupa pemetaan langsung dari diagram proses ke bahasa eksekusi mesin yang disebut...",
+      "options": [
+        {
+          "key": "A",
+          "text": "BPEL (Business Process Execution Language)"
+        },
+        {
+          "key": "B",
+          "text": "SQL (Structured Query Language)"
+        },
+        {
+          "key": "C",
+          "text": "HTML (HyperText Markup Language)"
+        },
+        {
+          "key": "D",
+          "text": "UML (Unified Modeling Language)"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Dari perspektif teknis, BPMN memudahkan pengembang menerjemahkan proses ke implementasi sistem karena dapat dipetakan langsung ke BPEL (Business Process Execution Language) [PDF STSI4206 2 BPMN Hal 5].",
+      "citation": ""
+    },
+    {
+      "number": 53,
+      "modul": "Sesi 8 / Connecting Objects - Message Flow",
+      "modulGroup": "Sesi 8",
+      "question": "Dalam contoh kasus diagram BPMN proses pemesanan produk, aktivitas pemrosesan pembayaran harus berinteraksi dengan sistem gerbang pembayaran milik pihak eksternal (bank/payment gateway). Jenis Connecting Object yang tepat untuk menggambarkan komunikasi lintas sistem eksternal tersebut adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Sequence Flow"
+        },
+        {
+          "key": "B",
+          "text": "Message Flow"
+        },
+        {
+          "key": "C",
+          "text": "Parallel Gateway"
+        },
+        {
+          "key": "D",
+          "text": "End Event"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Pada kasus proses pemesanan produk, aktivitas pemrosesan pembayaran dihubungkan dengan sistem pembayaran eksternal menggunakan Message Flow [PDF STSI4206 2 BPMN Hal 4 & 6].",
+      "citation": ""
+    },
+    {
+      "number": 54,
+      "modul": "Sesi 8 / Langkah-Langkah Merancang Diagram BPMN",
+      "modulGroup": "Sesi 8",
+      "question": "Seorang analis proses bisnis hendak memodelkan alur persetujuan kredit menggunakan Bizagi Modeler. Urutan lima langkah sistematis merancang diagram BPMN yang benar sesuai modul adalah...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Tentukan Aktivitas -> Identifikasi Proses -> Validasi Model -> Gambarkan Alur -> Tambahkan Detail"
+        },
+        {
+          "key": "B",
+          "text": "Identifikasi Proses -> Gambarkan Alur -> Tentukan Aktivitas -> Validasi Model -> Tambahkan Detail"
+        },
+        {
+          "key": "C",
+          "text": "Identifikasi Proses -> Tentukan Aktivitas -> Gambarkan Alur -> Tambahkan Detail -> Validasi Model"
+        },
+        {
+          "key": "D",
+          "text": "Gambarkan Alur -> Tambahkan Detail -> Identifikasi Proses -> Tentukan Aktivitas -> Validasi Model"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Lima langkah merancang diagram BPMN secara berurutan: (1) Identifikasi Proses & batasannya, (2) Tentukan Aktivitas, (3) Gambarkan Alur & decision points, (4) Tambahkan Detail (events, swimlanes, artifacts), dan (5) Validasi Model bersama stakeholders [PDF STSI4206 2 BPMN Hal 7].",
+      "citation": ""
+    },
+    {
+      "number": 55,
+      "modul": "Sesi 8 / Manfaat Implementasi BPMN",
+      "modulGroup": "Sesi 8",
+      "question": "Selain meningkatkan transparansi, membantu identifikasi bottleneck/redundansi, dan memfasilitasi otomatisasi ke dalam Business Process Management Systems (BPMS), studi pada materi BPMN mencatat bahwa organisasi yang menerapkan BPMN melaporkan dampak terukur berupa...",
+      "options": [
+        {
+          "key": "A",
+          "text": "Peningkatan efisiensi proses hingga 25% dan pengurangan biaya operasional hingga 20%"
+        },
+        {
+          "key": "B",
+          "text": "Penghapusan seluruh aktivitas verifikasi pesanan hingga 100%"
+        },
+        {
+          "key": "C",
+          "text": "Pengurangan jumlah karyawan departemen TI hingga 80% dalam satu bulan"
+        },
+        {
+          "key": "D",
+          "text": "Peningkatan tingkat eskalasi keluhan pelanggan sebesar 42%"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Materi BPMN menyebutkan organisasi yang menggunakan BPMN melaporkan peningkatan efisiensi proses hingga 25% dan pengurangan biaya operasional hingga 20%, sekaligus mendukung implementasi BPMS [PDF STSI4206 2 BPMN Hal 8].",
+      "citation": ""
+    }
+  ],
+  "essays": [
+    {
+      "number": 1,
+      "topic": "Analisis Proses Bisnis & Integrasi Six Sigma DMAIC (Sesi 1 & 2)",
+      "question": "Sebuah perusahaan manufaktur furnitur nasional mengalami tingkat kesalahan spesifikasi pesanan sebesar 23%, waktu tunggu produksi rata-rata 12 hari, serta keluhan pelanggan yang terus meningkat. Manajemen sempat berencana langsung membeli aplikasi ERP mahal dan menambah staf layanan pelanggan. Evaluasilah rencana manajemen tersebut menggunakan konsep 'Solusi Mencari Masalah' dan fokus gejala vs akar masalah, lalu rancanglah langkah perbaikan terstruktur menggunakan tahapan Six Sigma DMAIC lengkap dengan alat mutu spesifik dan metrik keberhasilannya!",
+      "idealAnswer": "Poin kunci jawaban ideal: (1) Kritik rencana manajemen: langsung membeli ERP tanpa analisis proses as-is melanggar prinsip identifikasi masalah (jebakan 'Solusi Mencari Masalah'; 68% proyek transformasi gagal tanpa analisis proses memadai), sedangkan menambah staf CS hanya mengobati gejala bukan akar masalah. (2) Perancangan DMAIC + alat spesifik: - Define: menetapkan tujuan & ruang lingkup perbaikan spesifikasi/waktu tunggu memakai Project Charter, Voice of Customer (VOC), dan SIPOC Diagram. - Measure: mengumpulkan data baseline (tingkat cacat 23%, waktu 12 hari) memakai Data Collection Plan, Process Capability Analysis, dan Measurement System Analysis (MSA). - Analyze: mencari akar masalah spesifikasi keliru dan bottleneck produksi memakai Root Cause Analysis (5 Whys, Fishbone Diagram) serta Hypothesis Testing. - Improve: merancang dan menguji solusi perubahan proses (standarisasi form pesanan, integrasi data) melalui Design of Experiments (DoE), Solution Selection Matrix, dan Pilot Implementation. - Control: menjaga stabilitas jangka panjang dengan Control Charts, Standard Operating Procedures (SOP), dan Monitoring Plan. (3) Metrik keberhasilan: memantau penurunan DPMO (menuju standar 3,4 DPMO), peningkatan RTY (Rolled Throughput Yield), perbaikan PCI (Process Capability Index), serta perhitungan ROI finansial [PDF 1 Hal 5-8; PDF 2 Hal 4-8].",
+      "rubricPoints": [
+        "Poin kunci jawaban ideal: (1) Kritik rencana manajemen: langsung membeli ERP tanpa analisis proses as-is melanggar prinsip identifikasi masalah (jebakan 'Solusi Mencari Masalah'",
+        "68% proyek transformasi gagal tanpa analisis proses memadai), sedangkan menambah staf CS hanya mengobati gejala bukan akar masalah. (2) Perancangan DMAIC + alat spesifik: - Define: menetapkan tujuan & ruang lingkup perbaikan spesifikasi/waktu tunggu memakai Project Charter, Voice of Customer (VOC), dan SIPOC Diagram. - Measure: mengumpulkan data baseline (tingkat cacat 23%, waktu 12 hari) memakai Data Collection Plan, Process Capability Analysis, dan Measurement System Analysis (MSA). - Analyze: mencari akar masalah spesifikasi keliru dan bottleneck produksi memakai Root Cause Analysis (5 Whys, Fishbone Diagram) serta Hypothesis Testing. - Improve: merancang dan menguji solusi perubahan proses (standarisasi form pesanan, integrasi data) melalui Design of Experiments (DoE), Solution Selection Matrix, dan Pilot Implementation. - Control: menjaga stabilitas jangka panjang dengan Control Charts, Standard Operating Procedures (SOP), dan Monitoring Plan. (3) Metrik keberhasilan: memantau penurunan DPMO (menuju standar 3,4 DPMO), peningkatan RTY (Rolled Throughput Yield), perbaikan PCI (Process Capability Index), serta perhitungan ROI finansial [PDF 1 Hal 5-8"
+      ]
+    },
+    {
+      "number": 2,
+      "topic": "Sinergi Metodologi Lean dan PMBOK Edisi ke-7 (Sesi 3)",
+      "question": "Anda ditunjuk memimpin proyek modernisasi sistem logistik dan konstruksi gudang terotomatisasi yang menuntut efisiensi anggaran ketat sekaligus koordinasi lintas vendor yang kompleks. Jelaskan bagaimana Anda menyinergikan prinsip serta teknik Lean (termasuk identifikasi minimal 4 dari 8 jenis pemborosan, Value Stream Mapping, dan Kaizen) dengan kerangka PMBOK Edisi ke-7 (12 prinsip, 8 domain, 4 pendekatan, dan 5 kelompok proses) agar proyek mencapai hasil (outcomes) optimal!",
+      "idealAnswer": "Poin kunci jawaban ideal: (1) Kontribusi Lean: berakar dari Toyota Production System untuk menghilangkan muda (pemborosan) melalui 5 prinsip (nilai, aliran nilai, aliran kerja, sistem tarik, kesempurnaan). Memetakan alur kerja gudang/proyek dengan Value Stream Mapping (VSM) untuk menemukan bottleneck, mengeliminasi minimal 4 dari 8 pemborosan (misal: waktu tunggu persetujuan material, inventori berlebih, transportasi/gerakan tidak perlu, cacat pengerjaan, pemrosesan berlebih, atau bakat tim yang tidak dimanfaatkan), serta menerapkan perbaikan berkelanjutan (Kaizen). (2) Kontribusi PMBOK Edisi ke-7 (2021): menyediakan kerangka tata kelola global berbasis 12 prinsip dan 8 domain kinerja yang fokus pada pencapaian outcomes (bukan sekadar deliverables fisik), memilih pendekatan Hybrid dari 4 pendekatan (prediktif untuk konstruksi fisik gudang dan agile/adaptif untuk perangkat lunak sistem logistik), serta mengeksekusi proyek secara terstruktur melalui 5 fase (Inisiasi, Perencanaan, Pelaksanaan, Pemantauan & Pengendalian, Penutupan) termasuk manajemen stakeholder dan risiko. (3) Dampak sinergi: menyatukan efisiensi operasional Lean dengan standarisasi PMBOK yang secara empiris mampu menurunkan biaya proyek hingga 30% dan mempercepat penyelesaian hingga 40% [PDF 3 Hal 3-7].",
+      "rubricPoints": [
+        "Poin kunci jawaban ideal: (1) Kontribusi Lean: berakar dari Toyota Production System untuk menghilangkan muda (pemborosan) melalui 5 prinsip (nilai, aliran nilai, aliran kerja, sistem tarik, kesempurnaan). Memetakan alur kerja gudang/proyek dengan Value Stream Mapping (VSM) untuk menemukan bottleneck, mengeliminasi minimal 4 dari 8 pemborosan (misal: waktu tunggu persetujuan material, inventori berlebih, transportasi/gerakan tidak perlu, cacat pengerjaan, pemrosesan berlebih, atau bakat tim yang tidak dimanfaatkan), serta menerapkan perbaikan berkelanjutan (Kaizen). (2) Kontribusi PMBOK Edisi ke-7 (2021): menyediakan kerangka tata kelola global berbasis 12 prinsip dan 8 domain kinerja yang fokus pada pencapaian outcomes (bukan sekadar deliverables fisik), memilih pendekatan Hybrid dari 4 pendekatan (prediktif untuk konstruksi fisik gudang dan agile/adaptif untuk perangkat lunak sistem logistik), serta mengeksekusi proyek secara terstruktur melalui 5 fase (Inisiasi, Perencanaan, Pelaksanaan, Pemantauan & Pengendalian, Penutupan) termasuk manajemen stakeholder dan risiko. (3) Dampak sinergi: menyatukan efisiensi operasional Lean dengan standarisasi PMBOK yang secara empiris mampu menurunkan biaya proyek hingga 30% dan mempercepat penyelesaian hingga 40% [PDF 3 Hal 3-7]."
+      ]
+    },
+    {
+      "number": 3,
+      "topic": "Peran Manajer Proyek & Lima Langkah Manajemen Risiko (Sesi 4 & 5)",
+      "question": "Dalam proyek pengembangan aplikasi seluler 'Eco-Travel' berdurasi 6 bulan dengan anggaran ketat, Anda menghadapi tiga kendala utama: data awal destinasi dari tim internal tidak akurat, anggaran rawan membengkak akibat perubahan mendadak, dan ketergantungan tinggi pada konsultan subkontrak pengumpul data. Jelaskan langkah konkret Anda sebagai manajer proyek dalam memantau kebenaran data dan biaya, lalu petakan penanganan ketiga risiko tersebut menggunakan 5 langkah proses manajemen risiko (Identifikasi, Analisis, Prioritas, Penerapan Solusi, dan Pemantauan)!",
+      "idealAnswer": "Poin kunci jawaban ideal: (1) Peran Manajer Proyek: menjalankan Pemantauan Data (verifikasi kebenaran lembar tugas dan validasi sampel data destinasi), Koordinasi Subkontrak (pengawasan jadwal & biaya dukungan konsultan), Issue Management 4 langkah (Identifikasi -> Analisis -> Pengembangan Kebijakan validasi data -> Implementasi Solusi), serta Pengelolaan Biaya (Estimasi Biaya, Pemantauan Anggaran berkala, dan Analisis Varian agar biaya teknik sesuai desain per unit). (2) Penerapan 5 Langkah Manajemen Risiko: - Langkah 1 (Identifikasi): menyusun Register Risiko via brainstorming/checklist/SWOT atas 3 risiko utama: (a) ketidakakuratan data internal, (b) pembengkakan biaya/overbudget, (c) keterlambatan/kualitas buruk subkontrak. - Langkah 2 (Analisis): mengevaluasi faktor Kemungkinan dan Dampak secara kualitatif/kuantitatif (misal: risiko data tidak akurat dan keterlambatan subkontrak berdampak besar pada fitur pencarian & tenggat 6 bulan). - Langkah 3 (Prioritas): mengklasifikasikan risiko ke tingkat Ekstrem/Tinggi/Sedang/Rendah (misal: keterlambatan subkontrak & overbudget sebagai Risiko Tinggi/Ekstrem yang butuh mitigasi aktif dan perhatian pimpinan). - Langkah 4 (Penerapan Solusi): menggunakan 4 strategi tepat sasaran — Mitigasi (SOP validasi data & analisis varian mingguan), Transfer (klausul SLA/penalti kontrak vendor subkontrak), Hindari (menghapus fitur non-esensial berisiko tinggi membengkakkan biaya), dan Terima (risiko minor berbiaya mitigasi lebih mahal dari dampak). - Langkah 5 (Pemantauan): menetapkan Key Risk Indicators (KRI), dashboard risiko real-time (menghindari kelemahan sistem manual yang reaktif), tinjauan berkala register risiko, dan mekanisme eskalasi [PDF 4 Hal 5-9; PDF 5 Hal 4-9; TT2].",
+      "rubricPoints": [
+        "Poin kunci jawaban ideal: (1) Peran Manajer Proyek: menjalankan Pemantauan Data (verifikasi kebenaran lembar tugas dan validasi sampel data destinasi), Koordinasi Subkontrak (pengawasan jadwal & biaya dukungan konsultan), Issue Management 4 langkah (Identifikasi -> Analisis -> Pengembangan Kebijakan validasi data -> Implementasi Solusi), serta Pengelolaan Biaya (Estimasi Biaya, Pemantauan Anggaran berkala, dan Analisis Varian agar biaya teknik sesuai desain per unit). (2) Penerapan 5 Langkah Manajemen Risiko: - Langkah 1 (Identifikasi): menyusun Register Risiko via brainstorming/checklist/SWOT atas 3 risiko utama: (a) ketidakakuratan data internal, (b) pembengkakan biaya/overbudget, (c) keterlambatan/kualitas buruk subkontrak. - Langkah 2 (Analisis): mengevaluasi faktor Kemungkinan dan Dampak secara kualitatif/kuantitatif (misal: risiko data tidak akurat dan keterlambatan subkontrak berdampak besar pada fitur pencarian & tenggat 6 bulan). - Langkah 3 (Prioritas): mengklasifikasikan risiko ke tingkat Ekstrem/Tinggi/Sedang/Rendah (misal: keterlambatan subkontrak & overbudget sebagai Risiko Tinggi/Ekstrem yang butuh mitigasi aktif dan perhatian pimpinan). - Langkah 4 (Penerapan Solusi): menggunakan 4 strategi tepat sasaran — Mitigasi (SOP validasi data & analisis varian mingguan), Transfer (klausul SLA/penalti kontrak vendor subkontrak), Hindari (menghapus fitur non-esensial berisiko tinggi membengkakkan biaya), dan Terima (risiko minor berbiaya mitigasi lebih mahal dari dampak). - Langkah 5 (Pemantauan): menetapkan Key Risk Indicators (KRI), dashboard risiko real-time (menghindari kelemahan sistem manual yang reaktif), tinjauan berkala register risiko, dan mekanisme eskalasi [PDF 4 Hal 5-9; PDF 5 Hal 4-9; TT2]."
+      ]
+    },
+    {
+      "number": 4,
+      "topic": "Keterkaitan Pekerja Pengetahuan, 5 Siklus KM, dan Sistem Informasi Eksekutif (Sesi 6 & 7)",
+      "question": "PT Visi Media Kreatif memiliki tim ahli strategi digital dan analis data (Knowledge Worker), namun CEO kesulitan melihat gambaran besar bisnis karena data tersebar di TPS, MIS, dan sistem akuntansi terpisah sehingga terlambat membaca tren pasar. Jelaskan bagaimana penerapan 5 siklus Manajemen Pengetahuan (KM) mampu mengubah wawasan tacit tim menjadi aset organisasi, lalu uraikan bagaimana Sistem Informasi Eksekutif (EIS) mengintegrasikan aliran data TPS-MIS serta sumber eksternal untuk mendukung keputusan strategis CEO beserta syarat desain antarmukanya!",
+      "idealAnswer": "Poin kunci jawaban ideal: (1) Pekerja Pengetahuan & 5 Siklus KM: pekerja pengetahuan mengandalkan pemikiran analitis, inovasi berkelanjutan, kolaborasi, dan pembelajaran kontinu. Melalui 5 siklus KM — Identifikasi Pengetahuan, Akuisisi & Penciptaan, Organisasi & Penyimpanan, Berbagi & Transfer, serta Aplikasi & Pemanfaatan — pengetahuan tacit (implisit) para analis didokumentasikan dan dibagikan (mengatasi tantangan resistensi 'pengetahuan adalah kekuatan', overload informasi, dan kehilangan tacit saat resign) melalui integrasi Orang, Proses, dan Teknologi. (2) Aliran Informasi & Integrasi EIS: EIS berada di puncak piramida strategis. Aliran internal mengikuti hierarki: TPS menangkap transaksi harian (misal jumlah klik/penjualan harian) -> MIS mengagregasi menjadi laporan terstruktur departemen (performa kampanye bulanan) -> EIS menyaring menjadi wawasan strategis. EIS kemudian mengintegrasikan data internal (TPS, MIS, DSS, Data Warehouse) dengan sumber eksternal (analisis pasar, laporan kompetitor, data ekonomi makro, riset industri, sentimen media sosial) untuk memberi perspektif 360 derajat ('melihat hutan, bukan hanya pohon-pohon'), memantau KPI real-time, dan simulasi skenario strategi. (3) Desain Antarmuka EIS: ramah pengguna & customizable sangat esensial karena CEO berwaktu terbatas dan tidak selalu berlatar teknis mendalam, agar sistem benar-benar dipakai. Wajib memuat 4 elemen: Dashboard Kustomisasi, Kemampuan Drill-down (ringkasan hingga detail transaksi), Visualisasi Intuitif, dan Sistem Peringatan dini anomali [PDF 6 Hal 2-10; PDF STSI4206 EIS Hal 2-9; TT3].",
+      "rubricPoints": [
+        "Poin kunci jawaban ideal: (1) Pekerja Pengetahuan & 5 Siklus KM: pekerja pengetahuan mengandalkan pemikiran analitis, inovasi berkelanjutan, kolaborasi, dan pembelajaran kontinu. Melalui 5 siklus KM — Identifikasi Pengetahuan, Akuisisi & Penciptaan, Organisasi & Penyimpanan, Berbagi & Transfer, serta Aplikasi & Pemanfaatan — pengetahuan tacit (implisit) para analis didokumentasikan dan dibagikan (mengatasi tantangan resistensi 'pengetahuan adalah kekuatan', overload informasi, dan kehilangan tacit saat resign) melalui integrasi Orang, Proses, dan Teknologi. (2) Aliran Informasi & Integrasi EIS: EIS berada di puncak piramida strategis. Aliran internal mengikuti hierarki: TPS menangkap transaksi harian (misal jumlah klik/penjualan harian) -> MIS mengagregasi menjadi laporan terstruktur departemen (performa kampanye bulanan) -> EIS menyaring menjadi wawasan strategis. EIS kemudian mengintegrasikan data internal (TPS, MIS, DSS, Data Warehouse) dengan sumber eksternal (analisis pasar, laporan kompetitor, data ekonomi makro, riset industri, sentimen media sosial) untuk memberi perspektif 360 derajat ('melihat hutan, bukan hanya pohon-pohon'), memantau KPI real-time, dan simulasi skenario strategi. (3) Desain Antarmuka EIS: ramah pengguna & customizable sangat esensial karena CEO berwaktu terbatas dan tidak selalu berlatar teknis mendalam, agar sistem benar-benar dipakai. Wajib memuat 4 elemen: Dashboard Kustomisasi, Kemampuan Drill-down (ringkasan hingga detail transaksi), Visualisasi Intuitif, dan Sistem Peringatan dini anomali [PDF 6 Hal 2-10",
+        "PDF STSI4206 EIS Hal 2-9"
+      ]
+    },
+    {
+      "number": 5,
+      "topic": "Pemodelan Proses Bisnis dengan BPMN sebagai Jembatan Komunikasi Bisnis-Teknis (Sesi 8)",
+      "question": "Komunikasi antara tim bisnis (eksekutif/analis) dan tim teknis (pengembang/staf TI) sering mengalami miskomunikasi yang memicu sistem gagal memenuhi kebutuhan operasional. Jelaskan akar tantangan komunikasi kedua pihak tersebut, uraikan secara spesifik bagaimana notasi grafis BPMN (4 elemen dasar serta pemetaan ke BPEL) menjembataninya, dan susunlah alur pemodelan proses pemesanan produk daring mengikuti 5 langkah perancangan diagram BPMN!",
+      "idealAnswer": "Poin kunci jawaban ideal: (1) Akar tantangan komunikasi: tim bisnis berfokus pada tujuan strategis, efisiensi alur kerja, dan kepuasan pelanggan tanpa detail pemrograman, sedangkan tim teknis berfokus pada arsitektur sistem, logika kode, dan integrasi teknis sehingga istilah dan cara pandang keduanya sering bertabrakan. (2) Peran BPMN sebagai jembatan: dikembangkan OMG dengan Business Process Diagram (BPD) bagaikan 'notasi musik' universal yang mudah dibaca tim bisnis untuk mengidentifikasi bottleneck dan menyelaraskan strategi, sekaligus cukup presisi bagi tim TI untuk diterjemahkan langsung ke BPEL (Business Process Execution Language) dan BPMS. Keempat elemen dasarnya meliputi: Events (lingkaran: Start, Intermediate, End), Activities (persegi panjang sudut membulat: Task, Sub- Process), Gateways (berlian: Exclusive/Parallel untuk percabangan & penggabungan), serta Connecting Objects (Sequence Flow, Message Flow untuk sistem eksternal, Association). (3) Penerapan 5 Langkah Perancangan pada Proses Pemesanan Produk: (a) Identifikasi Proses: menetapkan ruang lingkup dari pesanan masuk hingga konfirmasi pengiriman. (b) Tentukan Aktivitas: verifikasi pesanan, pengecekan inventori, pemrosesan pembayaran, dan pengiriman. (c) Gambarkan Alur: urutan logis menggunakan Sequence Flow dan Exclusive Gateway pada pengecekan inventori (stok ada -> bayar; stok kosong -> jalur alternatif). (d) Tambahkan Detail: Start Event (pesanan masuk), Message Flow ke sistem pembayaran eksternal, Swimlanes (Pelanggan, Penjualan, Gudang, Pengiriman), dan End Event (pengiriman & konfirmasi selesai). (e) Validasi Model: meninjau ulang diagram bersama stakeholders bisnis dan TI (dapat memakai Bizagi Modeler, Lucidchart, atau draw.io) untuk menjamin akurasi dan mendorong efisiensi (+25%) serta hemat biaya (-20%) [PDF STSI4206 2 BPMN Hal 2-8; Diskusi 8].",
+      "rubricPoints": [
+        "Poin kunci jawaban ideal: (1) Akar tantangan komunikasi: tim bisnis berfokus pada tujuan strategis, efisiensi alur kerja, dan kepuasan pelanggan tanpa detail pemrograman, sedangkan tim teknis berfokus pada arsitektur sistem, logika kode, dan integrasi teknis sehingga istilah dan cara pandang keduanya sering bertabrakan. (2) Peran BPMN sebagai jembatan: dikembangkan OMG dengan Business Process Diagram (BPD) bagaikan 'notasi musik' universal yang mudah dibaca tim bisnis untuk mengidentifikasi bottleneck dan menyelaraskan strategi, sekaligus cukup presisi bagi tim TI untuk diterjemahkan langsung ke BPEL (Business Process Execution Language) dan BPMS. Keempat elemen dasarnya meliputi: Events (lingkaran: Start, Intermediate, End), Activities (persegi panjang sudut membulat: Task, Sub- Process), Gateways (berlian: Exclusive/Parallel untuk percabangan & penggabungan), serta Connecting Objects (Sequence Flow, Message Flow untuk sistem eksternal, Association). (3) Penerapan 5 Langkah Perancangan pada Proses Pemesanan Produk: (a) Identifikasi Proses: menetapkan ruang lingkup dari pesanan masuk hingga konfirmasi pengiriman. (b) Tentukan Aktivitas: verifikasi pesanan, pengecekan inventori, pemrosesan pembayaran, dan pengiriman. (c) Gambarkan Alur: urutan logis menggunakan Sequence Flow dan Exclusive Gateway pada pengecekan inventori (stok ada -> bayar",
+        "stok kosong -> jalur alternatif). (d) Tambahkan Detail: Start Event (pesanan masuk), Message Flow ke sistem pembayaran eksternal, Swimlanes (Pelanggan, Penjualan, Gudang, Pengiriman), dan End Event (pengiriman & konfirmasi selesai). (e) Validasi Model: meninjau ulang diagram bersama stakeholders bisnis dan TI (dapat memakai Bizagi Modeler, Lucidchart, atau draw.io) untuk menjamin akurasi dan mendorong efisiensi (+25%) serta hemat biaya (-20%) [PDF STSI4206 2 BPMN Hal 2-8"
+      ]
+    }
+  ]
+}

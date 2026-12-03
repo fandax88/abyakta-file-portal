@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, FlaskConical, RefreshCw, UploadCloud } from 'lucide-react';
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AlertTriangle, FlaskConical, Loader2, RefreshCw, UploadCloud } from 'lucide-react';
 import Header from './components/Header.jsx';
 import Breadcrumbs from './components/Breadcrumbs.jsx';
 import EditorToolbar from './components/EditorToolbar.jsx';
@@ -10,6 +10,8 @@ import AuthModal from './components/AuthModal.jsx';
 import CreateFolderModal from './components/CreateFolderModal.jsx';
 import DeleteModal from './components/DeleteModal.jsx';
 import ToastContainer from './components/ToastContainer.jsx';
+
+const QuizPortal = React.lazy(() => import('./components/quiz/QuizPortal.jsx'));
 import {
   fetchFolderContents,
   authenticateEditorPin,
@@ -27,6 +29,12 @@ import {
 } from './utils/fileHelpers.js';
 
 export default function App() {
+  // Navigasi Utama: 'files' (File Repository) | 'uas' (Simulasi UAS Quiz)
+  const [activeSection, setActiveSection] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('tab') === 'uas' ? 'uas' : 'files';
+  });
+
   // Preferensi Tema (Dark / Light) & Mode Tampilan (List / Grid)
   const [isDark, setIsDark] = useState(() =>
     document.documentElement.classList.contains('dark')
@@ -142,9 +150,21 @@ export default function App() {
     window.history.pushState({}, '', url.toString());
   };
 
+  const handleSectionChange = (section) => {
+    setActiveSection(section);
+    const url = new URL(window.location.href);
+    if (section === 'uas') {
+      url.searchParams.set('tab', 'uas');
+    } else {
+      url.searchParams.delete('tab');
+    }
+    window.history.pushState({}, '', url.toString());
+  };
+
   useEffect(() => {
     const handlePopState = () => {
       const params = new URLSearchParams(window.location.search);
+      setActiveSection(params.get('tab') === 'uas' ? 'uas' : 'files');
       const folderParam = params.get('folder') || 'root';
       setActiveCategory('all');
       if (folderParam === 'root') {
@@ -199,10 +219,11 @@ export default function App() {
   );
 
   useEffect(() => {
+    if (activeSection !== 'files') return undefined;
     const controller = new AbortController();
     loadFolder(currentFolder.id, controller.signal);
     return () => controller.abort();
-  }, [currentFolder.id, loadFolder]);
+  }, [activeSection, currentFolder.id, loadFolder]);
 
   // Navigasi masuk ke subfolder
   const handleOpenFolder = (folderItem) => {
@@ -530,9 +551,9 @@ export default function App() {
     [isDemoMode, currentFolder.id, editorToken, demoTree.root, addToast, loadFolder, handleAuthExpired]
   );
 
-  // Global Window Drag-and-Drop saat Editor Mode aktif
+  // Global Window Drag-and-Drop saat Editor Mode aktif (khusus halaman Repository)
   useEffect(() => {
-    if (!isEditor) {
+    if (!isEditor || activeSection !== 'files') {
       setIsWindowDragging(false);
       dragDepthRef.current = 0;
       return undefined;
@@ -583,7 +604,7 @@ export default function App() {
       window.removeEventListener('dragleave', onDragLeave);
       window.removeEventListener('drop', onDrop);
     };
-  }, [isEditor, handleSelectFilesForUpload]);
+  }, [isEditor, activeSection, handleSelectFilesForUpload]);
 
   const handleCancelUpload = (uid) => {
     const cancelFn = uploadControllersRef.current.get(uid);
@@ -628,6 +649,8 @@ export default function App() {
       )}
 
       <Header
+        activeSection={activeSection}
+        onSectionChange={handleSectionChange}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         viewMode={viewMode}
@@ -648,7 +671,22 @@ export default function App() {
         id="main-repository-content"
         className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-4 px-4 py-5 sm:px-6 lg:px-8"
       >
-        {/* Banner Mode Simulasi Demo */}
+        {activeSection === 'uas' ? (
+          <Suspense
+            fallback={
+              <div className="surface-card flex flex-col items-center justify-center rounded-2xl py-20 text-center">
+                <Loader2 className="h-7 w-7 animate-spin text-lab-500" aria-hidden="true" />
+                <p className="mt-3 text-xs font-medium text-[var(--text-secondary)]">
+                  Menyiapkan Simulator UAS…
+                </p>
+              </div>
+            }
+          >
+            <QuizPortal onNotify={addToast} />
+          </Suspense>
+        ) : (
+          <>
+            {/* Banner Mode Simulasi Demo */}
         {isDemoMode && (
           <div className="surface-card flex flex-col gap-2.5 rounded-2xl border-amber-500/35 bg-amber-500/10 px-4 py-3 text-xs text-amber-900 dark:text-amber-200 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2.5">
@@ -782,6 +820,8 @@ export default function App() {
               setActiveCategory('all');
             }}
           />
+        )}
+          </>
         )}
       </main>
 
