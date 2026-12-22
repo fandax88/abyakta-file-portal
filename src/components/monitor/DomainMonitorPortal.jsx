@@ -26,6 +26,7 @@ import {
 import AddDomainModal from './AddDomainModal.jsx';
 import DomainDetailDrawer from './DomainDetailDrawer.jsx';
 import MonitorAnalyticsView from './MonitorAnalyticsView.jsx';
+import { GrafanaStatPanel } from './GrafanaWidgets.jsx';
 import {
   clearCloudMonitorHistory,
   createHistorySnapshot,
@@ -551,10 +552,10 @@ export default function DomainMonitorPortal({
 
   return (
     <div className="space-y-4">
-      {/* Sub-Navigation Bar: Live Monitor | Analitik & Grafik | Laporan Klien (POV Client) */}
-      <div className="no-print flex flex-wrap items-center justify-between gap-2.5">
+      {/* Sub-Navigation Bar: Live Domain | Analitik Grafana | Laporan Klien */}
+      <div className="no-print flex flex-wrap items-center justify-between gap-2">
         <div
-          className="inline-flex flex-wrap items-center gap-1 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 shadow-surface"
+          className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1"
           role="tablist"
           aria-label="Tampilan Domain Monitoring"
         >
@@ -563,9 +564,9 @@ export default function DomainMonitorPortal({
             role="tab"
             aria-selected={subView === 'live'}
             onClick={() => handleChangeSubView('live')}
-            className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition ${
+            className={`inline-flex h-8 items-center gap-1.5 rounded-md px-3 font-mono text-[11px] font-bold uppercase tracking-wide transition ${
               subView === 'live'
-                ? 'bg-lab-600 text-white shadow-sm'
+                ? 'bg-lab-500 text-zinc-950 brutal-active'
                 : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -578,18 +579,18 @@ export default function DomainMonitorPortal({
             role="tab"
             aria-selected={subView === 'analytics'}
             onClick={() => handleChangeSubView('analytics')}
-            className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition ${
+            className={`inline-flex h-8 items-center gap-1.5 rounded-md px-3 font-mono text-[11px] font-bold uppercase tracking-wide transition ${
               subView === 'analytics'
-                ? 'bg-lab-600 text-white shadow-sm'
+                ? 'bg-lab-500 text-zinc-950 brutal-active'
                 : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
             }`}
           >
             <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Analitik &amp; Grafik</span>
+            <span>Grafik &amp; Analitik</span>
             <span
-              className={`rounded-md px-1.5 py-0.2 font-mono text-[10px] font-bold tabular-nums ${
+              className={`rounded px-1.5 py-0.2 font-mono text-[9px] font-bold tabular-nums ${
                 subView === 'analytics'
-                  ? 'bg-white/20 text-white'
+                  ? 'bg-zinc-950/20 text-zinc-950'
                   : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
               }`}
             >
@@ -602,14 +603,14 @@ export default function DomainMonitorPortal({
             role="tab"
             aria-selected={subView === 'client'}
             onClick={() => handleChangeSubView('client')}
-            className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition ${
+            className={`inline-flex h-8 items-center gap-1.5 rounded-md px-3 font-mono text-[11px] font-bold uppercase tracking-wide transition ${
               subView === 'client'
-                ? 'bg-emerald-600 text-white shadow-sm'
+                ? 'bg-lime-400 text-zinc-950 brutal-active'
                 : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
             }`}
           >
             <FileBarChart2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Laporan Klien (POV Client)</span>
+            <span>Laporan Klien (PDF)</span>
           </button>
         </div>
 
@@ -618,7 +619,7 @@ export default function DomainMonitorPortal({
           {isEditor ? (
             cloudStatus === 'synced' ? (
               <span
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-300"
+                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-lime-500/40 bg-lime-500/15 px-3 font-mono text-[10px] font-bold uppercase text-lime-700 dark:text-lime-300"
                 title={
                   cloudUpdatedAt
                     ? `Tersinkron ke Cloud: ${formatModifiedDate(cloudUpdatedAt)}`
@@ -626,27 +627,27 @@ export default function DomainMonitorPortal({
                 }
               >
                 <Cloud className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Editor • Cloud Synced</span>
+                <span>CLOUD SYNCED</span>
               </span>
             ) : (
               <button
                 type="button"
                 onClick={() => persistDomainList(domains, true)}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/12 px-3 font-mono text-[11px] font-semibold text-amber-800 hover:bg-amber-500/20 dark:text-amber-300"
+                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-amber-500/40 bg-amber-500/15 px-3 font-mono text-[10px] font-bold uppercase text-amber-800 hover:bg-amber-500/25 dark:text-amber-300"
               >
                 <Cloud className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Simpan ke Cloud</span>
+                <span>SYNC CLOUD</span>
               </button>
             )
           ) : (
             <button
               type="button"
               onClick={onOpenAuthModal}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 font-mono text-[11px] font-semibold text-[var(--text-secondary)] hover:border-lab-500/40 hover:text-[var(--text-primary)]"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 font-mono text-[10px] font-bold uppercase text-[var(--text-secondary)] hover:border-lab-500 hover:text-[var(--text-primary)]"
               title="Masuk Editor Mode dengan Admin PIN untuk menambah atau menghapus daftar domain"
             >
               <Lock className="h-3.5 w-3.5 text-lab-500" aria-hidden="true" />
-              <span>Mode Publik (Read-Only) • Login Editor</span>
+              <span>PUBLIC // LOGIN EDITOR</span>
             </button>
           )}
         </div>
@@ -674,153 +675,126 @@ export default function DomainMonitorPortal({
         />
       ) : (
         <>
-          {/* VIEW: LIVE MONITOR OPERASIONAL */}
+          {/* VIEW: LIVE DOMAIN OPERASIONAL (GRAFANA COMMAND DECK) */}
           <section className="grid grid-cols-1 gap-3 lg:grid-cols-12">
-            {/* Left Hero Card */}
-            <div className="surface-card flex flex-col justify-between rounded-2xl p-5 lg:col-span-7">
+            {/* Compact Command Deck Card */}
+            <div className="grafana-panel flex flex-col justify-between p-4 lg:col-span-6">
               <div>
-                <div className="inline-flex items-center gap-1.5 rounded-lg border border-lab-500/30 bg-lab-500/10 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-lab-700 dark:text-lab-300">
-                  <Radar className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Abyakta Domain Monitor • Edge Telemetry</span>
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded border border-lab-500/40 bg-lab-500/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-lab-600 dark:text-lab-400">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-lime-400" />
+                    EDGE PROBE // 8-LAYER
+                  </span>
                 </div>
 
-                <h2 className="mt-2 font-display text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">
-                  Pusat Monitoring Domain, SSL, DNS &amp; RDAP
+                <h2 className="mt-2 font-display text-lg font-extrabold uppercase tracking-tight text-[var(--text-primary)] sm:text-xl">
+                  DOMAIN // SSL &amp; DNS MONITOR
                 </h2>
-                <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                  Pemantauan real-time status layanan, HTTP/HTTPS, Redirect, 7 Security Headers, DNS, SPF/DMARC, SSL, RDAP, serta laporan SLA POV Klien.
+                <p className="mt-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
+                  HTTP/3 • Security Headers • DoH DNS • SPF/DMARC • CT SSL • RDAP
                 </p>
               </div>
 
-              {/* Quick Check / Instant Add Form — KHUSUS EDITOR MODE */}
               {isEditor ? (
-                <form onSubmit={handleQuickInspect} className="mt-4 flex flex-col gap-2 sm:flex-row">
+                <form onSubmit={handleQuickInspect} className="mt-3.5 flex flex-col gap-2 sm:flex-row">
                   <div className="relative flex-1">
                     <Globe
-                      className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]"
+                      className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-secondary)]"
                       aria-hidden="true"
                     />
                     <input
                       type="text"
                       value={quickDomain}
                       onChange={(e) => setQuickDomain(e.target.value)}
-                      placeholder="Input & cek cepat domain baru (mis. abyakta-h.id, file.abyakta-h.id)..."
+                      placeholder=">_ tambah & probe cepat (mis. abyakta-h.id)..."
                       aria-label="Inspeksi dan tambah cepat nama domain"
-                      className="h-10 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)]/60 pl-9 pr-3 font-mono text-xs text-[var(--text-primary)] placeholder:font-sans placeholder:text-[var(--text-secondary)]/75 focus:border-lab-500 focus:bg-[var(--bg-surface)] focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500/25"
+                      className="h-9 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] pl-8 pr-3 font-mono text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/75 focus:border-lab-500 focus:bg-[var(--bg-surface)] focus:outline-none"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={quickInspecting || !quickDomain.trim()}
-                    className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-lab-600 px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-lab-700 disabled:opacity-55"
+                    className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md border border-lab-500 bg-lab-500 px-3.5 font-mono text-[11px] font-bold uppercase text-zinc-950 shadow-brutal-sm transition hover:bg-lab-400 disabled:opacity-55"
                   >
                     {quickInspecting ? (
-                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
                     ) : (
-                      <Activity className="h-4 w-4" aria-hidden="true" />
+                      <Activity className="h-3.5 w-3.5" aria-hidden="true" />
                     )}
-                    <span>Tambah &amp; Inspeksi</span>
+                    <span>PROBE</span>
                   </button>
                 </form>
               ) : (
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/55 px-3.5 py-2.5 text-xs text-[var(--text-secondary)]">
-                  <span className="inline-flex items-center gap-2">
-                    <Lock className="h-3.5 w-3.5 shrink-0 text-lab-500" aria-hidden="true" />
-                    <span>
-                      Penambahan &amp; pengelolaan daftar domain dikunci khusus untuk <strong>Editor Mode</strong>.
-                    </span>
+                <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 px-3 py-2 font-mono text-[11px] text-[var(--text-secondary)]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Lock className="h-3.5 w-3.5 text-lab-500" aria-hidden="true" />
+                    <span>Input/hapus domain khusus Editor Mode</span>
                   </span>
                   <button
                     type="button"
                     onClick={onOpenAuthModal}
-                    className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-lab-600 px-3 text-[11px] font-semibold text-white hover:bg-lab-700"
+                    className="inline-flex h-7 items-center gap-1 rounded border border-lab-500 bg-lab-500 px-2.5 text-[10px] font-bold uppercase text-zinc-950 hover:bg-lab-400"
                   >
-                    <Lock className="h-3 w-3" aria-hidden="true" />
-                    <span>Buka Editor Mode</span>
+                    <span>LOGIN</span>
                   </button>
                 </div>
               )}
             </div>
 
-            {/* Right Telemetry Metrics Grid */}
-            <div className="grid grid-cols-2 gap-3 lg:col-span-5">
-              <div className="surface-card flex flex-col justify-between rounded-2xl p-4">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                    Online / Total
-                  </span>
-                  <CheckCircle2 className="h-4 w-4 text-emerald-500" aria-hidden="true" />
-                </div>
-                <p className="mt-2 font-display text-2xl font-bold text-[var(--text-primary)] tabular-nums">
-                  <span className="text-emerald-600 dark:text-emerald-400">{summary.online}</span>
-                  <span className="text-sm font-normal text-[var(--text-secondary)]"> / {summary.total}</span>
-                </p>
-                <p className="font-mono text-[11px] text-[var(--text-secondary)] tabular-nums">
-                  {summary.warning} warning • {summary.down} down
-                </p>
-              </div>
+            {/* 4 Authentic Grafana Stat Panels */}
+            <div className="grid grid-cols-2 gap-3 lg:col-span-6">
+              <GrafanaStatPanel
+                label="Domains UP"
+                value={`${summary.online}/${summary.total}`}
+                tone={summary.down > 0 ? 'rose' : summary.warning > 0 ? 'amber' : 'lime'}
+                icon={CheckCircle2}
+                subtext={`${summary.warning} warn • ${summary.down} down`}
+              />
 
-              <div className="surface-card flex flex-col justify-between rounded-2xl p-4">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                    Rata-Rata Latency
-                  </span>
-                  <Clock className="h-4 w-4 text-lab-500" aria-hidden="true" />
-                </div>
-                <p className="mt-2 font-display text-2xl font-bold text-[var(--text-primary)] tabular-nums">
-                  {summary.avgLatency !== null ? `${summary.avgLatency} ms` : '—'}
-                </p>
-                <p className="font-mono text-[11px] text-[var(--text-secondary)]">
-                  TTFB dari Edge Cloudflare
-                </p>
-              </div>
+              <GrafanaStatPanel
+                label="Avg TTFB"
+                value={summary.avgLatency !== null ? summary.avgLatency : '—'}
+                unit={summary.avgLatency !== null ? 'ms' : ''}
+                tone="orange"
+                icon={Clock}
+                subtext="Cloudflare Edge probe"
+              />
 
-              <div className="surface-card flex flex-col justify-between rounded-2xl p-4">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                    SSL / Domain Segera Exp
-                  </span>
-                  <AlertTriangle
-                    className={`h-4 w-4 ${summary.expiringSoon > 0 ? 'text-amber-500' : 'text-[var(--text-secondary)]'}`}
-                    aria-hidden="true"
-                  />
-                </div>
-                <p
-                  className={`mt-2 font-display text-2xl font-bold tabular-nums ${
-                    summary.expiringSoon > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-[var(--text-primary)]'
-                  }`}
-                >
-                  {summary.expiringSoon}
-                </p>
-                <p className="font-mono text-[11px] text-[var(--text-secondary)]">
-                  SSL ≤14h atau Domain ≤30h
-                </p>
-              </div>
+              <GrafanaStatPanel
+                label="Expiring Soon"
+                value={summary.expiringSoon}
+                tone={summary.expiringSoon > 0 ? 'amber' : 'cyan'}
+                icon={AlertTriangle}
+                subtext="SSL ≤14d or RDAP ≤30d"
+              />
 
-              <div className="surface-card flex flex-col justify-between rounded-2xl p-4">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                    Auto-Refresh
-                  </span>
-                  <RefreshCw
-                    className={`h-4 w-4 ${bulkProgress ? 'animate-spin text-lab-500' : 'text-[var(--text-secondary)]'}`}
-                    aria-hidden="true"
-                  />
+              <div className="grafana-panel relative flex flex-col justify-between">
+                <div className="h-[2px] w-full bg-[var(--border-strong)]" aria-hidden="true" />
+                <div className="flex flex-1 flex-col justify-between p-3.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                      AUTO-POLL
+                    </span>
+                    <RefreshCw
+                      className={`h-3.5 w-3.5 ${bulkProgress ? 'animate-spin text-lab-500' : 'text-[var(--text-secondary)]'}`}
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <select
+                    aria-label="Interval auto-refresh monitoring"
+                    value={autoRefreshSec}
+                    onChange={(e) => setAutoRefreshSec(Number(e.target.value))}
+                    className="mt-1.5 h-8 w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 font-mono text-xs font-bold text-[var(--text-primary)] focus:border-lab-500 focus:outline-none"
+                  >
+                    <option value={0}>MANUAL</option>
+                    <option value={60}>EVERY 1M</option>
+                    <option value={300}>EVERY 5M</option>
+                    <option value={900}>EVERY 15M</option>
+                  </select>
+                  <p className="mt-1 font-mono text-[10px] text-[var(--text-secondary)]">
+                    {bulkProgress ? `Probing ${bulkProgress.done}/${bulkProgress.total}...` : 'Auto-records history'}
+                  </p>
                 </div>
-                <select
-                  aria-label="Interval auto-refresh monitoring"
-                  value={autoRefreshSec}
-                  onChange={(e) => setAutoRefreshSec(Number(e.target.value))}
-                  className="mt-2 h-9 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 font-mono text-xs font-semibold text-[var(--text-primary)] focus:border-lab-500 focus:outline-none"
-                >
-                  <option value={0}>Manual</option>
-                  <option value={60}>Tiap 1 Menit</option>
-                  <option value={300}>Tiap 5 Menit</option>
-                  <option value={900}>Tiap 15 Menit</option>
-                </select>
-                <p className="mt-1 font-mono text-[10px] text-[var(--text-secondary)]">
-                  {bulkProgress ? `Memindai ${bulkProgress.done}/${bulkProgress.total}...` : 'Otomatis rekam histori'}
-                </p>
               </div>
             </div>
           </section>

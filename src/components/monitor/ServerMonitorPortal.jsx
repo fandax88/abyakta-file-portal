@@ -30,6 +30,12 @@ import {
 } from 'recharts';
 import InfraCctvView from './InfraCctvView.jsx';
 import {
+  GrafanaPanel,
+  GrafanaStatPanel,
+  GrafanaTooltip,
+  GrafanaTimeBar,
+} from './GrafanaWidgets.jsx';
+import {
   clearCloudInfraHistory,
   computeInfraAnalytics,
   DEFAULT_INFRA_SETTINGS,
@@ -269,9 +275,9 @@ export default function ServerMonitorPortal({
   return (
     <div className="space-y-4">
       {/* Sub-Navigation Bar khusus Monitoring Server */}
-      <div className="no-print flex flex-wrap items-center justify-between gap-2.5">
+      <div className="no-print flex flex-wrap items-center justify-between gap-2">
         <div
-          className="inline-flex flex-wrap items-center gap-1 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 shadow-surface"
+          className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1"
           role="tablist"
           aria-label="Tampilan Monitoring Server & CCTV"
         >
@@ -280,9 +286,9 @@ export default function ServerMonitorPortal({
             role="tab"
             aria-selected={subView === 'live'}
             onClick={() => handleChangeSubView('live')}
-            className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition ${
+            className={`inline-flex h-8 items-center gap-1.5 rounded-md px-3 font-mono text-[11px] font-bold uppercase tracking-wide transition ${
               subView === 'live'
-                ? 'bg-lab-600 text-white shadow-sm'
+                ? 'bg-lab-500 text-zinc-950 brutal-active'
                 : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -291,11 +297,7 @@ export default function ServerMonitorPortal({
             {infraData?.lastPushAt && (
               <span
                 className={`h-2 w-2 rounded-full ${
-                  infraData.agentOnline
-                    ? subView === 'live'
-                      ? 'bg-emerald-300'
-                      : 'bg-emerald-500'
-                    : 'bg-rose-500 animate-pulse'
+                  infraData.agentOnline ? 'bg-lime-400' : 'bg-rose-500 animate-pulse'
                 }`}
                 aria-hidden="true"
               />
@@ -307,32 +309,32 @@ export default function ServerMonitorPortal({
             role="tab"
             aria-selected={subView === 'client'}
             onClick={() => handleChangeSubView('client')}
-            className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition ${
+            className={`inline-flex h-8 items-center gap-1.5 rounded-md px-3 font-mono text-[11px] font-bold uppercase tracking-wide transition ${
               subView === 'client'
-                ? 'bg-emerald-600 text-white shadow-sm'
+                ? 'bg-lime-400 text-zinc-950 brutal-active'
                 : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
             }`}
           >
             <FileBarChart2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Laporan Klien Server (POV Client)</span>
+            <span>Laporan Klien (PDF)</span>
           </button>
         </div>
 
         <div className="flex items-center gap-2">
           {isEditor ? (
-            <span className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+            <span className="inline-flex h-8 items-center gap-1.5 rounded-md border border-lime-500/40 bg-lime-500/15 px-3 font-mono text-[10px] font-bold uppercase text-lime-700 dark:text-lime-300">
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Editor Mode • Kelola Aktif</span>
+              <span>EDITOR // MANAGE ACTIVE</span>
             </span>
           ) : (
             <button
               type="button"
               onClick={onOpenAuthModal}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 font-mono text-[11px] font-semibold text-[var(--text-secondary)] hover:border-lab-500/40 hover:text-[var(--text-primary)]"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 font-mono text-[10px] font-bold uppercase text-[var(--text-secondary)] hover:border-lab-500 hover:text-[var(--text-primary)]"
               title="Masuk Editor Mode dengan Admin PIN untuk mengatur Hide Server, Maintenance Mode, dan Hide Drive"
             >
               <Lock className="h-3.5 w-3.5 text-lab-500" aria-hidden="true" />
-              <span>Mode Publik • Login Editor</span>
+              <span>PUBLIC // LOGIN EDITOR</span>
             </button>
           )}
         </div>
@@ -357,34 +359,32 @@ export default function ServerMonitorPortal({
           isEditor={isEditor}
         />
       ) : (
-        /* VIEW: LAPORAN KLIEN SERVER & CCTV (POV CLIENT — TANPA IP INTERNAL) */
-        <div className="space-y-4">
-          {/* Executive Report Header */}
-          <section className="surface-card print-avoid-break rounded-2xl border-lab-500/30 bg-gradient-to-br from-lab-600/[0.08] via-[var(--bg-surface)] to-emerald-500/[0.05] p-6">
+        /* VIEW: LAPORAN KLIEN SERVER & CCTV (POV CLIENT — GRAFANA EDITORIAL STYLE, ZERO IP) */
+        <div className="space-y-3">
+          <section className="grafana-panel print-avoid-break border-l-4 border-l-lab-500 p-5">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <div className="inline-flex items-center gap-1.5 rounded-lg border border-lab-500/30 bg-lab-500/12 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-lab-700 dark:text-lab-300">
+                <div className="inline-flex items-center gap-1.5 rounded border border-lab-500/40 bg-lab-500/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-lab-600 dark:text-lab-400">
                   <FileBarChart2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Infrastructure &amp; CCTV SLA Report — Client View</span>
+                  <span>SLA REPORT // INFRASTRUCTURE &amp; CCTV</span>
                 </div>
-                <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-                  Laporan Kesehatan Server, Router &amp; CCTV (D-ViewCam)
+                <h2 className="mt-2 font-display text-xl font-extrabold uppercase tracking-tight text-[var(--text-primary)] sm:text-2xl">
+                  LAPORAN SERVER, ROUTER &amp; CCTV
                 </h2>
-                <p className="mt-1 font-mono text-xs text-[var(--text-secondary)]">
-                  Periode Laporan: <strong className="text-[var(--text-primary)]">{periodLabel}</strong> • Dicetak/Diakses:{' '}
-                  {formatModifiedDate(new Date().toISOString())} •{' '}
-                  <span className="text-emerald-600 dark:text-emerald-400">IP Internal Terproteksi</span>
+                <p className="mt-1 font-mono text-[11px] text-[var(--text-secondary)]">
+                  PERIODE: <strong className="text-[var(--text-primary)]">{periodLabel}</strong> • GENERATED:{' '}
+                  {formatModifiedDate(new Date().toISOString())} • ZERO-IP PROTECTED
                 </p>
               </div>
 
-              <div className="no-print flex flex-wrap items-center gap-2">
+              <div className="no-print flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
                   onClick={handleCopyClientReportLink}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 font-mono text-[11px] font-bold uppercase text-[var(--text-primary)] hover:border-lab-500"
                 >
                   <Share2 className="h-3.5 w-3.5 text-lab-500" aria-hidden="true" />
-                  <span>Salin Link Laporan Klien</span>
+                  <span>Share Link</span>
                 </button>
                 <button
                   type="button"
@@ -393,38 +393,38 @@ export default function ServerMonitorPortal({
                     exportInfraHistoryCsv(filteredHistory, {
                       fromDate,
                       toDate,
-                      includeIp: false, // Selalu tanpa IP pada ekspor laporan klien
+                      includeIp: false,
                     })
                   }
-                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 text-xs font-semibold text-[var(--text-primary)] disabled:opacity-40"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 font-mono text-[11px] font-bold uppercase text-[var(--text-primary)] disabled:opacity-40"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>CSV Periode</span>
+                  <span>CSV</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-lab-600 px-4 text-xs font-semibold text-white shadow-sm hover:bg-lab-700"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-lab-500 bg-lab-500 px-3.5 font-mono text-[11px] font-bold uppercase text-zinc-950 shadow-brutal-sm hover:bg-lab-400"
                 >
                   <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Cetak / Simpan PDF</span>
+                  <span>Print / PDF</span>
                 </button>
               </div>
             </div>
 
             <div
-              className={`mt-4 flex items-start gap-3 rounded-xl border p-3.5 text-xs ${
+              className={`mt-4 flex items-start gap-2.5 rounded-md border p-3 text-xs ${
                 clientVerdict.tone === 'emerald'
-                  ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200'
+                  ? 'border-lime-500/40 bg-lime-500/10 text-lime-900 dark:text-lime-200'
                   : clientVerdict.tone === 'amber'
-                    ? 'border-amber-500/35 bg-amber-500/10 text-amber-900 dark:text-amber-200'
+                    ? 'border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-200'
                     : clientVerdict.tone === 'rose'
-                      ? 'border-rose-500/35 bg-rose-500/10 text-rose-900 dark:text-rose-200'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 text-[var(--text-secondary)]'
+                      ? 'border-rose-500/40 bg-rose-500/10 text-rose-900 dark:text-rose-200'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
               }`}
             >
               {clientVerdict.tone === 'emerald' ? (
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" aria-hidden="true" />
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-lime-500" aria-hidden="true" />
               ) : clientVerdict.tone === 'amber' ? (
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" aria-hidden="true" />
               ) : clientVerdict.tone === 'rose' ? (
@@ -433,179 +433,78 @@ export default function ServerMonitorPortal({
                 <Activity className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               )}
               <div>
-                <p className="font-display font-bold">{clientVerdict.title}</p>
+                <p className="font-mono text-xs font-bold uppercase">{clientVerdict.title}</p>
                 <p className="mt-0.5 opacity-90">{clientVerdict.desc}</p>
               </div>
             </div>
           </section>
 
-          {/* Filter Periode Laporan Klien */}
-          <section className="no-print surface-card rounded-2xl p-4">
-            <div className="flex flex-wrap items-end gap-2.5">
-              <div>
-                <label
-                  htmlFor="srv-client-from"
-                  className="block font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
-                >
-                  Dari Tanggal
-                </label>
-                <div className="relative mt-1">
-                  <Calendar
-                    className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-secondary)]"
-                    aria-hidden="true"
-                  />
-                  <input
-                    id="srv-client-from"
-                    type="date"
-                    value={fromDate}
-                    onChange={(e) => {
-                      setActivePreset('custom');
-                      handleChangeDateRange(e.target.value, toDate);
-                    }}
-                    className="h-9 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)]/60 pl-8 pr-2.5 font-mono text-xs text-[var(--text-primary)] focus:border-lab-500 focus:bg-[var(--bg-surface)] focus:outline-none"
-                  />
-                </div>
-              </div>
+          <GrafanaTimeBar
+            fromDate={fromDate}
+            toDate={toDate}
+            activePreset={activePreset}
+            onSelectPreset={applyPreset}
+            onChangeFrom={(val) => {
+              setActivePreset('custom');
+              handleChangeDateRange(val, toDate);
+            }}
+            onChangeTo={(val) => {
+              setActivePreset('custom');
+              handleChangeDateRange(fromDate, val);
+            }}
+          />
 
-              <div>
-                <label
-                  htmlFor="srv-client-to"
-                  className="block font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
-                >
-                  Sampai Tanggal
-                </label>
-                <div className="relative mt-1">
-                  <Calendar
-                    className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-secondary)]"
-                    aria-hidden="true"
-                  />
-                  <input
-                    id="srv-client-to"
-                    type="date"
-                    value={toDate}
-                    onChange={(e) => {
-                      setActivePreset('custom');
-                      handleChangeDateRange(fromDate, e.target.value);
-                    }}
-                    className="h-9 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)]/60 pl-8 pr-2.5 font-mono text-xs text-[var(--text-primary)] focus:border-lab-500 focus:bg-[var(--bg-surface)] focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-1">
-                {[
-                  { key: 'today', label: 'Hari Ini' },
-                  { key: '7d', label: '7 Hari' },
-                  { key: '30d', label: '30 Hari' },
-                  { key: '90d', label: '90 Hari' },
-                  { key: 'all', label: 'Semua' },
-                ].map((pr) => (
-                  <button
-                    key={pr.key}
-                    type="button"
-                    onClick={() => applyPreset(pr.key)}
-                    aria-pressed={activePreset === pr.key}
-                    className={`h-9 rounded-xl border px-2.5 text-xs font-semibold transition ${
-                      activePreset === pr.key
-                        ? 'border-lab-600 bg-lab-600 text-white'
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                    }`}
-                  >
-                    {pr.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          {/* 4 KPI Cards */}
           <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <div className="surface-card print-avoid-break rounded-2xl p-4">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                  SLA Server &amp; Router
-                </span>
-                <Server className="h-4 w-4 text-emerald-500" aria-hidden="true" />
-              </div>
-              <p className="mt-2 font-display text-2xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums sm:text-3xl">
-                {srvSla !== null ? `${srvSla}%` : '—'}
-              </p>
-              <p className="mt-1 font-mono text-[11px] text-[var(--text-secondary)] tabular-nums">
-                Aktif: {clientAnalytics.summary.latestServersUp}/{clientAnalytics.summary.latestServersTotal} perangkat
-                {clientAnalytics.summary.latestServersMaintenance > 0
-                  ? ` • ${clientAnalytics.summary.latestServersMaintenance} maintenance`
-                  : ''}
-              </p>
-            </div>
-
-            <div className="surface-card print-avoid-break rounded-2xl p-4">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                  SLA Rekaman CCTV
-                </span>
-                <Video className="h-4 w-4 text-lab-500" aria-hidden="true" />
-              </div>
-              <p className="mt-2 font-display text-2xl font-bold text-[var(--text-primary)] tabular-nums sm:text-3xl">
-                {cctvSla !== null ? `${cctvSla}%` : '—'}
-              </p>
-              <p className="mt-1 font-mono text-[11px] text-[var(--text-secondary)]">
-                Status: {clientAnalytics.summary.latestCctvStatus}
-              </p>
-            </div>
-
-            <div className="surface-card print-avoid-break rounded-2xl p-4">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                  Rata-Rata Ping Lokal
-                </span>
-                <Clock className="h-4 w-4 text-sky-500" aria-hidden="true" />
-              </div>
-              <p className="mt-2 font-display text-2xl font-bold text-[var(--text-primary)] tabular-nums sm:text-3xl">
-                {clientAnalytics.summary.avgPingMs !== null ? `${clientAnalytics.summary.avgPingMs} ms` : '—'}
-              </p>
-              <p className="mt-1 font-mono text-[11px] text-[var(--text-secondary)] tabular-nums">
-                {clientAnalytics.summary.totalPushRecords} sampel periode
-              </p>
-            </div>
-
-            <div className="surface-card print-avoid-break rounded-2xl p-4">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                  Sisa Storage CCTV
-                </span>
-                <HardDrive className="h-4 w-4 text-emerald-500" aria-hidden="true" />
-              </div>
-              <p className="mt-2 font-display text-2xl font-bold text-[var(--text-primary)] tabular-nums sm:text-3xl">
-                {clientAnalytics.summary.totalFreeGb !== null ? `${clientAnalytics.summary.totalFreeGb} GB` : '—'}
-              </p>
-              <p className="mt-1 font-mono text-[11px] text-[var(--text-secondary)] tabular-nums">
-                {clientAnalytics.summary.incidentCount} insiden tercatat
-              </p>
-            </div>
+            <GrafanaStatPanel
+              label="Server & Router SLA"
+              value={srvSla !== null ? srvSla : '—'}
+              unit={srvSla !== null ? '%' : ''}
+              tone="lime"
+              icon={Server}
+              subtext={`Aktif ${clientAnalytics.summary.latestServersUp}/${clientAnalytics.summary.latestServersTotal}${
+                clientAnalytics.summary.latestServersMaintenance > 0
+                  ? ` • ${clientAnalytics.summary.latestServersMaintenance} maint`
+                  : ''
+              }`}
+            />
+            <GrafanaStatPanel
+              label="CCTV Rec SLA"
+              value={cctvSla !== null ? cctvSla : '—'}
+              unit={cctvSla !== null ? '%' : ''}
+              tone="orange"
+              icon={Video}
+              subtext={`State: ${clientAnalytics.summary.latestCctvStatus}`}
+            />
+            <GrafanaStatPanel
+              label="Avg Ping RTT"
+              value={clientAnalytics.summary.avgPingMs !== null ? clientAnalytics.summary.avgPingMs : '—'}
+              unit={clientAnalytics.summary.avgPingMs !== null ? 'ms' : ''}
+              tone="cyan"
+              icon={Clock}
+              subtext={`${clientAnalytics.summary.totalPushRecords} samples`}
+            />
+            <GrafanaStatPanel
+              label="CCTV Free Pool"
+              value={clientAnalytics.summary.totalFreeGb !== null ? clientAnalytics.summary.totalFreeGb : '—'}
+              unit={clientAnalytics.summary.totalFreeGb !== null ? 'GB' : ''}
+              tone="amber"
+              icon={HardDrive}
+              subtext={`${clientAnalytics.summary.incidentCount} alerts`}
+            />
           </section>
 
-          {/* Grafik SLA Harian Server & CCTV */}
           {clientAnalytics.dailyAvailabilitySeries.length > 0 && (
-            <section className="surface-card print-avoid-break rounded-2xl p-5">
-              <div className="mb-4">
-                <h3 className="font-display text-sm font-bold text-[var(--text-primary)]">
-                  Grafik Ketersediaan Harian Infrastruktur &amp; Rekaman CCTV (%)
-                </h3>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  Rekap harian SLA perangkat server/router, stabilitas rekaman D-ViewCam, dan jumlah alert periode{' '}
-                  {periodLabel}.
-                </p>
-              </div>
-              <div className="h-64 w-full">
+            <GrafanaPanel title={`DAILY SLA // ${periodLabel}`} badge="% + ALERTS">
+              <div className="h-60 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <ComposedChart
                     data={clientAnalytics.dailyAvailabilitySeries}
-                    margin={{ top: 8, right: 12, left: -14, bottom: 0 }}
+                    margin={{ top: 8, right: 10, left: -14, bottom: 0 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" vertical={false} />
+                    <CartesianGrid strokeDasharray="2 3" stroke="var(--border-subtle)" />
                     <XAxis
                       dataKey="shortDate"
-                      tick={{ fontSize: 10, fill: 'var(--text-secondary)' }}
+                      tick={{ fontSize: 10, fill: 'var(--text-secondary)', fontFamily: 'JetBrains Mono' }}
                       tickLine={false}
                       axisLine={{ stroke: 'var(--border-subtle)' }}
                     />
@@ -613,7 +512,7 @@ export default function ServerMonitorPortal({
                       yAxisId="left"
                       domain={[0, 100]}
                       unit="%"
-                      tick={{ fontSize: 10, fill: 'var(--text-secondary)' }}
+                      tick={{ fontSize: 10, fill: 'var(--text-secondary)', fontFamily: 'JetBrains Mono' }}
                       tickLine={false}
                       axisLine={false}
                     />
@@ -621,117 +520,112 @@ export default function ServerMonitorPortal({
                       yAxisId="right"
                       orientation="right"
                       allowDecimals={false}
-                      tick={{ fontSize: 10, fill: 'var(--text-secondary)' }}
+                      tick={{ fontSize: 10, fill: 'var(--text-secondary)', fontFamily: 'JetBrains Mono' }}
                       tickLine={false}
                       axisLine={false}
                     />
-                    <Tooltip content={<ClientChartTooltip />} />
-                    <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
+                    <Tooltip content={<GrafanaTooltip />} />
+                    <Legend wrapperStyle={{ fontSize: '10px', fontFamily: 'JetBrains Mono', paddingTop: '6px' }} />
                     <Bar
                       yAxisId="right"
                       dataKey="incidents"
-                      name="Insiden / Alert"
+                      name="ALERTS"
                       fill="#f43f5e"
-                      radius={[4, 4, 0, 0]}
-                      maxBarSize={28}
+                      radius={[2, 2, 0, 0]}
+                      maxBarSize={22}
                     />
                     <Line
                       yAxisId="left"
-                      type="monotone"
+                      type="stepAfter"
                       dataKey="serverSlaPct"
-                      name="SLA Server & Router"
+                      name="NODES SLA"
                       unit="%"
-                      stroke="#3b82f6"
-                      strokeWidth={2.5}
-                      dot={{ r: 3 }}
+                      stroke="#22d3ee"
+                      strokeWidth={2}
+                      dot={{ r: 2.5 }}
                     />
                     <Line
                       yAxisId="left"
-                      type="monotone"
+                      type="stepAfter"
                       dataKey="cctvSlaPct"
-                      name="SLA Rekaman CCTV"
+                      name="CCTV SLA"
                       unit="%"
-                      stroke="#10b981"
-                      strokeWidth={2.5}
-                      dot={{ r: 3 }}
+                      stroke="#a3e635"
+                      strokeWidth={2}
+                      dot={{ r: 2.5 }}
                     />
                   </ComposedChart>
                 </ResponsiveContainer>
               </div>
-            </section>
+            </GrafanaPanel>
           )}
 
-          {/* Tabel Ringkasan SLA Per Perangkat (Selalu Tanpa Alamat IP Internal) */}
-          <section className="surface-card print-avoid-break overflow-hidden rounded-2xl">
-            <div className="border-b border-[var(--border-subtle)] p-4 sm:px-5">
-              <h3 className="font-display text-sm font-bold text-[var(--text-primary)]">
-                Ringkasan SLA per Perangkat Infrastruktur ({clientAnalytics.serverStats.length})
-              </h3>
-              <p className="text-xs text-[var(--text-secondary)]">
-                Laporan performa perangkat tanpa menampilkan alamat IP lokal/internal demi keamanan jaringan.
-              </p>
-            </div>
+          <GrafanaPanel
+            title={`NODE SLA BREAKDOWN (${clientAnalytics.serverStats.length})`}
+            badge="ZERO-IP"
+            bodyClassName="p-0"
+          >
             {clientAnalytics.serverStats.length === 0 ? (
-              <div className="p-10 text-center text-xs text-[var(--text-secondary)]">
-                Belum ada data perangkat yang diterima dari agen lokal.
+              <div className="p-10 text-center font-mono text-xs text-[var(--text-secondary)]">
+                NO DATA AVAILABLE
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
-                      <th className="py-3 pl-5 pr-3">Nama Perangkat</th>
-                      <th className="px-3 py-3">Status Terakhir</th>
-                      <th className="px-3 py-3">Rata-Rata Ping</th>
-                      <th className="px-3 py-3">Sampel (UP / DOWN)</th>
-                      <th className="py-3 pl-3 pr-5 text-right">SLA Periode</th>
+                    <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50 font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
+                      <th className="py-2.5 pl-4 pr-3">Node</th>
+                      <th className="px-3 py-2.5">State</th>
+                      <th className="px-3 py-2.5">Avg RTT</th>
+                      <th className="px-3 py-2.5">Samples (UP/DOWN)</th>
+                      <th className="py-2.5 pl-3 pr-4 text-right">SLA %</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border-subtle)] font-mono text-[11px] tabular-nums">
                     {clientAnalytics.serverStats.map((srv) => (
                       <tr key={srv.name}>
-                        <td className="py-3 pl-5 pr-3 font-sans">
+                        <td className="py-2.5 pl-4 pr-3 font-sans">
                           <p className="font-semibold text-[var(--text-primary)]">{srv.name}</p>
                           {srv.isMaintenance && srv.maintenanceNote && (
-                            <p className="text-[11px] text-amber-700 dark:text-amber-300">
-                              Catatan: {srv.maintenanceNote}
+                            <p className="font-mono text-[10px] text-amber-600 dark:text-amber-300">
+                              Note: {srv.maintenanceNote}
                             </p>
                           )}
                         </td>
-                        <td className="px-3 py-3">
+                        <td className="px-3 py-2.5">
                           {srv.isMaintenance ? (
-                            <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-800 dark:text-amber-300">
+                            <span className="inline-flex items-center gap-1 rounded border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold uppercase text-amber-700 dark:text-amber-300">
                               <Wrench className="h-3 w-3" aria-hidden="true" />
-                              MAINTENANCE
+                              MAINT
                             </span>
                           ) : (
                             <span
-                              className={`inline-block rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
+                              className={`inline-block rounded border px-1.5 py-0.5 text-[10px] font-bold uppercase ${
                                 srv.latestStatus === 'UP'
-                                  ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-                                  : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                                  ? 'border-lime-500/40 bg-lime-500/15 text-lime-700 dark:text-lime-300'
+                                  : 'border-rose-500/40 bg-rose-500/15 text-rose-600 dark:text-rose-300'
                               }`}
                             >
                               {srv.latestStatus || 'N/A'}
                             </span>
                           )}
                         </td>
-                        <td className="px-3 py-3 text-[var(--text-primary)]">
+                        <td className="px-3 py-2.5 text-[var(--text-primary)]">
                           {srv.avgLatencyMs !== null ? `${srv.avgLatencyMs} ms` : '—'}
                         </td>
-                        <td className="px-3 py-3 text-[var(--text-secondary)]">
-                          <span className="text-emerald-600 dark:text-emerald-400">{srv.up}</span> /{' '}
-                          <span className="text-rose-600 dark:text-rose-400">{srv.down}</span>
+                        <td className="px-3 py-2.5 text-[var(--text-secondary)]">
+                          <span className="text-lime-600 dark:text-lime-400">{srv.up}</span> /{' '}
+                          <span className="text-rose-500">{srv.down}</span>
                         </td>
-                        <td className="py-3 pl-3 pr-5 text-right">
+                        <td className="py-2.5 pl-3 pr-4 text-right font-bold">
                           <span
-                            className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${
-                              (srv.uptimePct ?? 0) >= 99
-                                ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-                                : (srv.uptimePct ?? 0) >= 95
-                                  ? 'bg-amber-500/12 text-amber-800 dark:text-amber-300'
-                                  : 'bg-rose-500/12 text-rose-700 dark:text-rose-300'
-                            }`}
+                            className={
+                              srv.isMaintenance
+                                ? 'text-amber-600 dark:text-amber-300'
+                                : (srv.uptimePct ?? 0) >= 99
+                                  ? 'text-lime-600 dark:text-lime-400'
+                                  : 'text-rose-500'
+                            }
                           >
                             {srv.uptimePct !== null ? `${srv.uptimePct}%` : '—'}
                           </span>
@@ -742,7 +636,7 @@ export default function ServerMonitorPortal({
                 </table>
               </div>
             )}
-          </section>
+          </GrafanaPanel>
         </div>
       )}
     </div>

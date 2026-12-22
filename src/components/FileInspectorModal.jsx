@@ -51,13 +51,26 @@ export default function FileInspectorModal({
   }
 
   const { Icon, badge, category, iconBg, badgeClass } = getFileVisualMeta(item);
-  const safeFileName = item.name.replace(/"/g, '');
-  const directUrl = item.webContentLink || '';
+  // Mitigasi Shell/CLI Injection: sanitasi karakter kontrol & gunakan single-quote literal
+  const cleanFileName = String(item.name || 'download.bin')
+    .replace(/[\x00-\x1f\x7f/\\`$]/g, '_')
+    .slice(0, 180);
+  const directUrl =
+    typeof item.webContentLink === 'string' && /^https:\/\//i.test(item.webContentLink)
+      ? item.webContentLink
+      : '';
+  const safeWebViewLink =
+    typeof item.webViewLink === 'string' && /^https:\/\//i.test(item.webViewLink)
+      ? item.webViewLink
+      : '';
+
+  const psSingleQuote = (val) => `'${String(val).replace(/'/g, "''")}'`;
+  const shSingleQuote = (val) => `'${String(val).replace(/'/g, "'\\''")}'`;
 
   const cliSnippet =
     cliTab === 'powershell'
-      ? `Invoke-WebRequest -Uri "${directUrl}" -OutFile "${safeFileName}"`
-      : `curl -L "${directUrl}" -o "${safeFileName}"`;
+      ? `Invoke-WebRequest -Uri ${psSingleQuote(directUrl)} -OutFile ${psSingleQuote(cleanFileName)}`
+      : `curl -L ${shSingleQuote(directUrl)} -o ${shSingleQuote(cleanFileName)}`;
 
   const triggerCopy = async (fieldKey, value, label) => {
     const ok = await onCopyText(value, label);
@@ -246,9 +259,9 @@ export default function FileInspectorModal({
               </button>
             )}
 
-            {item.webViewLink && (
+            {safeWebViewLink && (
               <a
-                href={item.webViewLink}
+                href={safeWebViewLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 text-xs font-medium text-[var(--text-secondary)] transition hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500"

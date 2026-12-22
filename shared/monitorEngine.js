@@ -111,22 +111,65 @@ export function extractRootDomain(hostname) {
 
 function isPrivateIp(ip) {
   if (!ip || typeof ip !== 'string') return true;
-  if (
-    ip.startsWith('10.') ||
-    ip.startsWith('127.') ||
-    ip.startsWith('192.168.') ||
-    ip.startsWith('169.254.') ||
-    ip.startsWith('0.') ||
-    ip === '::1'
-  ) {
+  const clean = ip.trim().toLowerCase().replace(/^\[|\]$/g, '');
+  if (!clean) return true;
+
+  // IPv6 loopback, ULA (fc00::/7), link-local (fe80::/10), multicast (ff00::/8), IPv4-mapped
+  if (clean.includes(':')) {
+    if (
+      clean === '::' ||
+      clean === '::1' ||
+      clean.startsWith('fc') ||
+      clean.startsWith('fd') ||
+      clean.startsWith('fe8') ||
+      clean.startsWith('fe9') ||
+      clean.startsWith('fea') ||
+      clean.startsWith('feb') ||
+      clean.startsWith('ff')
+    ) {
+      return true;
+    }
+    const mapped = clean.match(/^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/);
+    if (mapped) return isPrivateIp(mapped[1]);
+    return false;
+  }
+
+  const parts = clean.split('.').map(Number);
+  if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) {
     return true;
   }
-  const m172 = ip.match(/^172\.(\d+)\./);
-  if (m172) {
-    const second = Number(m172[1]);
-    if (second >= 16 && second <= 31) return true;
-  }
+  const [a, b] = parts;
+  if (a === 0 || a === 10 || a === 127) return true;
+  if (a === 169 && b === 254) return true; // Cloud metadata / link-local
+  if (a === 172 && b >= 16 && b <= 31) return true;
+  if (a === 192 && b === 168) return true;
+  if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT 100.64.0.0/10
+  if (a >= 224) return true; // Multicast & Reserved
   return false;
+}
+
+/**
+ * Validasi target URL redirect agar tidak bisa melakukan SSRF ke jaringan privat,
+ * metadata cloud (169.254.169.254), port non-standar, atau skema selain http/https.
+ */
+function assertSafePublicRedirectUrl(rawUrl) {
+  let parsed;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    throw new Error('URL redirect tidak valid.');
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    throw new Error(`Protokol redirect tidak diizinkan (${parsed.protocol}).`);
+  }
+  if (parsed.port && parsed.port !== '80' && parsed.port !== '443') {
+    throw new Error(`Port redirect non-standar (${parsed.port}) diblokir demi keamanan.`);
+  }
+  const safeHost = normalizeHostname(parsed.hostname);
+  if (!safeHost) {
+    throw new Error('Target redirect menuju host internal/privat diblokir.');
+  }
+  return parsed.toString();
 }
 
 async function fetchWithTimeout(url, options = {}, timeoutMs = 5500) {
@@ -298,7 +341,8 @@ async function probeHttp(hostname) {
         } catch {
           // ignore
         }
-        url = new URL(location, url).toString();
+        const resolvedNext = new URL(location, url).toString();
+        url = assertSafePublicRedirectUrl(resolvedNext);
         continue;
       }
       break;
@@ -343,7 +387,7 @@ async function probeHttp(hostname) {
           `${protocol}://${hostname}/robots.txt`,
           {
             method: 'HEAD',
-            redirect: 'follow',
+            redirect: 'manual',
             headers: { 'User-Agent': 'Abyakta-Domain-Monitor/1.0' },
           },
           3500
@@ -1001,10 +1045,16 @@ export async function inspectDomainFull(rawDomain) {
   const rootDomain = extractRootDomain(hostname);
   const checkedAt = new Date().toISOString();
 
-  // Jalankan Layer 1–4 secara paralel penuh (~1-3 detik total)
-  const [http, dns, ssl, rdap] = await Promise.all([
+  // Layer 1 (DNS dulu untuk mencegah DNS Rebinding / SSRF ke IP privat)
+  const dns = await queryDnsBundle(hostname, rootDomain);
+  const allResolvedIps = [...dns.a.map((x) => x.value), ...dns.aaaa.map((x) => x.value)];
+  if (allResolvedIps.length > 0 && allResolvedIps.some((ip) => isPrivateIp(ip))) {
+    throw new Error('Domain mengarah ke alamat IP privat/internal dan diblokir demi keamanan (anti-SSRF).');
+  }
+
+  // Jalankan Layer HTTP, SSL, RDAP secara paralel penuh (~1-3 detik total)
+  const [http, ssl, rdap] = await Promise.all([
     probeHttp(hostname),
-    queryDnsBundle(hostname, rootDomain),
     querySslCert(hostname, rootDomain),
     queryRdap(rootDomain),
   ]);

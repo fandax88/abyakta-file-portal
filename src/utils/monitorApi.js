@@ -1107,7 +1107,12 @@ function triggerDownload(content, filename, mimeType) {
   URL.revokeObjectURL(url);
 }
 
-const escapeCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+// Mitigasi CSV Formula Injection (DDE): netralkan awalan =, +, -, @, tab, atau CR
+const escapeCsv = (v) => {
+  const str = String(v ?? '');
+  const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+  return `"${safe.replace(/"/g, '""')}"`;
+};
 
 export function exportMonitorReportCsv(domains, reportsMap) {
   const headers = [

@@ -26,9 +26,168 @@ const FOLDER_MIME_TYPE = 'application/vnd.google-apps.folder';
 const MONITOR_CONFIG_FILENAME = '_abyakta_domains_config.json';
 const MONITOR_HISTORY_FILENAME = '_abyakta_monitor_history.json';
 const MONITOR_INFRA_FILENAME = '_abyakta_infra_telemetry.json';
+const HIDDEN_SYSTEM_FILENAMES = new Set([
+  MONITOR_CONFIG_FILENAME,
+  MONITOR_HISTORY_FILENAME,
+  MONITOR_INFRA_FILENAME,
+]);
 const MAX_CLOUD_HISTORY_RECORDS = 3000;
 const MAX_CLOUD_INFRA_HISTORY = 3000;
 const AGENT_STALE_THRESHOLD_MINUTES = 15;
+const MAX_JSON_BODY_BYTES = 512 * 1024; // 512 KB batas aman payload JSON
+const MAX_PUSH_BODY_BYTES = 256 * 1024; // 256 KB batas aman push webhook
+
+// In-isolate sliding window rate limiter & cache ancestor folder (anti-IDOR + anti-bruteforce)
+const rateLimitBuckets = new Map();
+const verifiedRootDescendantCache = new Map(); // itemId -> expiresAtMs
+const ROOT_CACHE_TTL_MS = 5 * 60 * 1000;
+
+function getClientIpKey(request) {
+  return (
+    request.headers.get('CF-Connecting-IP') ||
+    request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() ||
+    'local'
+  );
+}
+
+function enforceRateLimit(request, bucketName, maxHits, windowMs) {
+  const now = Date.now();
+  const key = `${bucketName}:${getClientIpKey(request)}`;
+  const entry = rateLimitBuckets.get(key);
+  if (!entry || now >= entry.resetAt) {
+    rateLimitBuckets.set(key, { count: 1, resetAt: now + windowMs });
+    // Bersihkan bucket lama jika terlalu besar agar memori isolate tetap rendah
+    if (rateLimitBuckets.size > 500) {
+      for (const [k, v] of rateLimitBuckets.entries()) {
+        if (now >= v.resetAt) rateLimitBuckets.delete(k);
+      }
+    }
+    return;
+  }
+  entry.count += 1;
+  if (entry.count > maxHits) {
+    const retryAfterSec = Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
+    throw new HttpError(
+      429,
+      `Terlalu banyak permintaan. Coba lagi dalam ${retryAfterSec} detik.`,
+      { retryAfterSec }
+    );
+  }
+}
+
+function resetRateLimit(request, bucketName) {
+  const key = `${bucketName}:${getClientIpKey(request)}`;
+  rateLimitBuckets.delete(key);
+}
+
+async function parseJsonBodyBounded(request, maxBytes = MAX_JSON_BODY_BYTES) {
+  const contentLength = Number(request.headers.get('Content-Length') || 0);
+  if (contentLength > maxBytes) {
+    throw new HttpError(413, `Ukuran payload melebihi batas aman (${Math.round(maxBytes / 1024)} KB).`);
+  }
+  const rawText = await request.text();
+  if (encoder.encode(rawText).byteLength > maxBytes) {
+    throw new HttpError(413, `Ukuran payload melebihi batas aman (${Math.round(maxBytes / 1024)} KB).`);
+  }
+  try {
+    return rawText ? JSON.parse(rawText) : {};
+  } catch {
+    throw new HttpError(400, 'Body request harus berupa JSON yang valid.');
+  }
+}
+
+function sanitizeSafeItemName(rawName, label = 'Nama') {
+  const name = typeof rawName === 'string' ? rawName.trim() : '';
+  if (!name) {
+    throw new HttpError(400, `${label} tidak boleh kosong.`);
+  }
+  if (name.length > 200) {
+    throw new HttpError(400, `${label} terlalu panjang (maksimal 200 karakter).`);
+  }
+  if (/[\x00-\x1f\x7f/\\]/.test(name) || name === '.' || name === '..') {
+    throw new HttpError(400, `${label} mengandung karakter yang tidak diizinkan.`);
+  }
+  if (HIDDEN_SYSTEM_FILENAMES.has(name)) {
+    throw new HttpError(403, `${label} bentrok dengan berkas konfigurasi sistem.`);
+  }
+  return name;
+}
+
+/**
+ * Mitigasi IDOR Google Drive:
+ * Memastikan itemId/folderId benar-benar berada di dalam hierarki GOOGLE_ROOT_FOLDER_ID
+ * (mencegah enumerasi atau penghapusan file pribadi di luar root repository).
+ */
+async function assertDriveItemWithinRoot(accessToken, itemId, rootFolderId, { allowRoot = true, blockSystemFiles = false } = {}) {
+  if (itemId === rootFolderId) {
+    if (!allowRoot) {
+      throw new HttpError(400, 'Root folder utama repositori tidak boleh dimodifikasi/dihapus.');
+    }
+    return { id: rootFolderId, name: 'Root Repository' };
+  }
+
+  const cacheKey = `${rootFolderId}:${itemId}`;
+  const cached = verifiedRootDescendantCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) {
+    if (blockSystemFiles && HIDDEN_SYSTEM_FILENAMES.has(cached.name)) {
+      throw new HttpError(403, 'Berkas sistem internal tidak dapat dihapus.');
+    }
+    return cached.meta;
+  }
+
+  let currentId = itemId;
+  let targetMeta = null;
+  const visited = new Set();
+
+  for (let depth = 0; depth < 12; depth += 1) {
+    if (visited.has(currentId)) break;
+    visited.add(currentId);
+
+    const metaParams = new URLSearchParams({
+      fields: 'id,name,mimeType,parents,trashed',
+      supportsAllDrives: 'true',
+    });
+    const metaRes = await fetch(
+      `${GOOGLE_DRIVE_API}/files/${encodeURIComponent(currentId)}?${metaParams.toString()}`,
+      { headers: { Authorization: `Bearer ${accessToken}` } }
+    );
+    if (!metaRes.ok) {
+      if (metaRes.status === 404) {
+        throw new HttpError(404, 'Folder atau berkas tidak ditemukan di dalam repositori.');
+      }
+      throw new HttpError(403, 'Akses ke item Google Drive ditolak.');
+    }
+
+    const meta = await metaRes.json();
+    if (depth === 0) {
+      targetMeta = meta;
+      if (meta.trashed) {
+        throw new HttpError(404, 'Folder atau berkas sudah dihapus.');
+      }
+      if (blockSystemFiles && HIDDEN_SYSTEM_FILENAMES.has(meta.name)) {
+        throw new HttpError(403, 'Berkas konfigurasi internal tidak boleh dihapus.');
+      }
+    }
+
+    const parents = Array.isArray(meta.parents) ? meta.parents : [];
+    if (parents.includes(rootFolderId)) {
+      verifiedRootDescendantCache.set(cacheKey, {
+        meta: targetMeta,
+        name: targetMeta?.name || '',
+        expiresAt: Date.now() + ROOT_CACHE_TTL_MS,
+      });
+      return targetMeta;
+    }
+
+    if (parents.length === 0) break;
+    currentId = parents[0];
+  }
+
+  throw new HttpError(
+    403,
+    'Akses ditolak: folder atau berkas berada di luar direktori root repositori yang diizinkan.'
+  );
+}
 const SESSION_TTL_SECONDS = 8 * 60 * 60; // 8 jam
 
 // Cache Access Token Google per isolate untuk menghemat latency OAuth2
@@ -424,6 +583,9 @@ function jsonResponse(data, status = 200, extraHeaders = {}) {
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
       ...extraHeaders,
     },
   });
@@ -449,6 +611,15 @@ async function handleListFiles(request, env) {
 
   const accessToken = await getGoogleAccessToken(env);
 
+  // Mitigasi IDOR: pastikan targetFolderId berada di dalam GOOGLE_ROOT_FOLDER_ID
+  let folderName = 'Root Repository';
+  if (targetFolderId !== rootFolderId) {
+    const verifiedMeta = await assertDriveItemWithinRoot(accessToken, targetFolderId, rootFolderId, {
+      allowRoot: true,
+    });
+    if (verifiedMeta?.name) folderName = verifiedMeta.name;
+  }
+
   const listParams = new URLSearchParams({
     q: `'${targetFolderId}' in parents and trashed = false`,
     fields:
@@ -459,33 +630,16 @@ async function handleListFiles(request, env) {
     includeItemsFromAllDrives: 'true',
   });
 
-  // Ambil daftar isi folder (dan nama folder saat ini jika bukan root) secara paralel
-  const requests = [
-    fetch(`${GOOGLE_DRIVE_API}/files?${listParams.toString()}`, {
-      headers: { Authorization: `Bearer ${accessToken}` },
-    }),
-  ];
-
-  if (targetFolderId !== rootFolderId) {
-    const metaParams = new URLSearchParams({
-      fields: 'id,name,mimeType',
-      supportsAllDrives: 'true',
-    });
-    requests.push(
-      fetch(`${GOOGLE_DRIVE_API}/files/${encodeURIComponent(targetFolderId)}?${metaParams.toString()}`, {
-        headers: { Authorization: `Bearer ${accessToken}` },
-      })
-    );
-  }
-
-  const [listRes, folderMetaRes] = await Promise.all(requests);
+  const listRes = await fetch(`${GOOGLE_DRIVE_API}/files?${listParams.toString()}`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
 
   if (!listRes.ok) {
     const errText = await listRes.text();
     if (listRes.status === 404) {
       throw new HttpError(
         404,
-        'Folder tidak ditemukan atau belum dibagikan (Share) ke email Service Account.'
+        'Folder tidak ditemukan atau belum dibagikan (Share) ke akun Google Drive repositori.'
       );
     }
     throw new HttpError(
@@ -495,11 +649,6 @@ async function handleListFiles(request, env) {
   }
 
   const listData = await listRes.json();
-  let folderName = 'Root Repository';
-  if (folderMetaRes && folderMetaRes.ok) {
-    const meta = await folderMetaRes.json();
-    if (meta?.name) folderName = meta.name;
-  }
 
   const collator = new Intl.Collator('id', { numeric: true, sensitivity: 'base' });
   const rawFiles = Array.isArray(listData.files) ? listData.files : [];
@@ -555,12 +704,10 @@ async function handleAuth(request, env) {
     throw new HttpError(500, 'ADMIN_PIN belum diatur pada Environment Variables Cloudflare Pages.');
   }
 
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    throw new HttpError(400, 'Body request harus berupa JSON.');
-  }
+  // Mitigasi Brute-Force: maksimal 8 percobaan login per 10 menit per IP
+  enforceRateLimit(request, 'auth_pin', 8, 10 * 60 * 1000);
+
+  const body = await parseJsonBodyBounded(request, 8 * 1024);
 
   const pin = typeof body?.pin === 'string' ? body.pin.trim() : '';
   if (!pin) {
@@ -572,6 +719,7 @@ async function handleAuth(request, env) {
     throw new HttpError(401, 'PIN Admin yang Anda masukkan salah.');
   }
 
+  resetRateLimit(request, 'auth_pin');
   const session = await createEditorToken(env);
   return jsonResponse({
     ok: true,
@@ -587,26 +735,18 @@ async function handleAuth(request, env) {
 async function handleUploadInit(request, env) {
   await requireEditorAuth(request, env);
 
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    throw new HttpError(400, 'Body request harus berupa JSON.');
-  }
+  const body = await parseJsonBodyBounded(request, 32 * 1024);
 
-  const fileName = typeof body?.fileName === 'string' ? body.fileName.trim() : '';
+  const fileName = sanitizeSafeItemName(body?.fileName, 'Nama file');
   const mimeType =
     typeof body?.mimeType === 'string' && body.mimeType.trim()
-      ? body.mimeType.trim()
+      ? body.mimeType.trim().slice(0, 120)
       : 'application/octet-stream';
   const fileSize = body?.fileSize !== undefined ? Number(body.fileSize) : undefined;
   const rootFolderId = getRootFolderId(env);
   const rawFolderId = typeof body?.folderId === 'string' ? body.folderId.trim() : '';
   const targetFolderId = !rawFolderId || rawFolderId === 'root' ? rootFolderId : rawFolderId;
 
-  if (!fileName) {
-    throw new HttpError(400, 'Nama file tidak boleh kosong.');
-  }
   if (!isValidDriveId(targetFolderId)) {
     throw new HttpError(400, 'Target folderId tidak valid.');
   }
@@ -615,6 +755,7 @@ async function handleUploadInit(request, env) {
   }
 
   const accessToken = await getGoogleAccessToken(env);
+  await assertDriveItemWithinRoot(accessToken, targetFolderId, rootFolderId, { allowRoot: true });
 
   // PENTING: Teruskan header `Origin` dari browser ke Google Drive API agar Google menyertakan
   // header `Access-Control-Allow-Origin` pada Resumable Session URI yang dikembalikan.
@@ -680,31 +821,21 @@ async function handleUploadInit(request, env) {
 async function handleCreateFolder(request, env) {
   await requireEditorAuth(request, env);
 
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    throw new HttpError(400, 'Body request harus berupa JSON.');
-  }
+  const body = await parseJsonBodyBounded(request, 16 * 1024);
 
-  const name = typeof body?.name === 'string' ? body.name.trim() : '';
+  const name = sanitizeSafeItemName(body?.name, 'Nama folder');
   const rootFolderId = getRootFolderId(env);
   const rawParentId = typeof (body?.parentId ?? body?.folderId) === 'string'
     ? (body.parentId ?? body.folderId).trim()
     : '';
   const targetParentId = !rawParentId || rawParentId === 'root' ? rootFolderId : rawParentId;
 
-  if (!name) {
-    throw new HttpError(400, 'Nama folder tidak boleh kosong.');
-  }
-  if (name.length > 200) {
-    throw new HttpError(400, 'Nama folder terlalu panjang (maksimal 200 karakter).');
-  }
   if (!isValidDriveId(targetParentId)) {
     throw new HttpError(400, 'Parent folderId tidak valid.');
   }
 
   const accessToken = await getGoogleAccessToken(env);
+  await assertDriveItemWithinRoot(accessToken, targetParentId, rootFolderId, { allowRoot: true });
 
   const params = new URLSearchParams({
     supportsAllDrives: 'true',
@@ -780,6 +911,11 @@ async function handleDeleteItem(request, env, routeId = null) {
   }
 
   const accessToken = await getGoogleAccessToken(env);
+  // Pastikan item yang akan dihapus benar-benar berada di dalam root repository & bukan file sistem
+  await assertDriveItemWithinRoot(accessToken, targetId, rootFolderId, {
+    allowRoot: false,
+    blockSystemFiles: true,
+  });
   const params = new URLSearchParams({ supportsAllDrives: 'true' });
 
   const trashRes = await fetch(
@@ -1235,12 +1371,8 @@ async function handleSaveMonitorDomains(request, env) {
  * Mengumpulkan seluruh data live (HTTP, Security Headers, DNS, SPF/DMARC, SSL CT, RDAP, IP/ASN) untuk 1 domain.
  */
 async function handleInspectDomain(request) {
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    throw new HttpError(400, 'Body request harus berupa JSON.');
-  }
+  enforceRateLimit(request, 'monitor_inspect', 45, 60 * 1000);
+  const body = await parseJsonBodyBounded(request, 8 * 1024);
 
   const rawDomain = typeof body?.domain === 'string' ? body.domain.trim() : '';
   if (!rawDomain) {
@@ -1287,6 +1419,7 @@ function sanitizeInfraServers(rawServers) {
     const lat = s?.latencyMs !== null && s?.latencyMs !== undefined ? roundNum(s.latencyMs, 1) : null;
     clean.push({
       name,
+      ip: typeof s?.ip === 'string' && s.ip.trim() ? s.ip.trim().slice(0, 64) : null,
       // Demi keamanan jaringan lokal, alamat IP/Host tidak disimpan maupun diekspos ke web
       ip: null,
       status,
@@ -1304,9 +1437,9 @@ function sanitizeInfraCctv(rawCctv, includeDrives = true) {
 
   const offlineDrives = Array.isArray(rawCctv.offlineDrives)
     ? rawCctv.offlineDrives
-        .filter((d) => typeof d === 'string' && d.trim())
-        .map((d) => d.trim().slice(0, 20))
-        .slice(0, 20)
+      .filter((d) => typeof d === 'string' && d.trim())
+      .map((d) => d.trim().slice(0, 20))
+      .slice(0, 20)
     : [];
 
   const base = {
@@ -1387,6 +1520,7 @@ function sanitizeInfraSnapshot(raw, includeDrives = true) {
     source: typeof raw?.source === 'string' && raw.source.trim() ? raw.source.trim().slice(0, 60) : 'Local Monitor Agent',
     timestamp: isoTs,
     eventType,
+    eventMessage: typeof raw?.eventMessage === 'string' && raw.eventMessage.trim() ? raw.eventMessage.trim().slice(0, 240) : null,
     eventMessage:
       typeof raw?.eventMessage === 'string' && raw.eventMessage.trim()
         ? redactIpAddressesInText(raw.eventMessage.trim().slice(0, 240))
@@ -1466,12 +1600,12 @@ function maskInfraSnapshotForPublic(snapshot, settings = null) {
 
   const visibleServers = Array.isArray(snapshot.servers)
     ? snapshot.servers
-        .filter((s) => !hiddenSrvSet.has(s.name))
-        .map((s) => ({
-          ...s,
-          ip: null,
-          maintenance: maintSrvSet.has(s.name),
-        }))
+      .filter((s) => !hiddenSrvSet.has(s.name))
+      .map((s) => ({
+        ...s,
+        ip: null,
+        maintenance: maintSrvSet.has(s.name),
+      }))
     : [];
 
   const serversUp = visibleServers.filter((s) => s.status === 'UP').length;
@@ -1522,14 +1656,10 @@ function maskInfraSnapshotForPublic(snapshot, settings = null) {
  * Tidak membutuhkan port forwarding di jaringan lokal.
  */
 async function handlePushInfraTelemetry(request, env) {
+  enforceRateLimit(request, 'monitor_push', 60, 60 * 1000);
   await requirePushAuth(request, env);
 
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    throw new HttpError(400, 'Body request push harus berupa JSON yang valid.');
-  }
+  const body = await parseJsonBodyBounded(request, MAX_PUSH_BODY_BYTES);
 
   if (!body || typeof body !== 'object') {
     throw new HttpError(400, 'Payload telemetri infrastruktur tidak boleh kosong.');
@@ -1545,15 +1675,15 @@ async function handlePushInfraTelemetry(request, env) {
     ...latestSnapshot,
     cctv: latestSnapshot.cctv
       ? {
-          status: latestSnapshot.cctv.status,
-          activeDrive: latestSnapshot.cctv.activeDrive,
-          lastWrite: latestSnapshot.cctv.lastWrite,
-          idleMinutes: latestSnapshot.cctv.idleMinutes,
-          stopDuration: latestSnapshot.cctv.stopDuration,
-          totalFreeGb: latestSnapshot.cctv.totalFreeGb,
-          totalCapacityGb: latestSnapshot.cctv.totalCapacityGb,
-          offlineDrives: latestSnapshot.cctv.offlineDrives,
-        }
+        status: latestSnapshot.cctv.status,
+        activeDrive: latestSnapshot.cctv.activeDrive,
+        lastWrite: latestSnapshot.cctv.lastWrite,
+        idleMinutes: latestSnapshot.cctv.idleMinutes,
+        stopDuration: latestSnapshot.cctv.stopDuration,
+        totalFreeGb: latestSnapshot.cctv.totalFreeGb,
+        totalCapacityGb: latestSnapshot.cctv.totalCapacityGb,
+        offlineDrives: latestSnapshot.cctv.offlineDrives,
+      }
       : null,
   };
 
@@ -1724,7 +1854,7 @@ async function handleClearInfraTelemetry(request, env) {
  * GET /api/health
  * Memeriksa kesiapan variabel environment tanpa membocorkan nilai rahasia.
  */
-function handleHealth(env) {
+async function handleHealth(request, env) {
   const hasOAuth =
     Boolean(env.GOOGLE_CLIENT_ID?.trim()) &&
     Boolean(env.GOOGLE_CLIENT_SECRET?.trim()) &&
@@ -1733,14 +1863,30 @@ function handleHealth(env) {
     Boolean(env.GOOGLE_CLIENT_EMAIL?.trim()) &&
     Boolean(env.GOOGLE_PRIVATE_KEY?.includes('PRIVATE KEY'));
 
-  const checks = {
-    authMode: hasOAuth ? 'oauth_refresh_token' : hasServiceAccount ? 'service_account' : 'unconfigured',
-    GOOGLE_AUTH_CONFIGURED: hasOAuth || hasServiceAccount,
-    GOOGLE_ROOT_FOLDER_ID: isValidDriveId(env.GOOGLE_ROOT_FOLDER_ID?.trim()),
-    ADMIN_PIN: Boolean(env.ADMIN_PIN && String(env.ADMIN_PIN).trim().length > 0),
-  };
-  const ready = checks.GOOGLE_AUTH_CONFIGURED && checks.GOOGLE_ROOT_FOLDER_ID && checks.ADMIN_PIN;
-  return jsonResponse({ ok: ready, checks }, ready ? 200 : 503);
+  const ready =
+    (hasOAuth || hasServiceAccount) &&
+    isValidDriveId(env.GOOGLE_ROOT_FOLDER_ID?.trim()) &&
+    Boolean(env.ADMIN_PIN && String(env.ADMIN_PIN).trim().length > 0);
+
+  // Detail konfigurasi internal hanya ditampilkan bila caller terautentikasi sebagai Editor
+  const editorAuthed = await isEditorAuthenticated(request, env);
+  if (editorAuthed) {
+    return jsonResponse(
+      {
+        ok: ready,
+        status: ready ? 'healthy' : 'degraded',
+        checks: {
+          authMode: hasOAuth ? 'oauth_refresh_token' : hasServiceAccount ? 'service_account' : 'unconfigured',
+          GOOGLE_AUTH_CONFIGURED: hasOAuth || hasServiceAccount,
+          GOOGLE_ROOT_FOLDER_ID: isValidDriveId(env.GOOGLE_ROOT_FOLDER_ID?.trim()),
+          ADMIN_PIN: Boolean(env.ADMIN_PIN && String(env.ADMIN_PIN).trim().length > 0),
+        },
+      },
+      ready ? 200 : 503
+    );
+  }
+
+  return jsonResponse({ ok: ready, status: ready ? 'healthy' : 'degraded' }, ready ? 200 : 503);
 }
 
 /* ==========================================================================
@@ -1751,12 +1897,16 @@ export async function onRequest(context) {
   const { request, env, params } = context;
   const method = request.method.toUpperCase();
 
-  // Dukungan preflight CORS jika diperlukan
+  // Preflight CORS ketat (hanya izinkan same-origin agar tidak terbuka untuk origin sembarangan)
   if (method === 'OPTIONS') {
+    const selfOrigin = new URL(request.url).origin;
+    const reqOrigin = request.headers.get('Origin');
+    const allowOrigin = reqOrigin && reqOrigin === selfOrigin ? reqOrigin : selfOrigin;
     return new Response(null, {
       status: 204,
       headers: {
-        'Access-Control-Allow-Origin': request.headers.get('Origin') || '*',
+        'Access-Control-Allow-Origin': allowOrigin,
+        Vary: 'Origin',
         'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
         'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Monitor-Key',
         'Access-Control-Max-Age': '86400',
@@ -1773,7 +1923,7 @@ export async function onRequest(context) {
   try {
     // GET /api/health
     if (segments.length === 1 && segments[0] === 'health' && method === 'GET') {
-      return handleHealth(env);
+      return await handleHealth(request, env);
     }
 
     // GET /api/files
@@ -1871,7 +2021,11 @@ export async function onRequest(context) {
     );
   } catch (err) {
     if (err instanceof HttpError) {
-      return jsonResponse({ ok: false, error: err.message, details: err.details }, err.status);
+      const extraHeaders =
+        err.status === 429 && err.details?.retryAfterSec
+          ? { 'Retry-After': String(err.details.retryAfterSec) }
+          : {};
+      return jsonResponse({ ok: false, error: err.message, details: err.details }, err.status, extraHeaders);
     }
     console.error('[Abyakta API Unhandled Error]', err);
     return jsonResponse(

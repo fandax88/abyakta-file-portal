@@ -22,7 +22,6 @@ import {
   ReferenceLine,
 } from 'recharts';
 import {
-  Calendar,
   ArrowUpDown,
   Printer,
   Share2,
@@ -34,55 +33,28 @@ import {
   ShieldCheck,
   Clock,
   FileBarChart2,
-  TrendingUp,
-  Layers,
   Trash2,
-  Server,
-  Video,
-  HardDrive,
 } from 'lucide-react';
 import {
+  GrafanaPanel,
+  GrafanaStatPanel,
+  GrafanaTooltip,
+  GrafanaLegendTable,
+  GrafanaTimeBar,
+} from './GrafanaWidgets.jsx';
+import {
   computeAnalyticsBundle,
-  computeInfraAnalytics,
   exportFilteredHistoryCsv,
   filterAndSortHistory,
-  filterAndSortInfraHistory,
   getPresetDateRange,
 } from '../../utils/monitorApi.js';
 import { formatModifiedDate } from '../../utils/fileHelpers.js';
-
-function ChartTooltipCard({ active, payload, label }) {
-  if (!active || !payload || payload.length === 0) return null;
-  return (
-    <div className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 p-3 text-xs shadow-xl backdrop-blur-md">
-      <p className="mb-1.5 font-mono text-[11px] font-bold text-[var(--text-primary)]">{label}</p>
-      <div className="space-y-1 font-mono text-[11px]">
-        {payload.map((entry, idx) => (
-          <div key={idx} className="flex items-center justify-between gap-4">
-            <span className="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
-              <span
-                className="h-2 w-2 rounded-full"
-                style={{ backgroundColor: entry.color || entry.fill }}
-              />
-              <span>{entry.name}</span>
-            </span>
-            <span className="font-bold text-[var(--text-primary)] tabular-nums">
-              {entry.value}
-              {entry.unit || ''}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 export default function MonitorAnalyticsView({
   mode, // 'analytics' | 'client'
   domains,
   reports,
   historyRecords,
-  infraData,
   fromDate,
   toDate,
   domainFilter,
@@ -119,20 +91,8 @@ export default function MonitorAnalyticsView({
     [filteredRecords, domains, reports]
   );
 
-  // Ringkasan Infrastruktur & CCTV untuk Laporan Klien (selalu bebas IP internal)
-  const infraClientSummary = useMemo(() => {
-    if (!infraData?.latest && !(infraData?.history?.length > 0)) return null;
-    const filteredInfra = filterAndSortInfraHistory(infraData.history || [], {
-      fromDate,
-      toDate,
-      sortBy: 'timestamp_desc',
-    });
-    return computeInfraAnalytics(filteredInfra, infraData.latest || null);
-  }, [infraData, fromDate, toDate]);
-
   const {
     slaSummary,
-    incidents,
     dailySlaSeries,
     latencySeries,
     statusDistribution,
@@ -140,6 +100,43 @@ export default function MonitorAnalyticsView({
     serviceQualityRadar,
     expiryTimeline,
   } = analytics;
+
+  // Remap Donut colors ke palette Grafana (Lime / Amber / Rose)
+  const grafanaStatusDist = useMemo(
+    () =>
+      statusDistribution.map((s) => ({
+        ...s,
+        color: s.key === 'online' ? '#a3e635' : s.key === 'warning' ? '#facc15' : '#f43f5e',
+      })),
+    [statusDistribution]
+  );
+
+  // Sparkline & Legend table data untuk Grafana Stat & Time-Series panels
+  const latencySpark = useMemo(
+    () => latencySeries.slice(-24).map((p) => ({ v: p.latencyMs })),
+    [latencySeries]
+  );
+  const uptimeSpark = useMemo(
+    () => dailySlaSeries.slice(-20).map((d) => ({ v: d.uptimePct })),
+    [dailySlaSeries]
+  );
+  const latencyLegendRows = useMemo(() => {
+    const lats = latencySeries.map((p) => p.latencyMs).filter((v) => Number.isFinite(v));
+    const hScores = latencySeries.map((p) => p.healthScore).filter((v) => Number.isFinite(v));
+    const calc = (arr) =>
+      arr.length > 0
+        ? {
+            last: arr[arr.length - 1],
+            min: Math.min(...arr),
+            avg: Math.round(arr.reduce((a, b) => a + b, 0) / arr.length),
+            max: Math.max(...arr),
+          }
+        : { last: null, min: null, avg: null, max: null };
+    return [
+      { name: 'TTFB Latency', color: '#ff5c1a', unit: ' ms', ...calc(lats) },
+      { name: 'Health Score', color: '#a3e635', unit: '/100', ...calc(hScores) },
+    ];
+  }, [latencySeries]);
 
   const applyPreset = (presetKey) => {
     setActivePreset(presetKey);
@@ -154,96 +151,95 @@ export default function MonitorAnalyticsView({
         ? `Sejak ${fromDate}`
         : toDate
           ? `Hingga ${toDate}`
-          : 'Seluruh Periode Tercatat';
+          : 'All Recorded';
 
   const slaVerdict =
     slaSummary.slaUptimePct === null
       ? {
-        title: 'Belum Ada Data Pengecekan pada Rentang Tanggal Ini',
-        desc: 'Silakan jalankan pemindaian domain atau perluas rentang tanggal laporan.',
-        tone: 'neutral',
-      }
+          title: 'NO SAMPLES IN SELECTED TIME RANGE',
+          desc: 'Jalankan scan domain atau perluas rentang tanggal laporan.',
+          tone: 'neutral',
+        }
       : slaSummary.slaUptimePct >= 99.5 && slaSummary.downChecks === 0
         ? {
-          title: 'Status Layanan: Sangat Optimal (Memenuhi Target SLA)',
-          desc: `Seluruh layanan beroperasi stabil dengan tingkat ketersediaan ${slaSummary.slaUptimePct}% dan rata-rata waktu respons ${slaSummary.avgLatency ?? '—'} ms tanpa downtime.`,
-          tone: 'emerald',
-        }
+            title: 'SLA OPTIMAL // ALL SYSTEMS NOMINAL',
+            desc: `Ketersediaan ${slaSummary.slaUptimePct}% dengan rata-rata TTFB ${slaSummary.avgLatency ?? '—'} ms tanpa downtime.`,
+            tone: 'emerald',
+          }
         : slaSummary.slaUptimePct >= 95
           ? {
-            title: 'Status Layanan: Beroperasi Baik dengan Catatan Perhatian',
-            desc: `Tingkat ketersediaan ${slaSummary.slaUptimePct}% dengan ${slaSummary.incidentCount} kejadian warning/insiden yang perlu ditindaklanjuti.`,
-            tone: 'amber',
-          }
+              title: 'DEGRADED // MINOR WARNINGS DETECTED',
+              desc: `Ketersediaan ${slaSummary.slaUptimePct}% dengan ${slaSummary.incidentCount} warning/insiden.`,
+              tone: 'amber',
+            }
           : {
-            title: 'Status Layanan: Terdeteksi Gangguan Signifikan',
-            desc: `Tingkat ketersediaan turun ke ${slaSummary.slaUptimePct}% (${slaSummary.downChecks} pengecekan DOWN). Evaluasi segera diperlukan.`,
-            tone: 'rose',
-          };
+              title: 'CRITICAL // SLA BREACH DETECTED',
+              desc: `Ketersediaan turun ke ${slaSummary.slaUptimePct}% (${slaSummary.downChecks} DOWN). Perlu investigasi segera.`,
+              tone: 'rose',
+            };
 
   return (
-    <div className="space-y-4">
-      {/* Executive Client Report Header Banner (Tampil menonjol di Mode Laporan Klien & saat Print PDF) */}
+    <div className="space-y-3">
+      {/* Executive Client Report Header (Grafana Editorial — Zero AI Blue/Purple Gradient) */}
       {isClientPov && (
-        <section className="surface-card print-avoid-break rounded-2xl border-lab-500/30 bg-gradient-to-br from-lab-600/[0.08] via-[var(--bg-surface)] to-emerald-500/[0.05] p-6">
+        <section className="grafana-panel print-avoid-break border-l-4 border-l-lab-500 p-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-1.5 rounded-lg border border-lab-500/30 bg-lab-500/12 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-lab-700 dark:text-lab-300">
+              <div className="inline-flex items-center gap-1.5 rounded border border-lab-500/40 bg-lab-500/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-lab-600 dark:text-lab-400">
                 <FileBarChart2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Service Level &amp; Uptime Report — Client View</span>
+                <span>SLA REPORT // CLIENT VIEW</span>
               </div>
-              <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-                Laporan Kesehatan Layanan Digital
-                {domainFilter !== 'all' ? ` — ${domainFilter}` : ''}
+              <h2 className="mt-2 font-display text-xl font-extrabold uppercase tracking-tight text-[var(--text-primary)] sm:text-2xl">
+                DOMAIN HEALTH REPORT{domainFilter !== 'all' ? ` // ${domainFilter}` : ''}
               </h2>
-              <p className="mt-1 font-mono text-xs text-[var(--text-secondary)]">
-                Periode Laporan: <strong className="text-[var(--text-primary)]">{periodLabel}</strong> • Dicetak/Diakses:{' '}
+              <p className="mt-1 font-mono text-[11px] text-[var(--text-secondary)]">
+                RANGE: <strong className="text-[var(--text-primary)]">{periodLabel}</strong> • GENERATED:{' '}
                 {formatModifiedDate(new Date().toISOString())}
               </p>
             </div>
 
-            <div className="no-print flex flex-wrap items-center gap-2">
+            <div className="no-print flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 onClick={onCopyShareLink}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
+                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 font-mono text-[11px] font-bold uppercase text-[var(--text-primary)] hover:border-lab-500"
               >
                 <Share2 className="h-3.5 w-3.5 text-lab-500" aria-hidden="true" />
-                <span>Salin Link Laporan Klien</span>
+                <span>Share Link</span>
               </button>
               <button
                 type="button"
                 onClick={() => exportFilteredHistoryCsv(filteredRecords, { fromDate, toDate, domainFilter })}
                 disabled={filteredRecords.length === 0}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 text-xs font-semibold text-[var(--text-primary)] disabled:opacity-40"
+                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 font-mono text-[11px] font-bold uppercase text-[var(--text-primary)] disabled:opacity-40"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>CSV Periode</span>
+                <span>CSV</span>
               </button>
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-lab-600 px-4 text-xs font-semibold text-white shadow-sm hover:bg-lab-700"
+                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-lab-500 bg-lab-500 px-3.5 font-mono text-[11px] font-bold uppercase text-zinc-950 shadow-brutal-sm hover:bg-lab-400"
               >
                 <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Cetak / Simpan PDF</span>
+                <span>Print / PDF</span>
               </button>
             </div>
           </div>
 
-          {/* Executive SLA Verdict Box */}
           <div
-            className={`mt-4 flex items-start gap-3 rounded-xl border p-3.5 text-xs ${slaVerdict.tone === 'emerald'
-              ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200'
-              : slaVerdict.tone === 'amber'
-                ? 'border-amber-500/35 bg-amber-500/10 text-amber-900 dark:text-amber-200'
-                : slaVerdict.tone === 'rose'
-                  ? 'border-rose-500/35 bg-rose-500/10 text-rose-900 dark:text-rose-200'
-                  : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 text-[var(--text-secondary)]'
-              }`}
+            className={`mt-4 flex items-start gap-2.5 rounded-md border p-3 text-xs ${
+              slaVerdict.tone === 'emerald'
+                ? 'border-lime-500/40 bg-lime-500/10 text-lime-900 dark:text-lime-200'
+                : slaVerdict.tone === 'amber'
+                  ? 'border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-200'
+                  : slaVerdict.tone === 'rose'
+                    ? 'border-rose-500/40 bg-rose-500/10 text-rose-900 dark:text-rose-200'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+            }`}
           >
             {slaVerdict.tone === 'emerald' ? (
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" aria-hidden="true" />
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-lime-500" aria-hidden="true" />
             ) : slaVerdict.tone === 'amber' ? (
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" aria-hidden="true" />
             ) : slaVerdict.tone === 'rose' ? (
@@ -252,145 +248,63 @@ export default function MonitorAnalyticsView({
               <Activity className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             )}
             <div>
-              <p className="font-display font-bold">{slaVerdict.title}</p>
+              <p className="font-mono text-xs font-bold uppercase">{slaVerdict.title}</p>
               <p className="mt-0.5 opacity-90">{slaVerdict.desc}</p>
             </div>
           </div>
         </section>
       )}
 
-      {/* Filter Rentang Tanggal (Dari Tanggal -> Sampai Tanggal) + Sortir Data */}
-      <section className="no-print surface-card rounded-2xl p-4">
-        <div className="flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between">
-          {/* Date Pickers + Presets */}
-          <div className="flex flex-wrap items-end gap-2.5">
-            <div>
-              <label
-                htmlFor="filter-from-date"
-                className="block font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
-              >
-                Dari Tanggal
-              </label>
-              <div className="relative mt-1">
-                <Calendar
-                  className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-secondary)]"
-                  aria-hidden="true"
-                />
-                <input
-                  id="filter-from-date"
-                  type="date"
-                  value={fromDate}
-                  onChange={(e) => {
-                    setActivePreset('custom');
-                    onChangeDateRange(e.target.value, toDate);
-                  }}
-                  className="h-9 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)]/60 pl-8 pr-2.5 font-mono text-xs text-[var(--text-primary)] focus:border-lab-500 focus:bg-[var(--bg-surface)] focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label
-                htmlFor="filter-to-date"
-                className="block font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
-              >
-                Sampai Tanggal
-              </label>
-              <div className="relative mt-1">
-                <Calendar
-                  className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-secondary)]"
-                  aria-hidden="true"
-                />
-                <input
-                  id="filter-to-date"
-                  type="date"
-                  value={toDate}
-                  onChange={(e) => {
-                    setActivePreset('custom');
-                    onChangeDateRange(fromDate, e.target.value);
-                  }}
-                  className="h-9 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)]/60 pl-8 pr-2.5 font-mono text-xs text-[var(--text-primary)] focus:border-lab-500 focus:bg-[var(--bg-surface)] focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Preset rentang tanggal">
-              {[
-                { key: 'today', label: 'Hari Ini' },
-                { key: '7d', label: '7 Hari' },
-                { key: '30d', label: '30 Hari' },
-                { key: '90d', label: '90 Hari' },
-                { key: 'all', label: 'Semua' },
-              ].map((pr) => (
-                <button
-                  key={pr.key}
-                  type="button"
-                  onClick={() => applyPreset(pr.key)}
-                  aria-pressed={activePreset === pr.key}
-                  className={`h-9 rounded-xl border px-2.5 text-xs font-semibold transition ${activePreset === pr.key
-                    ? 'border-lab-600 bg-lab-600 text-white'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                    }`}
-                >
-                  {pr.label}
-                </button>
+      {/* Compact Grafana Time-Range & Filter Bar */}
+      <GrafanaTimeBar
+        fromDate={fromDate}
+        toDate={toDate}
+        activePreset={activePreset}
+        onSelectPreset={applyPreset}
+        onChangeFrom={(val) => {
+          setActivePreset('custom');
+          onChangeDateRange(val, toDate);
+        }}
+        onChangeTo={(val) => {
+          setActivePreset('custom');
+          onChangeDateRange(fromDate, val);
+        }}
+        rightSlot={
+          <>
+            <select
+              aria-label="Filter domain"
+              value={domainFilter}
+              onChange={(e) => onChangeDomainFilter(e.target.value)}
+              className="h-7 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 font-mono text-[11px] font-semibold text-[var(--text-primary)] focus:border-lab-500 focus:outline-none"
+            >
+              <option value="all">ALL DOMAINS ({domains.length})</option>
+              {domains.map((d) => (
+                <option key={d.domain} value={d.domain}>
+                  {d.domain}
+                </option>
               ))}
-            </div>
-          </div>
+            </select>
 
-          {/* Domain Scope + Sort Selector + Export */}
-          <div className="flex flex-wrap items-end gap-2">
-            <div>
-              <label
-                htmlFor="filter-domain-select"
-                className="block font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
-              >
-                Layanan / Domain
-              </label>
+            <div className="relative">
+              <ArrowUpDown
+                className="pointer-events-none absolute left-2 top-1/2 h-3 w-3 -translate-y-1/2 text-[var(--text-secondary)]"
+                aria-hidden="true"
+              />
               <select
-                id="filter-domain-select"
-                value={domainFilter}
-                onChange={(e) => onChangeDomainFilter(e.target.value)}
-                className="mt-1 h-9 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)]/60 px-3 font-mono text-xs font-medium text-[var(--text-primary)] focus:border-lab-500 focus:outline-none"
+                aria-label="Urutkan data riwayat"
+                value={sortBy}
+                onChange={(e) => onChangeSortBy(e.target.value)}
+                className="h-7 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] pl-6 pr-2 font-mono text-[11px] font-semibold text-[var(--text-primary)] focus:border-lab-500 focus:outline-none"
               >
-                <option value="all">Semua Domain ({domains.length})</option>
-                {domains.map((d) => (
-                  <option key={d.domain} value={d.domain}>
-                    {d.domain}
-                    {d.label ? ` — ${d.label}` : ''}
-                  </option>
-                ))}
+                <option value="timestamp_desc">NEWEST</option>
+                <option value="timestamp_asc">OLDEST</option>
+                <option value="latency_desc">TTFB HIGH</option>
+                <option value="latency_asc">TTFB LOW</option>
+                <option value="health_asc">HEALTH LOW</option>
+                <option value="health_desc">HEALTH HIGH</option>
+                <option value="status_severity">DOWN FIRST</option>
+                <option value="domain_asc">DOMAIN A-Z</option>
               </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="sort-history-select"
-                className="block font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
-              >
-                Urutkan Data
-              </label>
-              <div className="relative mt-1">
-                <ArrowUpDown
-                  className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-secondary)]"
-                  aria-hidden="true"
-                />
-                <select
-                  id="sort-history-select"
-                  value={sortBy}
-                  onChange={(e) => onChangeSortBy(e.target.value)}
-                  className="h-9 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)]/60 pl-8 pr-3 text-xs font-medium text-[var(--text-primary)] focus:border-lab-500 focus:outline-none"
-                >
-                  <option value="timestamp_desc">Tanggal: Terbaru → Terlama</option>
-                  <option value="timestamp_asc">Tanggal: Terlama → Terbaru</option>
-                  <option value="latency_desc">Latency: Tertinggi → Terendah</option>
-                  <option value="latency_asc">Latency: Terendah → Tertinggi</option>
-                  <option value="health_asc">Health Score: Terendah → Tertinggi</option>
-                  <option value="health_desc">Health Score: Tertinggi → Terendah</option>
-                  <option value="status_severity">Status: Gangguan / Down Dulu</option>
-                  <option value="domain_asc">Nama Domain (A → Z)</option>
-                </select>
-              </div>
             </div>
 
             {!isClientPov && (
@@ -398,207 +312,170 @@ export default function MonitorAnalyticsView({
                 type="button"
                 onClick={() => exportFilteredHistoryCsv(filteredRecords, { fromDate, toDate, domainFilter })}
                 disabled={filteredRecords.length === 0}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-40"
+                className="inline-flex h-7 items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 font-mono text-[10px] font-bold uppercase text-[var(--text-primary)] hover:border-lab-500 disabled:opacity-40"
               >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Ekspor CSV</span>
+                <Download className="h-3 w-3" aria-hidden="true" />
+                <span>CSV</span>
+              </button>
+            )}
+          </>
+        }
+      />
+
+      {/* 4 Grafana Stat Panels with Inline Sparklines */}
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <GrafanaStatPanel
+          label="SLA Uptime"
+          value={slaSummary.slaUptimePct !== null ? slaSummary.slaUptimePct : '—'}
+          unit={slaSummary.slaUptimePct !== null ? '%' : ''}
+          tone={
+            slaSummary.slaUptimePct === null
+              ? 'neutral'
+              : slaSummary.slaUptimePct >= 99
+                ? 'lime'
+                : slaSummary.slaUptimePct >= 95
+                  ? 'amber'
+                  : 'rose'
+          }
+          icon={CheckCircle2}
+          sparklineData={uptimeSpark}
+          subtext={`${slaSummary.totalChecks} checks • ${slaSummary.downChecks} down`}
+        />
+
+        <GrafanaStatPanel
+          label="TTFB Latency"
+          value={slaSummary.avgLatency !== null ? slaSummary.avgLatency : '—'}
+          unit={slaSummary.avgLatency !== null ? 'ms' : ''}
+          tone="orange"
+          icon={Clock}
+          sparklineData={latencySpark}
+          subtext={`P95 ${slaSummary.p95Latency ?? '—'}ms • Max ${slaSummary.maxLatency ?? '—'}ms`}
+        />
+
+        <GrafanaStatPanel
+          label="Health / Sec"
+          value={slaSummary.totalChecks > 0 ? slaSummary.avgHealthScore : '—'}
+          unit={slaSummary.totalChecks > 0 ? '/100' : ''}
+          tone="cyan"
+          icon={ShieldCheck}
+          subtext={`Hdr ${slaSummary.avgSecurityScore}/100 • Mail ${slaSummary.avgEmailScore}/100`}
+        />
+
+        <GrafanaStatPanel
+          label="Alerts / Warn"
+          value={slaSummary.incidentCount}
+          tone={slaSummary.downChecks > 0 ? 'rose' : slaSummary.warningChecks > 0 ? 'amber' : 'lime'}
+          icon={AlertTriangle}
+          subtext={`${slaSummary.warningChecks} warn • ${slaSummary.downChecks} critical`}
+        />
+      </section>
+
+      {filteredRecords.length === 0 ? (
+        <GrafanaPanel title="TELEMETRY // EMPTY RANGE" badge="0 RECORDS">
+          <div className="py-12 text-center">
+            <FileBarChart2 className="mx-auto h-7 w-7 text-lab-500" aria-hidden="true" />
+            <h3 className="mt-3 font-display text-base font-bold text-[var(--text-primary)]">
+              NO LOGS IN {periodLabel}
+            </h3>
+            <p className="mx-auto mt-1 max-w-md font-mono text-xs text-[var(--text-secondary)]">
+              Jalankan scan domain untuk merekam titik data time-series ke grafik Grafana ini.
+            </p>
+            {domains.length > 0 && (
+              <button
+                type="button"
+                disabled={isScanning}
+                onClick={onScanNow}
+                className="no-print mt-4 inline-flex h-9 items-center gap-1.5 rounded-md border border-lab-500 bg-lab-500 px-4 font-mono text-xs font-bold uppercase text-zinc-950 shadow-brutal-sm hover:bg-lab-400 disabled:opacity-50"
+              >
+                <Activity className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>SCAN NOW ({domains.length})</span>
               </button>
             )}
           </div>
-        </div>
-      </section>
-
-      {/* 4 Kartu KPI SLA Utama */}
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="surface-card print-avoid-break rounded-2xl p-4">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-              SLA Uptime Periode
-            </span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-500" aria-hidden="true" />
-          </div>
-          <p className="mt-2 font-display text-2xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums sm:text-3xl">
-            {slaSummary.slaUptimePct !== null ? `${slaSummary.slaUptimePct}%` : '—'}
-          </p>
-          <p className="mt-1 font-mono text-[11px] text-[var(--text-secondary)] tabular-nums">
-            {slaSummary.totalChecks} pengecekan • {slaSummary.downChecks} down
-          </p>
-        </div>
-
-        <div className="surface-card print-avoid-break rounded-2xl p-4">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-              Kecepatan (Avg / P95)
-            </span>
-            <Clock className="h-4 w-4 text-lab-500" aria-hidden="true" />
-          </div>
-          <p className="mt-2 font-display text-2xl font-bold text-[var(--text-primary)] tabular-nums sm:text-3xl">
-            {slaSummary.avgLatency !== null ? `${slaSummary.avgLatency} ms` : '—'}
-          </p>
-          <p className="mt-1 font-mono text-[11px] text-[var(--text-secondary)] tabular-nums">
-            P95: {slaSummary.p95Latency ?? '—'} ms • Min/Max: {slaSummary.minLatency ?? '—'}/{slaSummary.maxLatency ?? '—'} ms
-          </p>
-        </div>
-
-        <div className="surface-card print-avoid-break rounded-2xl p-4">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-              Rata-Rata Health &amp; Sec
-            </span>
-            <ShieldCheck className="h-4 w-4 text-sky-500" aria-hidden="true" />
-          </div>
-          <p className="mt-2 font-display text-2xl font-bold text-[var(--text-primary)] tabular-nums sm:text-3xl">
-            {slaSummary.totalChecks > 0 ? `${slaSummary.avgHealthScore}/100` : '—'}
-          </p>
-          <p className="mt-1 font-mono text-[11px] text-[var(--text-secondary)] tabular-nums">
-            Security Headers: {slaSummary.avgSecurityScore}/100 • Email: {slaSummary.avgEmailScore}/100
-          </p>
-        </div>
-
-        <div className="surface-card print-avoid-break rounded-2xl p-4">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-              Total Insiden / Warning
-            </span>
-            <AlertTriangle
-              className={`h-4 w-4 ${slaSummary.incidentCount > 0 ? 'text-amber-500' : 'text-emerald-500'}`}
-              aria-hidden="true"
-            />
-          </div>
-          <p
-            className={`mt-2 font-display text-2xl font-bold tabular-nums sm:text-3xl ${slaSummary.downChecks > 0
-              ? 'text-rose-600 dark:text-rose-400'
-              : slaSummary.warningChecks > 0
-                ? 'text-amber-600 dark:text-amber-400'
-                : 'text-emerald-600 dark:text-emerald-400'
-              }`}
-          >
-            {slaSummary.incidentCount}
-          </p>
-          <p className="mt-1 font-mono text-[11px] text-[var(--text-secondary)] tabular-nums">
-            {slaSummary.warningChecks} warning • {slaSummary.downChecks} gangguan kritis
-          </p>
-        </div>
-      </section>
-
-      {/* Jika belum ada data riwayat pada periode ini */}
-      {filteredRecords.length === 0 ? (
-        <div className="surface-card rounded-2xl px-6 py-14 text-center">
-          <FileBarChart2 className="mx-auto h-8 w-8 text-[var(--text-secondary)]" aria-hidden="true" />
-          <h3 className="mt-3 font-display text-base font-bold text-[var(--text-primary)]">
-            Belum Ada Log Pengecekan pada Periode {periodLabel}
-          </h3>
-          <p className="mx-auto mt-1.5 max-w-md text-xs text-[var(--text-secondary)]">
-            Setiap kali Anda menjalankan <strong>Scan Semua</strong> atau <strong>Inspeksi Cepat</strong>, data akan terekam otomatis ke grafik riwayat ini (dan tersinkron ke Cloud jika Editor Mode aktif).
-          </p>
-          {domains.length > 0 && (
-            <button
-              type="button"
-              disabled={isScanning}
-              onClick={onScanNow}
-              className="no-print mt-4 inline-flex h-10 items-center gap-2 rounded-xl bg-lab-600 px-4 text-xs font-semibold text-white hover:bg-lab-700 disabled:opacity-50"
-            >
-              <Activity className="h-4 w-4" aria-hidden="true" />
-              <span>Rekam Data Scan Sekarang ({domains.length} Domain)</span>
-            </button>
-          )}
-        </div>
+        </GrafanaPanel>
       ) : (
         <>
-          {/* Statuspage-style Daily Heartbeat Strip */}
+          {/* Grafana State Timeline / Daily Heartbeat Strip */}
           {dailySlaSeries.length > 0 && (
-            <section className="surface-card print-avoid-break rounded-2xl p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h3 className="font-display text-sm font-bold text-[var(--text-primary)]">
-                    Pita Ketersediaan Harian (Uptime Heartbeat)
-                  </h3>
-                  <p className="text-xs text-[var(--text-secondary)]">
-                    Visualisasi status harian layanan selama {dailySlaSeries.length} hari tercatat pada periode {periodLabel}.
-                  </p>
-                </div>
-                <span className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
-                  {slaSummary.slaUptimePct}% Uptime
+            <GrafanaPanel
+              title={`STATE TIMELINE // ${dailySlaSeries.length} DAYS`}
+              badge="HEARTBEAT"
+              headerRight={
+                <span className="font-mono text-[11px] font-bold text-lime-600 dark:text-lime-400 tabular-nums">
+                  {slaSummary.slaUptimePct}% UP
                 </span>
-              </div>
-
-              <div className="mt-3.5 flex items-end gap-1 overflow-x-auto pb-1">
+              }
+            >
+              <div className="flex items-end gap-[3px] overflow-x-auto pb-1">
                 {dailySlaSeries.map((day) => {
                   const barColor =
                     day.down > 0
                       ? 'bg-rose-500 hover:bg-rose-400'
                       : day.warning > 0
-                        ? 'bg-amber-500 hover:bg-amber-400'
-                        : 'bg-emerald-500 hover:bg-emerald-400';
+                        ? 'bg-amber-400 hover:bg-amber-300'
+                        : 'bg-lime-400 hover:bg-lime-300';
                   return (
                     <div
                       key={day.date}
                       title={`${day.date} • Uptime ${day.uptimePct}% (${day.online} OK, ${day.warning} Warn, ${day.down} Down) • Avg ${day.avgLatency} ms`}
-                      className={`h-9 min-w-[10px] flex-1 rounded-sm transition ${barColor}`}
+                      className={`h-8 min-w-[8px] flex-1 rounded-[2px] transition ${barColor}`}
                     />
                   );
                 })}
               </div>
-
               <div className="mt-2 flex items-center justify-between font-mono text-[10px] text-[var(--text-secondary)]">
                 <span>{dailySlaSeries[0]?.shortDate}</span>
                 <div className="flex items-center gap-3">
                   <span className="inline-flex items-center gap-1">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500" /> Normal
+                    <span className="h-2 w-2 rounded-[1px] bg-lime-400" /> OK
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <span className="h-2 w-2 rounded-full bg-amber-500" /> Warning
+                    <span className="h-2 w-2 rounded-[1px] bg-amber-400" /> WARN
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <span className="h-2 w-2 rounded-full bg-rose-500" /> Down
+                    <span className="h-2 w-2 rounded-[1px] bg-rose-500" /> DOWN
                   </span>
                 </div>
                 <span>{dailySlaSeries[dailySlaSeries.length - 1]?.shortDate}</span>
               </div>
-            </section>
+            </GrafanaPanel>
           )}
 
-          {/* ROW GRAFIK 1: Tren Latency (TTFB) + Donut Distribusi Status */}
-          <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-            {/* Chart 1: Latency TTFB & Health Score Trend */}
-            <div className="surface-card print-avoid-break rounded-2xl p-5 lg:col-span-8">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h3 className="flex items-center gap-2 font-display text-sm font-bold text-[var(--text-primary)]">
-                    <TrendingUp className="h-4 w-4 text-lab-500" aria-hidden="true" />
-                    <span>Grafik Tren Waktu Respons (Latency TTFB) &amp; Health Score</span>
-                  </h3>
-                  <p className="text-xs text-[var(--text-secondary)]">
-                    Pemantauan kronologis kecepatan respon server (ms) disertai garis ambang rata-rata.
-                  </p>
-                </div>
-                {slaSummary.avgLatency !== null && (
-                  <span className="rounded-lg bg-lab-500/12 px-2.5 py-1 font-mono text-[11px] font-bold text-lab-700 dark:text-lab-300 tabular-nums">
-                    Avg: {slaSummary.avgLatency} ms • P95: {slaSummary.p95Latency} ms
+          {/* ROW 1: Grafana Time-Series TTFB + Health Score (8 cols) + Donut Distribution (4 cols) */}
+          <section className="grid grid-cols-1 gap-3 lg:grid-cols-12">
+            <GrafanaPanel
+              title="HTTP TTFB LATENCY & HEALTH // TIME SERIES"
+              badge="MS + SCORE"
+              live
+              className="lg:col-span-8"
+              headerRight={
+                slaSummary.avgLatency !== null && (
+                  <span className="font-mono text-[10px] font-bold text-lab-600 dark:text-lab-400 tabular-nums">
+                    AVG {slaSummary.avgLatency}ms • P95 {slaSummary.p95Latency}ms
                   </span>
-                )}
-              </div>
-
-              <div className="h-72 w-full">
+                )
+              }
+            >
+              <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <ComposedChart data={latencySeries} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
+                  <ComposedChart data={latencySeries} margin={{ top: 6, right: 10, left: -14, bottom: 0 }}>
                     <defs>
-                      <linearGradient id="latencyAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.32} />
-                        <stop offset="95%" stopColor="#3b82f6" stopOpacity={0.02} />
+                      <linearGradient id="grafanaTtfbGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#ff5c1a" stopOpacity={0.34} />
+                        <stop offset="95%" stopColor="#ff5c1a" stopOpacity={0.02} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" vertical={false} />
+                    <CartesianGrid strokeDasharray="2 3" stroke="var(--border-subtle)" />
                     <XAxis
                       dataKey="label"
-                      tick={{ fontSize: 10, fill: 'var(--text-secondary)' }}
+                      tick={{ fontSize: 10, fill: 'var(--text-secondary)', fontFamily: 'JetBrains Mono' }}
                       tickLine={false}
                       axisLine={{ stroke: 'var(--border-subtle)' }}
                       minTickGap={24}
                     />
                     <YAxis
                       yAxisId="left"
-                      tick={{ fontSize: 10, fill: 'var(--text-secondary)' }}
+                      tick={{ fontSize: 10, fill: 'var(--text-secondary)', fontFamily: 'JetBrains Mono' }}
                       tickLine={false}
                       axisLine={false}
                       unit="ms"
@@ -607,97 +484,88 @@ export default function MonitorAnalyticsView({
                       yAxisId="right"
                       orientation="right"
                       domain={[0, 100]}
-                      tick={{ fontSize: 10, fill: 'var(--text-secondary)' }}
+                      tick={{ fontSize: 10, fill: 'var(--text-secondary)', fontFamily: 'JetBrains Mono' }}
                       tickLine={false}
                       axisLine={false}
                     />
-                    <Tooltip content={<ChartTooltipCard />} />
-                    <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
+                    <Tooltip content={<GrafanaTooltip />} />
                     {slaSummary.avgLatency !== null && (
                       <ReferenceLine
                         yAxisId="left"
                         y={slaSummary.avgLatency}
-                        stroke="#f59e0b"
-                        strokeDasharray="4 4"
-                        label={{
-                          value: `Avg ${slaSummary.avgLatency}ms`,
-                          position: 'insideTopRight',
-                          fill: '#f59e0b',
-                          fontSize: 10,
-                        }}
+                        stroke="#facc15"
+                        strokeDasharray="3 3"
+                        strokeOpacity={0.7}
                       />
                     )}
                     <Area
                       yAxisId="left"
-                      type="monotone"
+                      type="linear"
                       dataKey="latencyMs"
-                      name="Latency TTFB"
+                      name="TTFB Latency"
                       unit=" ms"
-                      stroke="#3b82f6"
+                      stroke="#ff5c1a"
                       strokeWidth={2}
-                      fill="url(#latencyAreaGrad)"
+                      fill="url(#grafanaTtfbGrad)"
                     />
                     <Line
                       yAxisId="right"
-                      type="monotone"
+                      type="stepAfter"
                       dataKey="healthScore"
                       name="Health Score"
                       unit="/100"
-                      stroke="#10b981"
+                      stroke="#a3e635"
                       strokeWidth={2}
-                      dot={{ r: 2.5 }}
+                      dot={false}
                     />
                   </ComposedChart>
                 </ResponsiveContainer>
               </div>
-            </div>
+              <GrafanaLegendTable rows={latencyLegendRows} />
+            </GrafanaPanel>
 
-            {/* Chart 3: Donut Distribusi Status */}
-            <div className="surface-card print-avoid-break flex flex-col justify-between rounded-2xl p-5 lg:col-span-4">
-              <div>
-                <h3 className="font-display text-sm font-bold text-[var(--text-primary)]">
-                  Distribusi Status Pengecekan
-                </h3>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  Proporsi hasil pemantauan pada rentang tanggal terpilih.
-                </p>
-              </div>
-
+            <GrafanaPanel
+              title="CHECK STATUS RATIO"
+              badge="DONUT"
+              className="lg:col-span-4"
+            >
               <div className="relative h-56 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie
-                      data={statusDistribution}
+                      data={grafanaStatusDist}
                       dataKey="value"
                       nameKey="name"
                       cx="50%"
                       cy="50%"
                       innerRadius={56}
-                      outerRadius={82}
-                      paddingAngle={3}
+                      outerRadius={80}
+                      paddingAngle={2}
+                      stroke="var(--bg-surface)"
+                      strokeWidth={2}
                     >
-                      {statusDistribution.map((entry) => (
+                      {grafanaStatusDist.map((entry) => (
                         <Cell key={entry.key} fill={entry.color} />
                       ))}
                     </Pie>
-                    <Tooltip content={<ChartTooltipCard />} />
+                    <Tooltip content={<GrafanaTooltip />} />
                   </PieChart>
                 </ResponsiveContainer>
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="font-display text-2xl font-bold text-[var(--text-primary)] tabular-nums">
+                  <span className="font-mono text-2xl font-bold text-[var(--text-primary)] tabular-nums">
                     {slaSummary.slaUptimePct}%
                   </span>
-                  <span className="font-mono text-[10px] uppercase text-[var(--text-secondary)]">
-                    SLA Uptime
+                  <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-[var(--text-secondary)]">
+                    SLA UP
                   </span>
                 </div>
               </div>
 
-              <div className="space-y-1.5 border-t border-[var(--border-subtle)] pt-3 font-mono text-[11px]">
-                {statusDistribution.map((item) => (
+              <div className="mt-2 space-y-1.5 border-t border-[var(--border-subtle)] pt-2.5 font-mono text-[10px]">
+                {grafanaStatusDist.map((item) => (
                   <div key={item.key} className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-2 text-[var(--text-secondary)]">
-                      <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: item.color }} />
+                    <span className="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
+                      <span className="h-2 w-2 rounded-[1px]" style={{ backgroundColor: item.color }} />
                       <span>{item.name}</span>
                     </span>
                     <span className="font-bold text-[var(--text-primary)] tabular-nums">
@@ -706,36 +574,30 @@ export default function MonitorAnalyticsView({
                   </div>
                 ))}
               </div>
-            </div>
+            </GrafanaPanel>
           </section>
 
-          {/* ROW GRAFIK 2: Rekap Harian Online/Warning/Down + Radar Kualitas Layanan 6 Dimensi */}
-          <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-            {/* Chart 2: Daily Stacked Status + Uptime % Line */}
-            <div className="surface-card print-avoid-break rounded-2xl p-5 lg:col-span-7">
-              <div className="mb-4">
-                <h3 className="font-display text-sm font-bold text-[var(--text-primary)]">
-                  Grafik Volume Pengecekan Harian &amp; SLA Uptime (%)
-                </h3>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  Jumlah status Online, Warning, dan Down per hari beserta garis persentase ketersediaan.
-                </p>
-              </div>
-
-              <div className="h-64 w-full">
+          {/* ROW 2: Daily Volume + Uptime % (7 cols) + 6-Axis Radar (5 cols) */}
+          <section className="grid grid-cols-1 gap-3 lg:grid-cols-12">
+            <GrafanaPanel
+              title="DAILY PROBE VOLUME & UPTIME SLA"
+              badge="STACKED BAR"
+              className="lg:col-span-7"
+            >
+              <div className="h-60 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <ComposedChart data={dailySlaSeries} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" vertical={false} />
+                  <ComposedChart data={dailySlaSeries} margin={{ top: 8, right: 10, left: -16, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="2 3" stroke="var(--border-subtle)" />
                     <XAxis
                       dataKey="shortDate"
-                      tick={{ fontSize: 10, fill: 'var(--text-secondary)' }}
+                      tick={{ fontSize: 10, fill: 'var(--text-secondary)', fontFamily: 'JetBrains Mono' }}
                       tickLine={false}
                       axisLine={{ stroke: 'var(--border-subtle)' }}
                     />
                     <YAxis
                       yAxisId="left"
                       allowDecimals={false}
-                      tick={{ fontSize: 10, fill: 'var(--text-secondary)' }}
+                      tick={{ fontSize: 10, fill: 'var(--text-secondary)', fontFamily: 'JetBrains Mono' }}
                       tickLine={false}
                       axisLine={false}
                     />
@@ -744,366 +606,223 @@ export default function MonitorAnalyticsView({
                       orientation="right"
                       domain={[0, 100]}
                       unit="%"
-                      tick={{ fontSize: 10, fill: 'var(--text-secondary)' }}
+                      tick={{ fontSize: 10, fill: 'var(--text-secondary)', fontFamily: 'JetBrains Mono' }}
                       tickLine={false}
                       axisLine={false}
                     />
-                    <Tooltip content={<ChartTooltipCard />} />
-                    <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
-                    <Bar yAxisId="left" dataKey="online" stackId="a" name="Online" fill="#10b981" radius={[0, 0, 0, 0]} />
-                    <Bar yAxisId="left" dataKey="warning" stackId="a" name="Warning" fill="#f59e0b" />
-                    <Bar yAxisId="left" dataKey="down" stackId="a" name="Down" fill="#ef4444" radius={[4, 4, 0, 0]} />
+                    <Tooltip content={<GrafanaTooltip />} />
+                    <Legend wrapperStyle={{ fontSize: '10px', fontFamily: 'JetBrains Mono', paddingTop: '6px' }} />
+                    <Bar yAxisId="left" dataKey="online" stackId="a" name="OK" fill="#a3e635" />
+                    <Bar yAxisId="left" dataKey="warning" stackId="a" name="WARN" fill="#facc15" />
+                    <Bar yAxisId="left" dataKey="down" stackId="a" name="DOWN" fill="#f43f5e" radius={[2, 2, 0, 0]} />
                     <Line
                       yAxisId="right"
-                      type="monotone"
+                      type="stepAfter"
                       dataKey="uptimePct"
-                      name="Uptime SLA"
+                      name="SLA %"
                       unit="%"
-                      stroke="#3b82f6"
-                      strokeWidth={2.5}
-                      dot={{ r: 3 }}
+                      stroke="#22d3ee"
+                      strokeWidth={2}
+                      dot={{ r: 2.5 }}
                     />
                   </ComposedChart>
                 </ResponsiveContainer>
               </div>
-            </div>
+            </GrafanaPanel>
 
-            {/* Chart 5: Radar 6 Dimensi Kualitas Layanan */}
-            <div className="surface-card print-avoid-break rounded-2xl p-5 lg:col-span-5">
-              <div className="mb-2">
-                <h3 className="font-display text-sm font-bold text-[var(--text-primary)]">
-                  Radar Kualitas Layanan 6 Dimensi
-                </h3>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  Evaluasi komprehensif: Uptime, Kecepatan, Security Headers, SSL, Email Auth, dan HTTPS.
-                </p>
-              </div>
-
-              <div className="h-64 w-full">
+            <GrafanaPanel
+              title="6-DIMENSION QUALITY RADAR"
+              badge="0-100"
+              className="lg:col-span-5"
+            >
+              <div className="h-60 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <RadarChart data={serviceQualityRadar} cx="50%" cy="50%" outerRadius="72%">
                     <PolarGrid stroke="var(--border-subtle)" />
                     <PolarAngleAxis
                       dataKey="metric"
-                      tick={{ fontSize: 10, fill: 'var(--text-secondary)' }}
+                      tick={{ fontSize: 10, fill: 'var(--text-secondary)', fontFamily: 'JetBrains Mono' }}
                     />
                     <PolarRadiusAxis
                       angle={30}
                       domain={[0, 100]}
-                      tick={{ fontSize: 9, fill: 'var(--text-secondary)' }}
+                      tick={{ fontSize: 9, fill: 'var(--text-secondary)', fontFamily: 'JetBrains Mono' }}
                     />
                     <Radar
-                      name="Skor Layanan"
+                      name="Score"
                       dataKey="score"
-                      stroke="#2563eb"
-                      fill="#3b82f6"
+                      stroke="#ff5c1a"
+                      fill="#ff5c1a"
                       fillOpacity={0.28}
                       strokeWidth={2}
                     />
-                    <Tooltip content={<ChartTooltipCard />} />
+                    <Tooltip content={<GrafanaTooltip />} />
                   </RadarChart>
                 </ResponsiveContainer>
               </div>
-            </div>
+            </GrafanaPanel>
           </section>
 
-          {/* ROW GRAFIK 3: Perbandingan Antar Domain + Timeline Sisa Masa SSL & Domain */}
-          <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-            {/* Chart 4: Perbandingan Avg Latency & Health Score per Domain */}
-            <div className="surface-card print-avoid-break rounded-2xl p-5 lg:col-span-6">
-              <div className="mb-4">
-                <h3 className="flex items-center gap-2 font-display text-sm font-bold text-[var(--text-primary)]">
-                  <Layers className="h-4 w-4 text-sky-500" aria-hidden="true" />
-                  <span>Perbandingan Latency &amp; Health Score Antar Domain</span>
-                </h3>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  Membandingkan performa rata-rata tiap layanan pada rentang tanggal terpilih.
-                </p>
-              </div>
-
-              <div className="h-64 w-full">
+          {/* ROW 3: Per-Domain Comparison + SSL/RDAP Expiry Timeline */}
+          <section className="grid grid-cols-1 gap-3 lg:grid-cols-12">
+            <GrafanaPanel
+              title="PER-DOMAIN LATENCY & HEALTH"
+              badge="BENCHMARK"
+              className="lg:col-span-6"
+            >
+              <div className="h-60 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     data={domainComparison}
                     layout="vertical"
-                    margin={{ top: 4, right: 16, left: 10, bottom: 0 }}
+                    margin={{ top: 4, right: 14, left: 8, bottom: 0 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" horizontal={false} />
-                    <XAxis type="number" tick={{ fontSize: 10, fill: 'var(--text-secondary)' }} />
+                    <CartesianGrid strokeDasharray="2 3" stroke="var(--border-subtle)" horizontal={false} />
+                    <XAxis
+                      type="number"
+                      tick={{ fontSize: 10, fill: 'var(--text-secondary)', fontFamily: 'JetBrains Mono' }}
+                    />
                     <YAxis
                       type="category"
                       dataKey="domain"
                       width={130}
-                      tick={{ fontSize: 10, fill: 'var(--text-primary)' }}
+                      tick={{ fontSize: 10, fill: 'var(--text-primary)', fontFamily: 'JetBrains Mono' }}
                     />
-                    <Tooltip content={<ChartTooltipCard />} />
-                    <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '6px' }} />
-                    <Bar dataKey="avgHealthScore" name="Health Score" unit="/100" fill="#10b981" radius={[0, 4, 4, 0]} />
-                    <Bar dataKey="avgLatency" name="Avg Latency" unit=" ms" fill="#3b82f6" radius={[0, 4, 4, 0]} />
+                    <Tooltip content={<GrafanaTooltip />} />
+                    <Legend wrapperStyle={{ fontSize: '10px', fontFamily: 'JetBrains Mono', paddingTop: '6px' }} />
+                    <Bar dataKey="avgHealthScore" name="HEALTH" unit="/100" fill="#a3e635" radius={[0, 2, 2, 0]} />
+                    <Bar dataKey="avgLatency" name="AVG TTFB" unit=" ms" fill="#ff5c1a" radius={[0, 2, 2, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
-            </div>
+            </GrafanaPanel>
 
-            {/* Chart 6: Jadwal Masa Berlaku SSL & Registrasi Domain */}
-            <div className="surface-card print-avoid-break rounded-2xl p-5 lg:col-span-6">
-              <div className="mb-4">
-                <h3 className="font-display text-sm font-bold text-[var(--text-primary)]">
-                  Sisa Masa Berlaku SSL &amp; Registrasi Domain (Hari)
-                </h3>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  Pemantauan perpanjangan sertifikat SSL dan registrasi RDAP (garis peringatan 30 hari).
-                </p>
-              </div>
-
+            <GrafanaPanel
+              title="SSL & DOMAIN EXPIRY HORIZON"
+              badge="DAYS LEFT"
+              className="lg:col-span-6"
+            >
               {expiryTimeline.length === 0 ? (
-                <div className="flex h-64 items-center justify-center text-xs text-[var(--text-secondary)]">
-                  Belum ada data sisa masa berlaku SSL/RDAP.
+                <div className="flex h-60 items-center justify-center font-mono text-xs text-[var(--text-secondary)]">
+                  NO SSL/RDAP EXPIRY DATA
                 </div>
               ) : (
-                <div className="h-64 w-full">
+                <div className="h-60 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart
                       data={expiryTimeline}
                       layout="vertical"
-                      margin={{ top: 4, right: 16, left: 10, bottom: 0 }}
+                      margin={{ top: 4, right: 14, left: 8, bottom: 0 }}
                     >
-                      <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" horizontal={false} />
-                      <XAxis type="number" tick={{ fontSize: 10, fill: 'var(--text-secondary)' }} unit="h" />
+                      <CartesianGrid strokeDasharray="2 3" stroke="var(--border-subtle)" horizontal={false} />
+                      <XAxis
+                        type="number"
+                        tick={{ fontSize: 10, fill: 'var(--text-secondary)', fontFamily: 'JetBrains Mono' }}
+                        unit="d"
+                      />
                       <YAxis
                         type="category"
                         dataKey="domain"
                         width={130}
-                        tick={{ fontSize: 10, fill: 'var(--text-primary)' }}
+                        tick={{ fontSize: 10, fill: 'var(--text-primary)', fontFamily: 'JetBrains Mono' }}
                       />
-                      <Tooltip content={<ChartTooltipCard />} />
-                      <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '6px' }} />
-                      <ReferenceLine x={30} stroke="#f59e0b" strokeDasharray="4 4" />
-                      <Bar dataKey="sslDays" name="Sisa SSL" unit=" hari" fill="#8b5cf6" radius={[0, 4, 4, 0]} />
-                      <Bar dataKey="domainDays" name="Sisa Domain (RDAP)" unit=" hari" fill="#06b6d4" radius={[0, 4, 4, 0]} />
+                      <Tooltip content={<GrafanaTooltip />} />
+                      <Legend wrapperStyle={{ fontSize: '10px', fontFamily: 'JetBrains Mono', paddingTop: '6px' }} />
+                      <ReferenceLine x={30} stroke="#facc15" strokeDasharray="3 3" />
+                      <Bar dataKey="sslDays" name="SSL DAYS" unit=" d" fill="#e879f9" radius={[0, 2, 2, 0]} />
+                      <Bar dataKey="domainDays" name="RDAP DAYS" unit=" d" fill="#22d3ee" radius={[0, 2, 2, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
               )}
-            </div>
+            </GrafanaPanel>
           </section>
 
-          {/* Ringkasan SLA Per Layanan (Sangat Berguna untuk Laporan Klien) */}
-          <section className="surface-card print-avoid-break overflow-hidden rounded-2xl">
-            <div className="border-b border-[var(--border-subtle)] p-4 sm:px-5">
-              <h3 className="font-display text-sm font-bold text-[var(--text-primary)]">
-                Ringkasan SLA &amp; Performa per Layanan ({domainComparison.length} Domain)
-              </h3>
-              <p className="text-xs text-[var(--text-secondary)]">
-                Rekapitulasi ketersediaan, rata-rata waktu respons, skor kesehatan, serta masa aktif SSL/Domain.
-              </p>
-            </div>
+          {/* SLA Summary Table per Domain */}
+          <GrafanaPanel
+            title={`SLA SUMMARY BY DOMAIN (${domainComparison.length})`}
+            badge="BREAKDOWN"
+            bodyClassName="p-0"
+          >
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
-                    <th className="py-3 pl-5 pr-3">Layanan / Domain</th>
-                    <th className="px-3 py-3">SLA Uptime</th>
-                    <th className="px-3 py-3">Avg Latency</th>
-                    <th className="px-3 py-3">Avg Health</th>
-                    <th className="px-3 py-3">Cek (OK/W/D)</th>
-                    <th className="py-3 pl-3 pr-5 text-right">SSL / Domain Exp</th>
+                  <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50 font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
+                    <th className="py-2.5 pl-4 pr-3">Domain</th>
+                    <th className="px-3 py-2.5">SLA %</th>
+                    <th className="px-3 py-2.5">Avg TTFB</th>
+                    <th className="px-3 py-2.5">Health</th>
+                    <th className="px-3 py-2.5">OK / W / D</th>
+                    <th className="py-2.5 pl-3 pr-4 text-right">SSL / RDAP</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--border-subtle)] font-mono tabular-nums">
+                <tbody className="divide-y divide-[var(--border-subtle)] font-mono text-[11px] tabular-nums">
                   {domainComparison.map((row) => (
-                    <tr key={row.domain}>
-                      <td className="py-3 pl-5 pr-3 font-sans">
-                        <p className="font-mono font-bold text-[var(--text-primary)]">{row.domain}</p>
+                    <tr key={row.domain} className="hover:bg-[var(--bg-elevated)]/40">
+                      <td className="py-2.5 pl-4 pr-3">
+                        <p className="font-bold text-[var(--text-primary)]">{row.domain}</p>
                         {row.label && (
-                          <p className="text-[11px] text-[var(--text-secondary)]">{row.label}</p>
+                          <p className="font-sans text-[11px] text-[var(--text-secondary)]">{row.label}</p>
                         )}
                       </td>
-                      <td className="px-3 py-3">
+                      <td className="px-3 py-2.5 font-bold">
                         <span
-                          className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${row.uptimePct >= 99
-                            ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-                            : row.uptimePct >= 95
-                              ? 'bg-amber-500/12 text-amber-800 dark:text-amber-300'
-                              : 'bg-rose-500/12 text-rose-700 dark:text-rose-300'
-                            }`}
+                          className={
+                            row.uptimePct >= 99
+                              ? 'text-lime-600 dark:text-lime-400'
+                              : row.uptimePct >= 95
+                                ? 'text-amber-600 dark:text-amber-400'
+                                : 'text-rose-500'
+                          }
                         >
                           {row.uptimePct}%
                         </span>
                       </td>
-                      <td className="px-3 py-3 text-[var(--text-primary)]">{row.avgLatency} ms</td>
-                      <td className="px-3 py-3 font-bold text-[var(--text-primary)]">
-                        {row.avgHealthScore}/100
+                      <td className="px-3 py-2.5 text-[var(--text-primary)]">{row.avgLatency} ms</td>
+                      <td className="px-3 py-2.5 font-bold text-[var(--text-primary)]">{row.avgHealthScore}/100</td>
+                      <td className="px-3 py-2.5 text-[11px]">
+                        <span className="text-lime-600 dark:text-lime-400">{row.online}</span> /{' '}
+                        <span className="text-amber-500">{row.warning}</span> /{' '}
+                        <span className="text-rose-500">{row.down}</span>
                       </td>
-                      <td className="px-3 py-3 text-[11px] text-[var(--text-secondary)]">
-                        <span className="text-emerald-600 dark:text-emerald-400">{row.online}</span> /{' '}
-                        <span className="text-amber-600 dark:text-amber-400">{row.warning}</span> /{' '}
-                        <span className="text-rose-600 dark:text-rose-400">{row.down}</span>
-                      </td>
-                      <td className="py-3 pl-3 pr-5 text-right text-[11px] text-[var(--text-secondary)]">
-                        SSL: <strong className="text-[var(--text-primary)]">{row.sslDays ?? '—'}h</strong> • Dom:{' '}
-                        <strong className="text-[var(--text-primary)]">{row.domainDays ?? '—'}h</strong>
+                      <td className="py-2.5 pl-3 pr-4 text-right text-[11px] text-[var(--text-secondary)]">
+                        SSL <strong className="text-[var(--text-primary)]">{row.sslDays ?? '—'}d</strong> • Dom{' '}
+                        <strong className="text-[var(--text-primary)]">{row.domainDays ?? '—'}d</strong>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-          </section>
+          </GrafanaPanel>
 
-          {/* Ringkasan Kesehatan Infrastruktur Lokal & CCTV (Khusus Laporan Klien & Print PDF — Tanpa IP Internal) */}
-          {isClientPov && infraClientSummary && (
-            <section className="surface-card print-avoid-break overflow-hidden rounded-2xl">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] p-4 sm:px-5">
-                <div>
-                  <h3 className="flex items-center gap-2 font-display text-sm font-bold text-[var(--text-primary)]">
-                    <Server className="h-4 w-4 text-lab-500" aria-hidden="true" />
-                    <span>Ringkasan Kesehatan Infrastruktur Jaringan &amp; CCTV (D-ViewCam)</span>
-                  </h3>
-                  <p className="text-xs text-[var(--text-secondary)]">
-                    Status ketersediaan perangkat lokal &amp; sistem rekaman periode {periodLabel} (alamat IP internal
-                    disembunyikan demi keamanan).
-                  </p>
-                </div>
-                <span
-                  className={`rounded-lg px-2.5 py-1 font-mono text-[10px] font-bold uppercase ${infraData?.agentOnline
-                    ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-rose-500/12 text-rose-700 dark:text-rose-300'
-                    }`}
-                >
-                  {infraData?.agentOnline ? 'Agen Lokal Online' : 'Agen Lokal Offline'}
-                </span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/30 p-4 sm:grid-cols-4 sm:px-5">
-                <div>
-                  <span className="font-mono text-[10px] uppercase text-[var(--text-secondary)]">
-                    Server &amp; Router Aktif
-                  </span>
-                  <p className="mt-1 font-display text-lg font-bold text-[var(--text-primary)] tabular-nums">
-                    {infraClientSummary.summary.latestServersUp}/{infraClientSummary.summary.latestServersTotal}
-                    <span className="ml-1.5 font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                      ({infraClientSummary.summary.overallServerSlaPct ?? '—'}% SLA)
-                    </span>
-                  </p>
-                </div>
-                <div>
-                  <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-[var(--text-secondary)]">
-                    <Video className="h-3 w-3" aria-hidden="true" />
-                    Rekaman CCTV
-                  </span>
-                  <p
-                    className={`mt-1 font-display text-lg font-bold tabular-nums ${infraClientSummary.summary.latestCctvStatus === 'RECORDING'
-                      ? 'text-emerald-600 dark:text-emerald-400'
-                      : 'text-rose-600 dark:text-rose-400'
-                      }`}
-                  >
-                    {infraClientSummary.summary.latestCctvStatus}
-                    <span className="ml-1.5 font-mono text-xs font-semibold text-[var(--text-secondary)]">
-                      ({infraClientSummary.summary.overallCctvSlaPct ?? '—'}%)
-                    </span>
-                  </p>
-                </div>
-                <div>
-                  <span className="font-mono text-[10px] uppercase text-[var(--text-secondary)]">
-                    Rata-Rata Ping Lokal
-                  </span>
-                  <p className="mt-1 font-display text-lg font-bold text-[var(--text-primary)] tabular-nums">
-                    {infraClientSummary.summary.avgPingMs !== null
-                      ? `${infraClientSummary.summary.avgPingMs} ms`
-                      : '—'}
-                  </p>
-                </div>
-                <div>
-                  <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-[var(--text-secondary)]">
-                    <HardDrive className="h-3 w-3" aria-hidden="true" />
-                    Free Storage CCTV
-                  </span>
-                  <p className="mt-1 font-display text-lg font-bold text-[var(--text-primary)] tabular-nums">
-                    {infraClientSummary.summary.totalFreeGb !== null
-                      ? `${infraClientSummary.summary.totalFreeGb} GB`
-                      : '—'}
-                  </p>
-                </div>
-              </div>
-
-              {infraClientSummary.serverStats.length > 0 && (
-                <div className="overflow-x-auto">
-                  <table className="w-full border-collapse text-left text-xs">
-                    <thead>
-                      <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50 font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
-                        <th className="py-2.5 pl-5 pr-3">Nama Perangkat / Infrastruktur</th>
-                        <th className="px-3 py-2.5">Status Saat Ini</th>
-                        <th className="px-3 py-2.5">Rata-Rata Ping</th>
-                        <th className="py-2.5 pl-3 pr-5 text-right">SLA Periode</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[var(--border-subtle)] font-mono text-[11px] tabular-nums">
-                      {infraClientSummary.serverStats.map((srv) => (
-                        <tr key={srv.name}>
-                          <td className="py-2.5 pl-5 pr-3 font-sans font-semibold text-[var(--text-primary)]">
-                            {srv.name}
-                          </td>
-                          <td className="px-3 py-2.5">
-                            <span
-                              className={`inline-block rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${srv.latestStatus === 'UP'
-                                ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-                                : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
-                                }`}
-                            >
-                              {srv.latestStatus || 'N/A'}
-                            </span>
-                          </td>
-                          <td className="px-3 py-2.5 text-[var(--text-primary)]">
-                            {srv.avgLatencyMs !== null ? `${srv.avgLatencyMs} ms` : '—'}
-                          </td>
-                          <td className="py-2.5 pl-3 pr-5 text-right font-bold text-[var(--text-primary)]">
-                            {srv.uptimePct !== null ? `${srv.uptimePct}%` : '—'}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </section>
-          )}
-
-          {/* Tabel Riwayat Pengecekan Detail / Log Insiden */}
-          <section className="surface-card overflow-hidden rounded-2xl">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] p-4 sm:px-5">
-              <div>
-                <h3 className="font-display text-sm font-bold text-[var(--text-primary)]">
-                  {isClientPov
-                    ? `Log Riwayat Pemantauan & Insiden (${filteredRecords.length} entri)`
-                    : `Log Riwayat Pengecekan Terurut (${filteredRecords.length} entri)`}
-                </h3>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  Data periode {periodLabel} sesuai urutan pilihan Anda.
-                </p>
-              </div>
-
-              <div className="no-print flex flex-wrap items-center gap-1.5">
+          {/* Detailed Probe Log Stream */}
+          <GrafanaPanel
+            title={`PROBE STREAM LOGS (${filteredRecords.length})`}
+            badge="EVENTS"
+            bodyClassName="p-0"
+            headerRight={
+              <div className="no-print flex flex-wrap items-center gap-1">
                 {[
-                  { key: 'all', label: 'Semua' },
-                  { key: 'down', label: `Down (${slaSummary.downChecks})` },
-                  { key: 'warning', label: `Warning (${slaSummary.warningChecks})` },
-                  { key: 'online', label: `Online (${slaSummary.onlineChecks})` },
+                  { key: 'all', label: 'ALL' },
+                  { key: 'down', label: `DOWN (${slaSummary.downChecks})` },
+                  { key: 'warning', label: `WARN (${slaSummary.warningChecks})` },
+                  { key: 'online', label: `OK (${slaSummary.onlineChecks})` },
                 ].map((f) => (
                   <button
                     key={f.key}
                     type="button"
                     onClick={() => setStatusFilter(f.key)}
                     aria-pressed={statusFilter === f.key}
-                    className={`h-7 rounded-lg border px-2.5 text-[11px] font-semibold transition ${statusFilter === f.key
-                      ? 'border-lab-600 bg-lab-600 text-white'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 text-[var(--text-secondary)]'
-                      }`}
+                    className={`h-6 rounded border px-2 font-mono text-[10px] font-bold transition ${
+                      statusFilter === f.key
+                        ? 'border-lab-500 bg-lab-500 text-zinc-950'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                    }`}
                   >
                     {f.label}
                   </button>
                 ))}
-
                 {isEditor && !isClientPov && historyRecords.length > 0 && (
                   <button
                     type="button"
@@ -1112,58 +831,59 @@ export default function MonitorAnalyticsView({
                         onClearHistory();
                       }
                     }}
-                    className="ml-1 inline-flex h-7 items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 text-[11px] font-semibold text-rose-600 hover:bg-rose-500/20 dark:text-rose-300"
+                    className="inline-flex h-6 items-center gap-1 rounded border border-rose-500/40 bg-rose-500/10 px-2 font-mono text-[10px] font-bold text-rose-500 hover:bg-rose-500/20"
                   >
                     <Trash2 className="h-3 w-3" aria-hidden="true" />
-                    <span>Reset Log</span>
+                    <span>PURGE</span>
                   </button>
                 )}
               </div>
-            </div>
-
+            }
+          >
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
-                    <th className="py-3 pl-5 pr-3">Waktu</th>
-                    <th className="px-3 py-3">Domain</th>
-                    <th className="px-3 py-3">Status</th>
-                    <th className="px-3 py-3">HTTP / Latency</th>
-                    <th className="px-3 py-3">Health / Sec</th>
-                    <th className="py-3 pl-3 pr-5">Catatan / Insiden</th>
+                  <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50 font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
+                    <th className="py-2.5 pl-4 pr-3">Timestamp</th>
+                    <th className="px-3 py-2.5">Domain</th>
+                    <th className="px-3 py-2.5">State</th>
+                    <th className="px-3 py-2.5">HTTP / TTFB</th>
+                    <th className="px-3 py-2.5">Health / Sec</th>
+                    <th className="py-2.5 pl-3 pr-4">Note</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-subtle)] font-mono text-[11px] tabular-nums">
                   {filteredRecords.slice(0, visibleLogs).map((rec) => (
                     <tr key={rec.id} className="hover:bg-[var(--bg-elevated)]/40">
-                      <td className="whitespace-nowrap py-2.5 pl-5 pr-3 text-[var(--text-secondary)]">
+                      <td className="whitespace-nowrap py-2 pl-4 pr-3 text-[var(--text-secondary)]">
                         {formatModifiedDate(rec.timestamp)}
                       </td>
-                      <td className="whitespace-nowrap px-3 py-2.5 font-bold text-[var(--text-primary)]">
+                      <td className="whitespace-nowrap px-3 py-2 font-bold text-[var(--text-primary)]">
                         {rec.domain}
                       </td>
-                      <td className="whitespace-nowrap px-3 py-2.5">
+                      <td className="whitespace-nowrap px-3 py-2">
                         <span
-                          className={`inline-block rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${rec.overallStatus === 'online'
-                            ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-                            : rec.overallStatus === 'warning'
-                              ? 'bg-amber-500/12 text-amber-800 dark:text-amber-300'
-                              : 'bg-rose-500/12 text-rose-700 dark:text-rose-300'
-                            }`}
+                          className={`inline-block rounded border px-1.5 py-0.5 text-[9px] font-bold uppercase ${
+                            rec.overallStatus === 'online'
+                              ? 'border-lime-500/40 bg-lime-500/15 text-lime-700 dark:text-lime-300'
+                              : rec.overallStatus === 'warning'
+                                ? 'border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                                : 'border-rose-500/40 bg-rose-500/15 text-rose-600 dark:text-rose-300'
+                          }`}
                         >
                           {rec.overallStatus}
                         </span>
                       </td>
-                      <td className="whitespace-nowrap px-3 py-2.5 text-[var(--text-primary)]">
+                      <td className="whitespace-nowrap px-3 py-2 text-[var(--text-primary)]">
                         {rec.httpStatus ? `HTTP ${rec.httpStatus}` : 'ERR'} •{' '}
                         {rec.latencyMs !== null ? `${rec.latencyMs} ms` : '—'}
                       </td>
-                      <td className="whitespace-nowrap px-3 py-2.5 text-[var(--text-secondary)]">
-                        <strong className="text-[var(--text-primary)]">{rec.healthScore}</strong>/100 • Sec{' '}
+                      <td className="whitespace-nowrap px-3 py-2 text-[var(--text-secondary)]">
+                        <strong className="text-[var(--text-primary)]">{rec.healthScore}</strong>/100 •{' '}
                         {rec.securityGrade}
                       </td>
-                      <td className="py-2.5 pl-3 pr-5 font-sans text-[11px] text-[var(--text-secondary)]">
-                        {rec.incidentSummary || (rec.overallStatus === 'online' ? 'Layanan normal' : '—')}
+                      <td className="py-2 pl-3 pr-4 font-sans text-[11px] text-[var(--text-secondary)]">
+                        {rec.incidentSummary || (rec.overallStatus === 'online' ? 'Nominal' : '—')}
                       </td>
                     </tr>
                   ))}
@@ -1172,17 +892,17 @@ export default function MonitorAnalyticsView({
             </div>
 
             {filteredRecords.length > visibleLogs && (
-              <div className="no-print border-t border-[var(--border-subtle)] p-3 text-center">
+              <div className="no-print border-t border-[var(--border-subtle)] p-2.5 text-center">
                 <button
                   type="button"
                   onClick={() => setVisibleLogs((n) => n + 50)}
-                  className="inline-flex h-8 items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 text-xs font-semibold text-[var(--text-primary)] hover:border-lab-500/40"
+                  className="inline-flex h-7 items-center rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 font-mono text-[10px] font-bold uppercase text-[var(--text-primary)] hover:border-lab-500"
                 >
-                  Tampilkan Lebih Banyak ({filteredRecords.length - visibleLogs} tersisa)
+                  LOAD MORE ({filteredRecords.length - visibleLogs} LEFT)
                 </button>
               </div>
             )}
-          </section>
+          </GrafanaPanel>
         </>
       )}
     </div>
