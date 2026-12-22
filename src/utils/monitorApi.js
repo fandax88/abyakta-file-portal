@@ -296,6 +296,39 @@ export async function clearCloudInfraHistory(token) {
   return parseJsonOrThrow(res);
 }
 
+export const DEFAULT_INFRA_SETTINGS = {
+  hiddenServers: [],
+  maintenanceServers: [],
+  maintenanceNotes: {},
+  hiddenDrives: [],
+  autoHideOfflineDrives: false,
+};
+
+export function normalizeInfraSettings(raw) {
+  return {
+    hiddenServers: Array.isArray(raw?.hiddenServers) ? raw.hiddenServers : [],
+    maintenanceServers: Array.isArray(raw?.maintenanceServers) ? raw.maintenanceServers : [],
+    maintenanceNotes:
+      raw?.maintenanceNotes && typeof raw.maintenanceNotes === 'object' ? raw.maintenanceNotes : {},
+    hiddenDrives: Array.isArray(raw?.hiddenDrives)
+      ? raw.hiddenDrives.map((d) => String(d).trim().replace(/\\+$/, '').toUpperCase())
+      : [],
+    autoHideOfflineDrives: Boolean(raw?.autoHideOfflineDrives),
+  };
+}
+
+export async function saveCloudInfraSettings(settings, token) {
+  const res = await fetch('/api/monitor/infra/settings', {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ settings: normalizeInfraSettings(settings) }),
+  });
+  return parseJsonOrThrow(res);
+}
+
 const INFRA_EVENT_WEIGHT = {
   server_down: 0,
   cctv_stopped: 1,
@@ -364,19 +397,28 @@ export function filterAndSortInfraHistory(
 /**
  * Menghitung KPI SLA, daftar server, seri grafik ping latency per server,
  * dan ketersediaan harian untuk Infrastruktur & CCTV D-ViewCam.
+ * Menghormati pengaturan Hide Server, Maintenance Mode, dan Hide Drive Offline.
  */
-export function computeInfraAnalytics(filteredHistory, latestSnapshot) {
+export function computeInfraAnalytics(filteredHistory, latestSnapshot, rawSettings = null) {
+  const settings = normalizeInfraSettings(rawSettings);
+  const hiddenSrvSet = new Set(settings.hiddenServers);
+  const maintSrvSet = new Set(settings.maintenanceServers);
+  const hiddenDriveSet = new Set(settings.hiddenDrives);
+  const autoHideOffline = settings.autoHideOfflineDrives;
+
   const history = Array.isArray(filteredHistory) ? filteredHistory : [];
-  const serverNamesSet = new Set();
+  const allServerNamesSet = new Set();
   for (const s of latestSnapshot?.servers || []) {
-    if (s?.name) serverNamesSet.add(s.name);
+    if (s?.name) allServerNamesSet.add(s.name);
   }
   for (const h of history) {
     for (const s of h?.servers || []) {
-      if (s?.name) serverNamesSet.add(s.name);
+      if (s?.name) allServerNamesSet.add(s.name);
     }
   }
-  const serverNames = Array.from(serverNamesSet);
+  const allServerNames = Array.from(allServerNamesSet);
+  const serverNames = allServerNames.filter((name) => !hiddenSrvSet.has(name));
+  const hiddenServerNames = allServerNames.filter((name) => hiddenSrvSet.has(name));
 
   let totalServerProbes = 0;
   let totalServerUp = 0;
@@ -388,12 +430,18 @@ export function computeInfraAnalytics(filteredHistory, latestSnapshot) {
   const perServerMap = new Map();
   const dailyMap = new Map();
 
-  for (const name of serverNames) {
+  for (const name of allServerNames) {
     const latestMatch = latestSnapshot?.servers?.find((s) => s.name === name) || null;
+    const isMaintenance = maintSrvSet.has(name);
+    const isHidden = hiddenSrvSet.has(name);
     perServerMap.set(name, {
       name,
       ip: latestMatch?.ip ?? null,
       latestStatus: latestMatch?.status || null,
+      effectiveStatus: isMaintenance ? 'MAINTENANCE' : latestMatch?.status || null,
+      isMaintenance,
+      maintenanceNote: settings.maintenanceNotes?.[name] || '',
+      isHidden,
       latestLatencyMs: latestMatch?.latencyMs ?? null,
       downDuration: latestMatch?.downDuration || null,
       checks: 0,
@@ -406,10 +454,14 @@ export function computeInfraAnalytics(filteredHistory, latestSnapshot) {
   }
 
   for (const rec of history) {
+    const activeServersInRec = (rec.servers || []).filter((s) => !hiddenSrvSet.has(s.name));
+    const activeDownCount = activeServersInRec.filter(
+      (s) => s.status === 'DOWN' && !maintSrvSet.has(s.name)
+    ).length;
+
     const isIncident =
-      rec.eventType === 'server_down' ||
       rec.eventType === 'cctv_stopped' ||
-      (rec.serversDown || 0) > 0 ||
+      activeDownCount > 0 ||
       rec.cctv?.status === 'STOPPED';
     if (isIncident) incidentCount += 1;
 
@@ -440,12 +492,6 @@ export function computeInfraAnalytics(filteredHistory, latestSnapshot) {
     }
 
     for (const s of rec.servers || []) {
-      totalServerProbes += 1;
-      if (s.status === 'UP') totalServerUp += 1;
-      if (s.latencyMs !== null && s.latencyMs !== undefined) {
-        allLatencies.push(s.latencyMs);
-      }
-
       const stat = perServerMap.get(s.name);
       if (stat) {
         stat.checks += 1;
@@ -456,6 +502,15 @@ export function computeInfraAnalytics(filteredHistory, latestSnapshot) {
           stat.latencyCount += 1;
           stat.maxLatency = Math.max(stat.maxLatency, s.latencyMs);
         }
+      }
+
+      // Server yang disembunyikan atau sedang Maintenance tidak memengaruhi KPI/SLA keseluruhan
+      if (hiddenSrvSet.has(s.name) || maintSrvSet.has(s.name)) continue;
+
+      totalServerProbes += 1;
+      if (s.status === 'UP') totalServerUp += 1;
+      if (s.latencyMs !== null && s.latencyMs !== undefined) {
+        allLatencies.push(s.latencyMs);
       }
 
       if (dayBucket) {
@@ -473,7 +528,7 @@ export function computeInfraAnalytics(filteredHistory, latestSnapshot) {
     }
   }
 
-  const serverStats = Array.from(perServerMap.values()).map((st) => ({
+  const allServerStats = Array.from(perServerMap.values()).map((st) => ({
     ...st,
     uptimePct:
       st.checks > 0
@@ -487,18 +542,21 @@ export function computeInfraAnalytics(filteredHistory, latestSnapshot) {
       st.latencyCount > 0 ? Number((st.latencySum / st.latencyCount).toFixed(1)) : st.latestLatencyMs,
   }));
 
+  const serverStats = allServerStats.filter((st) => !st.isHidden);
+  const hiddenServerStats = allServerStats.filter((st) => st.isHidden);
+
   const dailyAvailabilitySeries = Array.from(dailyMap.values())
     .sort((a, b) => a.date.localeCompare(b.date))
     .map((d) => ({
       date: d.date,
       shortDate: d.shortDate,
-      serverSlaPct: d.serverChecks > 0 ? Number(((d.serverUp / d.serverChecks) * 100).toFixed(1)) : 0,
+      serverSlaPct: d.serverChecks > 0 ? Number(((d.serverUp / d.serverChecks) * 100).toFixed(1)) : 100,
       cctvSlaPct: d.cctvChecks > 0 ? Number(((d.cctvRecording / d.cctvChecks) * 100).toFixed(1)) : 0,
       incidents: d.incidents,
       avgLatencyMs: d.latencyCount > 0 ? Number((d.latencySum / d.latencyCount).toFixed(1)) : 0,
     }));
 
-  // Seri kronologis Ping Latency per Server (downsample bila > 90 titik)
+  // Seri kronologis Ping Latency per Server (hanya server yang tidak disembunyikan)
   const chrono = [...history].sort(
     (a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
   );
@@ -515,13 +573,37 @@ export function computeInfraAnalytics(filteredHistory, latestSnapshot) {
         serversDown: rec.serversDown,
       };
       for (const s of rec.servers || []) {
+        if (hiddenSrvSet.has(s.name)) continue;
         point[s.name] = s.status === 'UP' ? s.latencyMs : null;
       }
       return point;
     });
 
-  // Data Storage Drive Bar Chart dari snapshot terbaru
-  const driveChartData = (latestSnapshot?.cctv?.drives || []).map((d) => ({
+  // Filter Drive CCTV: pisahkan drive tampil vs tersembunyi (manual atau autoHideOfflineDrives)
+  const allDrives = (latestSnapshot?.cctv?.drives || []).map((d) => {
+    const driveKey = String(d.drive || '').trim().replace(/\\+$/, '').toUpperCase();
+    const isManuallyHidden = hiddenDriveSet.has(driveKey);
+    const isAutoHiddenOffline = autoHideOffline && !d.online;
+    return {
+      ...d,
+      driveKey,
+      isManuallyHidden,
+      isAutoHiddenOffline,
+      isHidden: isManuallyHidden || isAutoHiddenOffline,
+    };
+  });
+
+  const visibleDrives = allDrives.filter((d) => !d.isHidden);
+  const hiddenDrivesList = allDrives.filter((d) => d.isHidden);
+
+  const visibleOfflineDrives = (latestSnapshot?.cctv?.offlineDrives || []).filter((d) => {
+    const key = String(d || '').trim().replace(/\\+$/, '').toUpperCase();
+    if (hiddenDriveSet.has(key)) return false;
+    if (autoHideOffline) return false;
+    return true;
+  });
+
+  const driveChartData = visibleDrives.map((d) => ({
     drive: d.drive,
     online: d.online,
     usedGb: d.usedGb ?? 0,
@@ -531,12 +613,19 @@ export function computeInfraAnalytics(filteredHistory, latestSnapshot) {
     freePct: d.freePct ?? 0,
   }));
 
+  const visibleLatestUp = serverStats.filter((s) => !s.isMaintenance && s.latestStatus === 'UP').length;
+  const visibleLatestDown = serverStats.filter((s) => !s.isMaintenance && s.latestStatus === 'DOWN').length;
+  const visibleLatestMaintenance = serverStats.filter((s) => s.isMaintenance).length;
+  const visibleActiveCount = visibleLatestUp + visibleLatestDown;
+
   const overallServerSlaPct =
     totalServerProbes > 0
       ? Number(((totalServerUp / totalServerProbes) * 100).toFixed(2))
-      : latestSnapshot?.servers?.length
-        ? Number(((latestSnapshot.serversUp / latestSnapshot.serversTotal) * 100).toFixed(2))
-        : null;
+      : visibleActiveCount > 0
+        ? Number(((visibleLatestUp / visibleActiveCount) * 100).toFixed(2))
+        : serverStats.length > 0
+          ? 100
+          : null;
 
   const overallCctvSlaPct =
     cctvSamples > 0
@@ -552,9 +641,25 @@ export function computeInfraAnalytics(filteredHistory, latestSnapshot) {
       ? Number((allLatencies.reduce((a, b) => a + b, 0) / allLatencies.length).toFixed(1))
       : latestSnapshot?.avgLatencyMs ?? null;
 
+  const visibleOnlineDrives = visibleDrives.filter((d) => d.online && d.freeGb !== null);
+  const computedFreeGb =
+    visibleOnlineDrives.length > 0
+      ? Number(visibleOnlineDrives.reduce((acc, d) => acc + (d.freeGb || 0), 0).toFixed(1))
+      : latestSnapshot?.cctv?.totalFreeGb ?? null;
+  const computedCapacityGb =
+    visibleOnlineDrives.length > 0
+      ? Number(visibleOnlineDrives.reduce((acc, d) => acc + (d.totalGb || 0), 0).toFixed(1))
+      : latestSnapshot?.cctv?.totalCapacityGb ?? null;
+
   return {
     serverNames,
+    hiddenServerNames,
     serverStats,
+    hiddenServerStats,
+    allDrives,
+    visibleDrives,
+    hiddenDrivesList,
+    visibleOfflineDrives,
     dailyAvailabilitySeries,
     latencyTrendSeries,
     driveChartData,
@@ -564,11 +669,15 @@ export function computeInfraAnalytics(filteredHistory, latestSnapshot) {
       overallCctvSlaPct,
       avgPingMs,
       incidentCount,
-      latestServersUp: latestSnapshot?.serversUp ?? 0,
-      latestServersTotal: latestSnapshot?.serversTotal ?? 0,
+      latestServersUp: visibleLatestUp,
+      latestServersDown: visibleLatestDown,
+      latestServersMaintenance: visibleLatestMaintenance,
+      latestServersTotal: serverStats.length,
+      hiddenServersCount: hiddenServerStats.length,
+      hiddenDrivesCount: hiddenDrivesList.length,
       latestCctvStatus: latestSnapshot?.cctv?.status || 'UNKNOWN',
-      totalFreeGb: latestSnapshot?.cctv?.totalFreeGb ?? null,
-      totalCapacityGb: latestSnapshot?.cctv?.totalCapacityGb ?? null,
+      totalFreeGb: computedFreeGb,
+      totalCapacityGb: computedCapacityGb,
     },
   };
 }

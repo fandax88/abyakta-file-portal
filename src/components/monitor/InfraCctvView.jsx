@@ -34,12 +34,17 @@ import {
   Terminal,
   ChevronDown,
   ChevronUp,
+  Eye,
+  EyeOff,
+  Wrench,
 } from 'lucide-react';
 import {
   computeInfraAnalytics,
+  DEFAULT_INFRA_SETTINGS,
   exportInfraHistoryCsv,
   filterAndSortInfraHistory,
   getPresetDateRange,
+  normalizeInfraSettings,
 } from '../../utils/monitorApi.js';
 import { formatModifiedDate } from '../../utils/fileHelpers.js';
 
@@ -112,12 +117,15 @@ function InfraTooltipCard({ active, payload, label }) {
 
 export default function InfraCctvView({
   infraData,
+  settings: rawSettings,
+  savingSettings = false,
   loading,
   error,
   fromDate,
   toDate,
   onChangeDateRange,
   onRefresh,
+  onUpdateSettings,
   onClearHistory,
   onOpenAuthModal,
   onCopyText,
@@ -129,6 +137,11 @@ export default function InfraCctvView({
   const [activePreset, setActivePreset] = useState('30d');
   const [visibleLogs, setVisibleLogs] = useState(25);
   const [showWebhookGuide, setShowWebhookGuide] = useState(false);
+
+  const settings = useMemo(
+    () => normalizeInfraSettings(rawSettings || infraData?.settings || DEFAULT_INFRA_SETTINGS),
+    [rawSettings, infraData]
+  );
 
   const latest = infraData?.latest || null;
   const rawHistory = infraData?.history || [];
@@ -149,12 +162,92 @@ export default function InfraCctvView({
   );
 
   const analytics = useMemo(
-    () => computeInfraAnalytics(filteredHistory, latest),
-    [filteredHistory, latest]
+    () => computeInfraAnalytics(filteredHistory, latest, settings),
+    [filteredHistory, latest, settings]
   );
 
-  const { serverNames, serverStats, dailyAvailabilitySeries, latencyTrendSeries, driveChartData, summary } =
-    analytics;
+  const {
+    serverNames,
+    serverStats,
+    hiddenServerStats,
+    visibleDrives,
+    hiddenDrivesList,
+    visibleOfflineDrives,
+    dailyAvailabilitySeries,
+    latencyTrendSeries,
+    driveChartData,
+    summary,
+  } = analytics;
+
+  // --- Handler Editor Mode: Hide Server, Maintenance Mode, Hide Drive ---
+  const handleToggleHideServer = (serverName) => {
+    const exists = settings.hiddenServers.includes(serverName);
+    const nextHidden = exists
+      ? settings.hiddenServers.filter((n) => n !== serverName)
+      : [...settings.hiddenServers, serverName];
+    onUpdateSettings?.(
+      { ...settings, hiddenServers: nextHidden },
+      exists
+        ? `"${serverName}" ditampilkan kembali di dashboard.`
+        : `"${serverName}" disembunyikan dari dashboard & laporan klien.`
+    );
+  };
+
+  const handleToggleMaintenanceServer = (serverName) => {
+    const exists = settings.maintenanceServers.includes(serverName);
+    let nextMaint;
+    const nextNotes = { ...settings.maintenanceNotes };
+
+    if (exists) {
+      nextMaint = settings.maintenanceServers.filter((n) => n !== serverName);
+      delete nextNotes[serverName];
+    } else {
+      nextMaint = [...settings.maintenanceServers, serverName];
+      const noteInput = window.prompt(
+        `Masukkan catatan maintenance untuk "${serverName}" (opsional, boleh dikosongkan):`,
+        settings.maintenanceNotes?.[serverName] || 'Perawatan / pemeliharaan terjadwal'
+      );
+      if (noteInput === null) return; // Dibatalkan oleh user
+      if (noteInput.trim()) {
+        nextNotes[serverName] = noteInput.trim().slice(0, 140);
+      }
+    }
+
+    onUpdateSettings?.(
+      {
+        ...settings,
+        maintenanceServers: nextMaint,
+        maintenanceNotes: nextNotes,
+      },
+      exists
+        ? `"${serverName}" keluar dari mode Maintenance.`
+        : `"${serverName}" masuk mode Maintenance (tidak memengaruhi SLA).`
+    );
+  };
+
+  const handleToggleHideDrive = (driveKey) => {
+    const key = String(driveKey || '').trim().replace(/\\+$/, '').toUpperCase();
+    const exists = settings.hiddenDrives.includes(key);
+    const nextHiddenDrives = exists
+      ? settings.hiddenDrives.filter((d) => d !== key)
+      : [...settings.hiddenDrives, key];
+    onUpdateSettings?.(
+      { ...settings, hiddenDrives: nextHiddenDrives },
+      exists
+        ? `Drive ${key} ditampilkan kembali di Storage Pool.`
+        : `Drive ${key} disembunyikan dari dashboard & laporan.`
+    );
+  };
+
+  const handleToggleAutoHideOfflineDrives = () => {
+    const nextVal = !settings.autoHideOfflineDrives;
+    onUpdateSettings?.(
+      { ...settings, autoHideOfflineDrives: nextVal },
+      nextVal
+        ? 'Drive CCTV yang offline/dicabut kini disembunyikan otomatis.'
+        : 'Auto-hide drive offline dimatikan; semua drive tidak tersembunyi ditampilkan.'
+    );
+  };
 
   const visibleChartServers = useMemo(() => {
     if (serverFilter !== 'all') return [serverFilter];
@@ -175,11 +268,11 @@ export default function InfraCctvView({
   const cctv = latest?.cctv || null;
   const isCctvRecording = cctv?.status === 'RECORDING';
   const totalUsedGb =
-    cctv?.totalCapacityGb !== null &&
-    cctv?.totalCapacityGb !== undefined &&
-    cctv?.totalFreeGb !== null &&
-    cctv?.totalFreeGb !== undefined
-      ? Math.max(0, Number((cctv.totalCapacityGb - cctv.totalFreeGb).toFixed(1)))
+    summary.totalCapacityGb !== null &&
+    summary.totalCapacityGb !== undefined &&
+    summary.totalFreeGb !== null &&
+    summary.totalFreeGb !== undefined
+      ? Math.max(0, Number((summary.totalCapacityGb - summary.totalFreeGb).toFixed(1)))
       : null;
 
   return (
@@ -248,10 +341,10 @@ export default function InfraCctvView({
                 type="button"
                 onClick={onOpenAuthModal}
                 className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-lab-500/30 bg-lab-500/10 px-3 text-xs font-semibold text-lab-700 hover:bg-lab-500/15 dark:text-lab-300"
-                title="Alamat IP LAN/Server disembunyikan di sisi server untuk pengunjung publik. Login Editor Mode untuk melihat IP."
+                title="Login Editor Mode untuk mengelola Hide Server, Maintenance Mode, dan Hide Drive"
               >
                 <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>IP Disembunyikan • Login Editor</span>
+                <span>Login Editor</span>
               </button>
             ) : (
               <button
@@ -389,6 +482,11 @@ export default function InfraCctvView({
               </p>
               <p className="mt-1 font-mono text-[11px] text-[var(--text-secondary)] tabular-nums">
                 SLA Periode: <strong className="text-[var(--text-primary)]">{summary.overallServerSlaPct ?? '—'}%</strong>
+                {summary.latestServersMaintenance > 0 && (
+                  <span className="ml-1.5 text-amber-600 dark:text-amber-400">
+                    • {summary.latestServersMaintenance} maint
+                  </span>
+                )}
               </p>
             </div>
 
@@ -464,12 +562,10 @@ export default function InfraCctvView({
                     Dipantau via ICMP Ping lokal setiap 10 detik dan disinkronkan berkala.
                   </p>
                 </div>
-                {!isEditor && (
-                  <span className="inline-flex items-center gap-1 rounded-lg bg-[var(--bg-elevated)] px-2 py-1 font-mono text-[10px] text-[var(--text-secondary)]">
-                    <ShieldCheck className="h-3 w-3 text-emerald-500" aria-hidden="true" />
-                    IP LAN Terproteksi
-                  </span>
-                )}
+                <span className="inline-flex items-center gap-1 rounded-lg bg-[var(--bg-elevated)] px-2 py-1 font-mono text-[10px] text-[var(--text-secondary)]">
+                  <ShieldCheck className="h-3 w-3 text-emerald-500" aria-hidden="true" />
+                  IP / Host Disembunyikan
+                </span>
               </div>
 
               <div className="overflow-x-auto">
@@ -477,54 +573,68 @@ export default function InfraCctvView({
                   <thead>
                     <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
                       <th className="py-3 pl-5 pr-3">Perangkat / Target</th>
-                      {isEditor && <th className="px-3 py-3">IP / Host (Editor)</th>}
                       <th className="px-3 py-3">Status</th>
                       <th className="px-3 py-3">Ping (Live / Avg)</th>
-                      <th className="py-3 pl-3 pr-5 text-right">SLA Periode</th>
+                      <th className="px-3 py-3 text-right">SLA Periode</th>
+                      {isEditor && <th className="no-print py-3 pl-2 pr-4 text-right">Kelola</th>}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border-subtle)] font-mono text-[11px] tabular-nums">
                     {serverStats.map((srv) => {
                       const isUp = srv.latestStatus === 'UP';
+                      const isMaint = srv.isMaintenance;
                       return (
                         <tr key={srv.name} className="hover:bg-[var(--bg-elevated)]/40">
                           <td className="py-3 pl-5 pr-3 font-sans">
                             <div className="flex items-center gap-2">
                               <span
                                 className={`h-2 w-2 shrink-0 rounded-full ${
-                                  isUp ? 'bg-emerald-500' : 'bg-rose-500 animate-pulse'
+                                  isMaint
+                                    ? 'bg-amber-500'
+                                    : isUp
+                                      ? 'bg-emerald-500'
+                                      : 'bg-rose-500 animate-pulse'
                                 }`}
                               />
                               <div>
                                 <p className="font-semibold text-[var(--text-primary)]">{srv.name}</p>
-                                {!isUp && srv.downDuration && (
-                                  <p className="font-mono text-[10px] text-rose-600 dark:text-rose-400">
-                                    Down selama {srv.downDuration}
+                                {isMaint ? (
+                                  <p className="font-mono text-[10px] text-amber-700 dark:text-amber-300">
+                                    {srv.maintenanceNote || 'Mode Maintenance aktif'}
                                   </p>
+                                ) : (
+                                  !isUp &&
+                                  srv.downDuration && (
+                                    <p className="font-mono text-[10px] text-rose-600 dark:text-rose-400">
+                                      Down selama {srv.downDuration}
+                                    </p>
+                                  )
                                 )}
                               </div>
                             </div>
                           </td>
-                          {isEditor && (
-                            <td className="whitespace-nowrap px-3 py-3 text-[var(--text-secondary)]">
-                              {srv.ip || '—'}
-                            </td>
-                          )}
                           <td className="whitespace-nowrap px-3 py-3">
-                            <span
-                              className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
-                                isUp
-                                  ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-                                  : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
-                              }`}
-                            >
-                              {isUp ? (
-                                <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                              ) : (
-                                <XCircle className="h-3 w-3" aria-hidden="true" />
-                              )}
-                              {srv.latestStatus || 'N/A'}
-                            </span>
+                            {isMaint ? (
+                              <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-800 dark:text-amber-300">
+                                <Wrench className="h-3 w-3" aria-hidden="true" />
+                                MAINTENANCE
+                              </span>
+                            ) : (
+                              <span
+                                className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
+                                  isUp
+                                    ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                                    : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                                }`}
+                              >
+                                {isUp ? (
+                                  <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                                ) : (
+                                  <XCircle className="h-3 w-3" aria-hidden="true" />
+                                )}
+                                {srv.latestStatus || 'N/A'}
+                              </span>
+                            )}
                           </td>
                           <td className="whitespace-nowrap px-3 py-3 text-[var(--text-primary)]">
                             {srv.latestLatencyMs !== null ? `${srv.latestLatencyMs} ms` : '—'}
@@ -532,25 +642,99 @@ export default function InfraCctvView({
                               (avg {srv.avgLatencyMs !== null ? `${srv.avgLatencyMs}ms` : '—'})
                             </span>
                           </td>
-                          <td className="whitespace-nowrap py-3 pl-3 pr-5 text-right">
+                          <td className="whitespace-nowrap px-3 py-3 text-right">
                             <span
                               className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${
-                                (srv.uptimePct ?? 0) >= 99
-                                  ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-                                  : (srv.uptimePct ?? 0) >= 95
-                                    ? 'bg-amber-500/12 text-amber-800 dark:text-amber-300'
-                                    : 'bg-rose-500/12 text-rose-700 dark:text-rose-300'
+                                isMaint
+                                  ? 'bg-amber-500/12 text-amber-800 dark:text-amber-300'
+                                  : (srv.uptimePct ?? 0) >= 99
+                                    ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                                    : (srv.uptimePct ?? 0) >= 95
+                                      ? 'bg-amber-500/12 text-amber-800 dark:text-amber-300'
+                                      : 'bg-rose-500/12 text-rose-700 dark:text-rose-300'
                               }`}
                             >
                               {srv.uptimePct !== null ? `${srv.uptimePct}%` : '—'}
                             </span>
                           </td>
+                          {isEditor && (
+                            <td className="no-print whitespace-nowrap py-3 pl-2 pr-4 text-right">
+                              <div className="inline-flex items-center justify-end gap-1">
+                                <button
+                                  type="button"
+                                  disabled={savingSettings}
+                                  onClick={() => handleToggleMaintenanceServer(srv.name)}
+                                  title={
+                                    isMaint
+                                      ? `Keluar dari Maintenance: ${srv.name}`
+                                      : `Masukkan "${srv.name}" ke Mode Maintenance`
+                                  }
+                                  aria-label={
+                                    isMaint
+                                      ? `Nonaktifkan maintenance ${srv.name}`
+                                      : `Aktifkan maintenance ${srv.name}`
+                                  }
+                                  className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border transition disabled:opacity-40 ${
+                                    isMaint
+                                      ? 'border-amber-500/40 bg-amber-500/15 text-amber-700 hover:bg-amber-500/25 dark:text-amber-300'
+                                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-amber-500/40 hover:text-amber-600 dark:hover:text-amber-300'
+                                  }`}
+                                >
+                                  <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={savingSettings}
+                                  onClick={() => handleToggleHideServer(srv.name)}
+                                  title={`Sembunyikan "${srv.name}" dari dashboard & laporan klien`}
+                                  aria-label={`Sembunyikan ${srv.name}`}
+                                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-600 disabled:opacity-40 dark:hover:text-rose-300"
+                                >
+                                  <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                                </button>
+                              </div>
+                            </td>
+                          )}
                         </tr>
                       );
                     })}
                   </tbody>
                 </table>
               </div>
+
+              {/* Restore Strip untuk Server yang Disembunyikan (Khusus Editor Mode) */}
+              {isEditor && hiddenServerStats.length > 0 && (
+                <div className="no-print border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)]/45 px-4 py-3 sm:px-5">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                      <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Disembunyikan ({hiddenServerStats.length}):</span>
+                    </span>
+                    {hiddenServerStats.map((srv) => (
+                      <button
+                        key={srv.name}
+                        type="button"
+                        disabled={savingSettings}
+                        onClick={() => handleToggleHideServer(srv.name)}
+                        className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-[11px] font-medium text-[var(--text-primary)] transition hover:border-lab-500/50 hover:text-lab-600 disabled:opacity-40 dark:hover:text-lab-400"
+                        title={`Tampilkan kembali "${srv.name}" ke dashboard`}
+                      >
+                        <Eye className="h-3 w-3 text-lab-500" aria-hidden="true" />
+                        <span>{srv.name}</span>
+                        <span
+                          className={`font-mono text-[9px] font-bold ${
+                            srv.latestStatus === 'UP'
+                              ? 'text-emerald-600 dark:text-emerald-400'
+                              : 'text-rose-600 dark:text-rose-400'
+                          }`}
+                        >
+                          ({srv.latestStatus || 'N/A'})
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Panel D-ViewCam Storage Pool */}
@@ -604,21 +788,59 @@ export default function InfraCctvView({
                   </div>
                 </div>
 
-                {cctv?.offlineDrives?.length > 0 && (
-                  <div className="mt-3 flex items-center gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-xs text-rose-700 dark:text-rose-300">
-                    <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>Drive Offline: {cctv.offlineDrives.join(', ')}</span>
+                {visibleOfflineDrives.length > 0 && (
+                  <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-xs text-rose-700 dark:text-rose-300">
+                    <span className="inline-flex items-center gap-2">
+                      <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>Drive Offline: {visibleOfflineDrives.join(', ')}</span>
+                    </span>
+                    {isEditor && (
+                      <button
+                        type="button"
+                        disabled={savingSettings}
+                        onClick={handleToggleAutoHideOfflineDrives}
+                        className="no-print shrink-0 rounded-lg border border-rose-500/35 bg-[var(--bg-surface)] px-2 py-1 font-mono text-[10px] font-semibold text-rose-700 hover:bg-rose-500/10 disabled:opacity-40 dark:text-rose-300"
+                        title="Sembunyikan otomatis semua drive yang sedang dicabut / offline"
+                      >
+                        Sembunyikan Offline
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {/* Toggle Auto-Hide Drive Offline (Khusus Editor Mode) */}
+                {isEditor && (
+                  <div className="no-print mt-3 flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/45 px-3 py-2 text-[11px]">
+                    <span className="text-[var(--text-secondary)]">
+                      Sembunyikan otomatis drive yang dicabut / offline
+                    </span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={settings.autoHideOfflineDrives}
+                      disabled={savingSettings}
+                      onClick={handleToggleAutoHideOfflineDrives}
+                      className={`inline-flex h-6 items-center gap-1 rounded-lg border px-2 font-mono text-[10px] font-bold transition disabled:opacity-40 ${
+                        settings.autoHideOfflineDrives
+                          ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                      }`}
+                    >
+                      {settings.autoHideOfflineDrives ? 'AKTIF' : 'NONAKTIF'}
+                    </button>
                   </div>
                 )}
 
                 {/* Progress Bar Kapasitas Tiap Drive */}
                 <div className="mt-4 space-y-2.5">
-                  {(cctv?.drives || []).length === 0 ? (
+                  {visibleDrives.length === 0 ? (
                     <p className="text-xs text-[var(--text-secondary)]">
-                      Rincian drive akan muncul pada push berikutnya.
+                      {hiddenDrivesList.length > 0
+                        ? 'Semua drive saat ini disembunyikan.'
+                        : 'Rincian drive akan muncul pada push berikutnya.'}
                     </p>
                   ) : (
-                    cctv.drives.map((d) => {
+                    visibleDrives.map((d) => {
                       const pct = d.usedPct ?? 0;
                       const isActive = cctv.activeDrive && d.drive === cctv.activeDrive;
                       const barColor = !d.online
@@ -630,7 +852,7 @@ export default function InfraCctvView({
                             : 'bg-lab-500';
                       return (
                         <div key={d.drive}>
-                          <div className="mb-1 flex items-center justify-between font-mono text-[11px] tabular-nums">
+                          <div className="mb-1 flex items-center justify-between gap-2 font-mono text-[11px] tabular-nums">
                             <span className="inline-flex items-center gap-1.5 font-bold text-[var(--text-primary)]">
                               <HardDrive className="h-3.5 w-3.5 text-[var(--text-secondary)]" aria-hidden="true" />
                               <span>{d.drive}</span>
@@ -645,10 +867,24 @@ export default function InfraCctvView({
                                 </span>
                               )}
                             </span>
-                            <span className="text-[var(--text-secondary)]">
-                              {d.online
-                                ? `Free ${d.freeGb ?? 0} / ${d.totalGb ?? 0} GB (${d.freePct ?? 0}%)`
-                                : 'Tidak Terdeteksi'}
+                            <span className="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
+                              <span>
+                                {d.online
+                                  ? `Free ${d.freeGb ?? 0} / ${d.totalGb ?? 0} GB (${d.freePct ?? 0}%)`
+                                  : 'Tidak Terdeteksi'}
+                              </span>
+                              {isEditor && (
+                                <button
+                                  type="button"
+                                  disabled={savingSettings}
+                                  onClick={() => handleToggleHideDrive(d.driveKey)}
+                                  title={`Sembunyikan drive ${d.drive} dari dashboard`}
+                                  aria-label={`Sembunyikan drive ${d.drive}`}
+                                  className="no-print inline-flex h-5 w-5 items-center justify-center rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition hover:border-rose-500/40 hover:text-rose-600 disabled:opacity-40 dark:hover:text-rose-300"
+                                >
+                                  <EyeOff className="h-3 w-3" aria-hidden="true" />
+                                </button>
+                              )}
                             </span>
                           </div>
                           <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
@@ -662,13 +898,49 @@ export default function InfraCctvView({
                     })
                   )}
                 </div>
+
+                {/* Restore Strip untuk Drive yang Disembunyikan (Khusus Editor Mode) */}
+                {isEditor && hiddenDrivesList.length > 0 && (
+                  <div className="no-print mt-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/45 p-2.5">
+                    <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+                      <span className="inline-flex items-center gap-1 uppercase text-[var(--text-secondary)]">
+                        <EyeOff className="h-3 w-3" aria-hidden="true" />
+                        <span>Drive Tersembunyi:</span>
+                      </span>
+                      {hiddenDrivesList.map((d) => (
+                        <button
+                          key={d.driveKey}
+                          type="button"
+                          disabled={savingSettings}
+                          onClick={() =>
+                            d.isManuallyHidden
+                              ? handleToggleHideDrive(d.driveKey)
+                              : handleToggleAutoHideOfflineDrives()
+                          }
+                          title={
+                            d.isManuallyHidden
+                              ? `Tampilkan kembali drive ${d.drive}`
+                              : `Disembunyikan otomatis karena offline. Klik untuk matikan Auto-Hide.`
+                          }
+                          className="inline-flex h-6 items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-[10px] font-semibold text-[var(--text-primary)] hover:border-lab-500/50 disabled:opacity-40"
+                        >
+                          <Eye className="h-3 w-3 text-lab-500" aria-hidden="true" />
+                          <span>{d.drive}</span>
+                          <span className="text-[9px] text-[var(--text-secondary)]">
+                            {d.isManuallyHidden ? '(Manual)' : '(Auto-Offline)'}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {totalUsedGb !== null && (
                 <div className="mt-4 flex items-center justify-between border-t border-[var(--border-subtle)] pt-3 font-mono text-[11px] text-[var(--text-secondary)] tabular-nums">
                   <span>Terpakai Total: {totalUsedGb} GB</span>
                   <span className="font-bold text-[var(--text-primary)]">
-                    Free: {cctv.totalFreeGb} / {cctv.totalCapacityGb} GB
+                    Free: {summary.totalFreeGb} / {summary.totalCapacityGb} GB
                   </span>
                 </div>
               )}
@@ -811,7 +1083,7 @@ export default function InfraCctvView({
                     exportInfraHistoryCsv(filteredHistory, {
                       fromDate,
                       toDate,
-                      includeIp: isEditor,
+                      includeIp: false,
                     })
                   }
                   className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-40"

@@ -1287,7 +1287,8 @@ function sanitizeInfraServers(rawServers) {
     const lat = s?.latencyMs !== null && s?.latencyMs !== undefined ? roundNum(s.latencyMs, 1) : null;
     clean.push({
       name,
-      ip: typeof s?.ip === 'string' && s.ip.trim() ? s.ip.trim().slice(0, 64) : null,
+      // Demi keamanan jaringan lokal, alamat IP/Host tidak disimpan maupun diekspos ke web
+      ip: null,
       status,
       latencyMs: lat !== null && lat >= 0 ? lat : null,
       downDuration: typeof s?.downDuration === 'string' && s.downDuration.trim() ? s.downDuration.trim().slice(0, 40) : null,
@@ -1386,7 +1387,10 @@ function sanitizeInfraSnapshot(raw, includeDrives = true) {
     source: typeof raw?.source === 'string' && raw.source.trim() ? raw.source.trim().slice(0, 60) : 'Local Monitor Agent',
     timestamp: isoTs,
     eventType,
-    eventMessage: typeof raw?.eventMessage === 'string' && raw.eventMessage.trim() ? raw.eventMessage.trim().slice(0, 240) : null,
+    eventMessage:
+      typeof raw?.eventMessage === 'string' && raw.eventMessage.trim()
+        ? redactIpAddressesInText(raw.eventMessage.trim().slice(0, 240))
+        : null,
     botUptime: typeof raw?.botUptime === 'string' && raw.botUptime.trim() ? raw.botUptime.trim().slice(0, 40) : null,
     serversTotal: servers.length,
     serversUp,
@@ -1402,21 +1406,113 @@ function redactIpAddressesInText(text) {
   return text.replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, '[IP tersembunyi]');
 }
 
+function normalizeDriveKey(drive) {
+  return String(drive || '').trim().replace(/\\+$/, '').toUpperCase().slice(0, 20);
+}
+
+function sanitizeInfraSettings(raw) {
+  const obj = raw && typeof raw === 'object' ? raw : {};
+  const dedupeStrings = (arr, max, transform = (s) => s) => {
+    if (!Array.isArray(arr)) return [];
+    const seen = new Set();
+    const out = [];
+    for (const item of arr) {
+      if (typeof item !== 'string') continue;
+      const val = transform(item.trim().slice(0, 80));
+      if (!val || seen.has(val)) continue;
+      seen.add(val);
+      out.push(val);
+      if (out.length >= max) break;
+    }
+    return out;
+  };
+
+  const hiddenServers = dedupeStrings(obj.hiddenServers, 50);
+  const maintenanceServers = dedupeStrings(obj.maintenanceServers, 50);
+  const hiddenDrives = dedupeStrings(obj.hiddenDrives, 24, normalizeDriveKey);
+  const autoHideOfflineDrives = Boolean(obj.autoHideOfflineDrives);
+
+  const maintenanceNotes = {};
+  if (obj.maintenanceNotes && typeof obj.maintenanceNotes === 'object') {
+    for (const [k, v] of Object.entries(obj.maintenanceNotes)) {
+      const key = String(k || '').trim().slice(0, 80);
+      const val = typeof v === 'string' ? v.trim().slice(0, 140) : '';
+      if (key && val && maintenanceServers.includes(key)) {
+        maintenanceNotes[key] = val;
+      }
+    }
+  }
+
+  return {
+    hiddenServers,
+    maintenanceServers,
+    maintenanceNotes,
+    hiddenDrives,
+    autoHideOfflineDrives,
+  };
+}
+
 /**
- * Menghapus seluruh IP internal / publik dari payload infrastruktur saat diakses publik (Non-Editor)
- * agar tidak bocor baik di UI maupun di DevTools Network tab.
+ * Menghapus seluruh IP internal / publik serta item yang disembunyikan admin (hiddenServers & hiddenDrives)
+ * dari payload infrastruktur saat diakses publik (Non-Editor) agar tidak bocor di UI maupun DevTools.
  */
-function maskInfraSnapshotForPublic(snapshot) {
+function maskInfraSnapshotForPublic(snapshot, settings = null) {
   if (!snapshot || typeof snapshot !== 'object') return null;
+
+  const hiddenSrvSet = new Set(settings?.hiddenServers || []);
+  const maintSrvSet = new Set(settings?.maintenanceServers || []);
+  const hiddenDriveSet = new Set((settings?.hiddenDrives || []).map(normalizeDriveKey));
+  const autoHideOffline = Boolean(settings?.autoHideOfflineDrives);
+
+  const visibleServers = Array.isArray(snapshot.servers)
+    ? snapshot.servers
+        .filter((s) => !hiddenSrvSet.has(s.name))
+        .map((s) => ({
+          ...s,
+          ip: null,
+          maintenance: maintSrvSet.has(s.name),
+        }))
+    : [];
+
+  const serversUp = visibleServers.filter((s) => s.status === 'UP').length;
+  const serversDown = visibleServers.filter((s) => s.status === 'DOWN' && !s.maintenance).length;
+  const upLatencies = visibleServers
+    .filter((s) => s.status === 'UP' && s.latencyMs !== null)
+    .map((s) => s.latencyMs);
+  const avgLatencyMs =
+    upLatencies.length > 0
+      ? roundNum(upLatencies.reduce((acc, v) => acc + v, 0) / upLatencies.length, 1)
+      : null;
+
+  let safeCctv = snapshot.cctv ? { ...snapshot.cctv } : null;
+  if (safeCctv) {
+    if (Array.isArray(safeCctv.drives)) {
+      safeCctv.drives = safeCctv.drives.filter((d) => {
+        const key = normalizeDriveKey(d.drive);
+        if (hiddenDriveSet.has(key)) return false;
+        if (autoHideOffline && !d.online) return false;
+        return true;
+      });
+    }
+    if (Array.isArray(safeCctv.offlineDrives)) {
+      safeCctv.offlineDrives = safeCctv.offlineDrives.filter((d) => {
+        const key = normalizeDriveKey(d);
+        if (hiddenDriveSet.has(key)) return false;
+        if (autoHideOffline) return false;
+        return true;
+      });
+    }
+  }
+
   return {
     ...snapshot,
     eventMessage: snapshot.eventMessage ? redactIpAddressesInText(snapshot.eventMessage) : null,
-    servers: Array.isArray(snapshot.servers)
-      ? snapshot.servers.map((s) => ({
-          ...s,
-          ip: null,
-        }))
-      : [],
+    serversTotal: visibleServers.length,
+    serversUp,
+    serversDown,
+    avgLatencyMs,
+    servers: visibleServers,
+    cctv: safeCctv,
   };
 }
 
@@ -1476,10 +1572,12 @@ async function handlePushInfraTelemetry(request, env) {
     .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
     .slice(0, MAX_CLOUD_INFRA_HISTORY);
 
+  const existingSettings = sanitizeInfraSettings(data?.settings);
   const updatedAt = new Date().toISOString();
   await writeHiddenJsonToDrive(accessToken, rootFolderId, MONITOR_INFRA_FILENAME, {
     version: 1,
     updatedAt,
+    settings: existingSettings,
     latest: latestSnapshot,
     history: mergedHistory,
   });
@@ -1516,6 +1614,7 @@ async function handleGetInfraTelemetry(request, env) {
     MONITOR_INFRA_FILENAME
   );
 
+  const settings = sanitizeInfraSettings(data?.settings);
   const rawLatest = data?.latest ? sanitizeInfraSnapshot(data.latest, true) : null;
   let history = Array.isArray(data?.history)
     ? data.history.map((item) => sanitizeInfraSnapshot(item, false))
@@ -1545,8 +1644,10 @@ async function handleGetInfraTelemetry(request, env) {
     : null;
   const agentOnline = staleMinutes !== null && staleMinutes <= AGENT_STALE_THRESHOLD_MINUTES;
 
-  const safeLatest = editorAuthed ? rawLatest : maskInfraSnapshotForPublic(rawLatest);
-  const safeHistory = editorAuthed ? history : history.map(maskInfraSnapshotForPublic);
+  const safeLatest = editorAuthed ? rawLatest : maskInfraSnapshotForPublic(rawLatest, settings);
+  const safeHistory = editorAuthed
+    ? history
+    : history.map((item) => maskInfraSnapshotForPublic(item, settings));
 
   return jsonResponse({
     ok: true,
@@ -1556,6 +1657,7 @@ async function handleGetInfraTelemetry(request, env) {
     staleMinutes,
     staleThresholdMinutes: AGENT_STALE_THRESHOLD_MINUTES,
     agentOnline,
+    settings,
     latest: safeLatest,
     totalHistory: safeHistory.length,
     history: safeHistory,
@@ -1563,17 +1665,55 @@ async function handleGetInfraTelemetry(request, env) {
 }
 
 /**
+ * PUT /api/monitor/infra/settings (Protected by Admin PIN Bearer Token)
+ * Menyimpan pengaturan Hide Server, Maintenance Mode Server, dan Hide Drive Offline di Cloud.
+ */
+async function handleSaveInfraSettings(request, env) {
+  await requireEditorAuth(request, env);
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    throw new HttpError(400, 'Body request settings harus berupa JSON.');
+  }
+
+  const nextSettings = sanitizeInfraSettings(body?.settings ?? body);
+  const rootFolderId = getRootFolderId(env);
+  const accessToken = await getGoogleAccessToken(env);
+  const { data } = await readHiddenJsonFromDrive(accessToken, rootFolderId, MONITOR_INFRA_FILENAME);
+
+  const updatedAt = new Date().toISOString();
+  await writeHiddenJsonToDrive(accessToken, rootFolderId, MONITOR_INFRA_FILENAME, {
+    version: 1,
+    updatedAt,
+    settings: nextSettings,
+    latest: data?.latest || null,
+    history: Array.isArray(data?.history) ? data.history : [],
+  });
+
+  return jsonResponse({
+    ok: true,
+    settings: nextSettings,
+    updatedAt,
+  });
+}
+
+/**
  * DELETE /api/monitor/infra (Protected by Admin PIN Bearer Token)
- * Menghapus log telemetri infrastruktur & CCTV di Cloud.
+ * Menghapus log telemetri infrastruktur & CCTV di Cloud (tetap mempertahankan pengaturan Hide/Maintenance).
  */
 async function handleClearInfraTelemetry(request, env) {
   await requireEditorAuth(request, env);
   const rootFolderId = getRootFolderId(env);
   const accessToken = await getGoogleAccessToken(env);
+  const { data } = await readHiddenJsonFromDrive(accessToken, rootFolderId, MONITOR_INFRA_FILENAME);
+  const existingSettings = sanitizeInfraSettings(data?.settings);
   const updatedAt = new Date().toISOString();
   await writeHiddenJsonToDrive(accessToken, rootFolderId, MONITOR_INFRA_FILENAME, {
     version: 1,
     updatedAt,
+    settings: existingSettings,
     latest: null,
     history: [],
   });
@@ -1709,6 +1849,17 @@ export async function onRequest(context) {
     // DELETE /api/monitor/infra (Reset Riwayat Infrastruktur — Editor Only)
     if (segments.length === 2 && segments[0] === 'monitor' && segments[1] === 'infra' && method === 'DELETE') {
       return await handleClearInfraTelemetry(request, env);
+    }
+
+    // PUT /api/monitor/infra/settings (Hide Server, Maintenance Mode, Hide Drive — Editor Only)
+    if (
+      segments.length === 3 &&
+      segments[0] === 'monitor' &&
+      segments[1] === 'infra' &&
+      segments[2] === 'settings' &&
+      method === 'PUT'
+    ) {
+      return await handleSaveInfraSettings(request, env);
     }
 
     return jsonResponse(

@@ -15,6 +15,7 @@ import {
   Video,
   HardDrive,
   Clock,
+  Wrench,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -31,10 +32,13 @@ import InfraCctvView from './InfraCctvView.jsx';
 import {
   clearCloudInfraHistory,
   computeInfraAnalytics,
+  DEFAULT_INFRA_SETTINGS,
   exportInfraHistoryCsv,
   fetchCloudInfraTelemetry,
   filterAndSortInfraHistory,
   getPresetDateRange,
+  normalizeInfraSettings,
+  saveCloudInfraSettings,
 } from '../../utils/monitorApi.js';
 import { formatModifiedDate } from '../../utils/fileHelpers.js';
 
@@ -85,7 +89,13 @@ export default function ServerMonitorPortal({
 
   const [infraData, setInfraData] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [savingSettings, setSavingSettings] = useState(false);
   const [error, setError] = useState('');
+
+  const infraSettings = useMemo(
+    () => normalizeInfraSettings(infraData?.settings || DEFAULT_INFRA_SETTINGS),
+    [infraData]
+  );
 
   const syncServerUrl = useCallback((nextView, nextFrom, nextTo) => {
     const url = new URL(window.location.href);
@@ -169,6 +179,31 @@ export default function ServerMonitorPortal({
     }
   };
 
+  const handleUpdateSettings = async (nextSettings, successMessage = 'Pengaturan tampilan berhasil disimpan ke Cloud.') => {
+    if (!isEditor || !editorToken) {
+      onOpenAuthModal?.();
+      onNotify?.('Masuk Editor Mode (Admin PIN) untuk mengatur Hide / Maintenance.', 'error');
+      return;
+    }
+    const normalized = normalizeInfraSettings(nextSettings);
+    const prevData = infraData;
+    setSavingSettings(true);
+    setInfraData((prev) => (prev ? { ...prev, settings: normalized } : prev));
+    try {
+      const res = await saveCloudInfraSettings(normalized, editorToken);
+      setInfraData((prev) =>
+        prev ? { ...prev, settings: normalizeInfraSettings(res.settings), updatedAt: res.updatedAt } : prev
+      );
+      onNotify?.(successMessage, 'success');
+    } catch (err) {
+      setInfraData(prevData);
+      if (err?.status === 401) onAuthExpired?.();
+      onNotify?.(`Gagal menyimpan pengaturan ke Cloud: ${err.message}`, 'error');
+    } finally {
+      setSavingSettings(false);
+    }
+  };
+
   const handleCopyClientReportLink = () => {
     const url = new URL(window.location.href);
     url.pathname = '/monitoring-server';
@@ -191,8 +226,8 @@ export default function ServerMonitorPortal({
   );
 
   const clientAnalytics = useMemo(
-    () => computeInfraAnalytics(filteredHistory, infraData?.latest || null),
-    [filteredHistory, infraData]
+    () => computeInfraAnalytics(filteredHistory, infraData?.latest || null, infraSettings),
+    [filteredHistory, infraData, infraSettings]
   );
 
   const periodLabel =
@@ -287,17 +322,17 @@ export default function ServerMonitorPortal({
           {isEditor ? (
             <span className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Editor Mode • IP Terlihat</span>
+              <span>Editor Mode • Kelola Aktif</span>
             </span>
           ) : (
             <button
               type="button"
               onClick={onOpenAuthModal}
               className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 font-mono text-[11px] font-semibold text-[var(--text-secondary)] hover:border-lab-500/40 hover:text-[var(--text-primary)]"
-              title="Masuk Editor Mode dengan Admin PIN untuk melihat alamat IP lokal & konfigurasi webhook"
+              title="Masuk Editor Mode dengan Admin PIN untuk mengatur Hide Server, Maintenance Mode, dan Hide Drive"
             >
               <Lock className="h-3.5 w-3.5 text-lab-500" aria-hidden="true" />
-              <span>Mode Publik (IP Tersembunyi) • Login Editor</span>
+              <span>Mode Publik • Login Editor</span>
             </button>
           )}
         </div>
@@ -307,12 +342,15 @@ export default function ServerMonitorPortal({
       {subView === 'live' ? (
         <InfraCctvView
           infraData={infraData}
+          settings={infraSettings}
+          savingSettings={savingSettings}
           loading={loading}
           error={error}
           fromDate={fromDate}
           toDate={toDate}
           onChangeDateRange={handleChangeDateRange}
           onRefresh={() => loadInfraTelemetry()}
+          onUpdateSettings={handleUpdateSettings}
           onClearHistory={handleClearInfraHistory}
           onOpenAuthModal={onOpenAuthModal}
           onCopyText={onCopyText}
@@ -494,6 +532,9 @@ export default function ServerMonitorPortal({
               </p>
               <p className="mt-1 font-mono text-[11px] text-[var(--text-secondary)] tabular-nums">
                 Aktif: {clientAnalytics.summary.latestServersUp}/{clientAnalytics.summary.latestServersTotal} perangkat
+                {clientAnalytics.summary.latestServersMaintenance > 0
+                  ? ` • ${clientAnalytics.summary.latestServersMaintenance} maintenance`
+                  : ''}
               </p>
             </div>
 
@@ -649,19 +690,31 @@ export default function ServerMonitorPortal({
                   <tbody className="divide-y divide-[var(--border-subtle)] font-mono text-[11px] tabular-nums">
                     {clientAnalytics.serverStats.map((srv) => (
                       <tr key={srv.name}>
-                        <td className="py-3 pl-5 pr-3 font-sans font-semibold text-[var(--text-primary)]">
-                          {srv.name}
+                        <td className="py-3 pl-5 pr-3 font-sans">
+                          <p className="font-semibold text-[var(--text-primary)]">{srv.name}</p>
+                          {srv.isMaintenance && srv.maintenanceNote && (
+                            <p className="text-[11px] text-amber-700 dark:text-amber-300">
+                              Catatan: {srv.maintenanceNote}
+                            </p>
+                          )}
                         </td>
                         <td className="px-3 py-3">
-                          <span
-                            className={`inline-block rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
-                              srv.latestStatus === 'UP'
-                                ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-                                : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
-                            }`}
-                          >
-                            {srv.latestStatus || 'N/A'}
-                          </span>
+                          {srv.isMaintenance ? (
+                            <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-800 dark:text-amber-300">
+                              <Wrench className="h-3 w-3" aria-hidden="true" />
+                              MAINTENANCE
+                            </span>
+                          ) : (
+                            <span
+                              className={`inline-block rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
+                                srv.latestStatus === 'UP'
+                                  ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                                  : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                              }`}
+                            >
+                              {srv.latestStatus || 'N/A'}
+                            </span>
+                          )}
                         </td>
                         <td className="px-3 py-3 text-[var(--text-primary)]">
                           {srv.avgLatencyMs !== null ? `${srv.avgLatencyMs} ms` : '—'}
