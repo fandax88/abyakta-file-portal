@@ -60,7 +60,7 @@ export default function DomainMonitorPortal({
   const initialParams = useMemo(() => new URLSearchParams(window.location.search), []);
   const defaultRange = useMemo(() => getPresetDateRange('30d'), []);
 
-  // Sub-views: 'live' (Operasional) | 'analytics' (Grafik & Sortir Tanggal) | 'client' (Laporan POV Klien)
+  // Sub-views khusus Monitoring Domain: 'live' (Operasional) | 'analytics' (Grafik & Sortir Tanggal) | 'client' (Laporan POV Klien)
   const [subView, setSubView] = useState(() => {
     const v = initialParams.get('view');
     if (v === 'analytics' || v === 'client') return v;
@@ -570,7 +570,7 @@ export default function DomainMonitorPortal({
             }`}
           >
             <Radar className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Live Monitor ({domains.length})</span>
+            <span>Live Domain ({domains.length})</span>
           </button>
 
           <button
@@ -652,7 +652,7 @@ export default function DomainMonitorPortal({
         </div>
       </div>
 
-      {/* VIEW: ANALITIK & GRAFIK atau LAPORAN KLIEN (POV CLIENT) */}
+      {/* VIEW: ANALITIK & GRAFIK atau LAPORAN KLIEN DOMAIN (POV CLIENT) */}
       {subView === 'analytics' || subView === 'client' ? (
         <MonitorAnalyticsView
           mode={subView}

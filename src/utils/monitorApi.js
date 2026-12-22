@@ -266,6 +266,360 @@ export async function clearCloudMonitorHistory(token) {
 }
 
 /* ==========================================================================
+ * API Client & Analitik Infrastruktur Lokal & CCTV (/api/monitor/infra)
+ * ========================================================================== */
+
+export async function fetchCloudInfraTelemetry({ from = '', to = '', sort = 'desc', token = '' } = {}) {
+  const params = new URLSearchParams();
+  if (from) params.set('from', from);
+  if (to) params.set('to', to);
+  if (sort) params.set('sort', sort);
+  const qs = params.toString();
+  const headers = {};
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  const res = await fetch(`/api/monitor/infra${qs ? `?${qs}` : ''}`, {
+    method: 'GET',
+    headers,
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function clearCloudInfraHistory(token) {
+  const res = await fetch('/api/monitor/infra', {
+    method: 'DELETE',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+  return parseJsonOrThrow(res);
+}
+
+const INFRA_EVENT_WEIGHT = {
+  server_down: 0,
+  cctv_stopped: 1,
+  server_recovery: 2,
+  cctv_recovery: 3,
+  manual: 4,
+  startup: 5,
+  routine: 6,
+};
+
+export function filterAndSortInfraHistory(
+  records,
+  { fromDate = '', toDate = '', serverFilter = 'all', eventFilter = 'all', sortBy = 'timestamp_desc' } = {}
+) {
+  const fromMs = fromDate ? new Date(`${fromDate}T00:00:00`).getTime() : null;
+  const toMs = toDate ? new Date(`${toDate}T23:59:59.999`).getTime() : null;
+
+  const filtered = (records || []).filter((rec) => {
+    const t = new Date(rec.timestamp).getTime();
+    if (fromMs !== null && !Number.isNaN(fromMs) && t < fromMs) return false;
+    if (toMs !== null && !Number.isNaN(toMs) && t > toMs) return false;
+
+    if (eventFilter === 'incidents') {
+      const isInc =
+        rec.eventType === 'server_down' ||
+        rec.eventType === 'cctv_stopped' ||
+        rec.eventType === 'server_recovery' ||
+        rec.eventType === 'cctv_recovery' ||
+        (rec.serversDown || 0) > 0 ||
+        rec.cctv?.status === 'STOPPED';
+      if (!isInc) return false;
+    } else if (eventFilter && eventFilter !== 'all' && rec.eventType !== eventFilter) {
+      return false;
+    }
+
+    if (serverFilter && serverFilter !== 'all') {
+      const hasSrv = (rec.servers || []).some((s) => s.name === serverFilter);
+      if (!hasSrv) return false;
+    }
+
+    return true;
+  });
+
+  return [...filtered].sort((a, b) => {
+    const tA = new Date(a.timestamp).getTime();
+    const tB = new Date(b.timestamp).getTime();
+    switch (sortBy) {
+      case 'timestamp_asc':
+        return tA - tB;
+      case 'latency_desc':
+        return (b.avgLatencyMs ?? -1) - (a.avgLatencyMs ?? -1);
+      case 'latency_asc':
+        return (a.avgLatencyMs ?? 999999) - (b.avgLatencyMs ?? 999999);
+      case 'incident_first': {
+        const wA = INFRA_EVENT_WEIGHT[a.eventType] ?? 9;
+        const wB = INFRA_EVENT_WEIGHT[b.eventType] ?? 9;
+        return wA !== wB ? wA - wB : tB - tA;
+      }
+      case 'timestamp_desc':
+      default:
+        return tB - tA;
+    }
+  });
+}
+
+/**
+ * Menghitung KPI SLA, daftar server, seri grafik ping latency per server,
+ * dan ketersediaan harian untuk Infrastruktur & CCTV D-ViewCam.
+ */
+export function computeInfraAnalytics(filteredHistory, latestSnapshot) {
+  const history = Array.isArray(filteredHistory) ? filteredHistory : [];
+  const serverNamesSet = new Set();
+  for (const s of latestSnapshot?.servers || []) {
+    if (s?.name) serverNamesSet.add(s.name);
+  }
+  for (const h of history) {
+    for (const s of h?.servers || []) {
+      if (s?.name) serverNamesSet.add(s.name);
+    }
+  }
+  const serverNames = Array.from(serverNamesSet);
+
+  let totalServerProbes = 0;
+  let totalServerUp = 0;
+  let cctvSamples = 0;
+  let cctvRecordingSamples = 0;
+  let incidentCount = 0;
+  const allLatencies = [];
+
+  const perServerMap = new Map();
+  const dailyMap = new Map();
+
+  for (const name of serverNames) {
+    const latestMatch = latestSnapshot?.servers?.find((s) => s.name === name) || null;
+    perServerMap.set(name, {
+      name,
+      ip: latestMatch?.ip ?? null,
+      latestStatus: latestMatch?.status || null,
+      latestLatencyMs: latestMatch?.latencyMs ?? null,
+      downDuration: latestMatch?.downDuration || null,
+      checks: 0,
+      up: 0,
+      down: 0,
+      latencySum: 0,
+      latencyCount: 0,
+      maxLatency: 0,
+    });
+  }
+
+  for (const rec of history) {
+    const isIncident =
+      rec.eventType === 'server_down' ||
+      rec.eventType === 'cctv_stopped' ||
+      (rec.serversDown || 0) > 0 ||
+      rec.cctv?.status === 'STOPPED';
+    if (isIncident) incidentCount += 1;
+
+    if (rec.cctv?.status === 'RECORDING' || rec.cctv?.status === 'STOPPED') {
+      cctvSamples += 1;
+      if (rec.cctv.status === 'RECORDING') cctvRecordingSamples += 1;
+    }
+
+    const dateKey = getLocalDateKey(rec.timestamp);
+    const dayBucket = dateKey
+      ? dailyMap.get(dateKey) || {
+          date: dateKey,
+          shortDate: formatShortDateLabel(dateKey),
+          serverChecks: 0,
+          serverUp: 0,
+          cctvChecks: 0,
+          cctvRecording: 0,
+          incidents: 0,
+          latencySum: 0,
+          latencyCount: 0,
+        }
+      : null;
+
+    if (dayBucket && isIncident) dayBucket.incidents += 1;
+    if (dayBucket && (rec.cctv?.status === 'RECORDING' || rec.cctv?.status === 'STOPPED')) {
+      dayBucket.cctvChecks += 1;
+      if (rec.cctv.status === 'RECORDING') dayBucket.cctvRecording += 1;
+    }
+
+    for (const s of rec.servers || []) {
+      totalServerProbes += 1;
+      if (s.status === 'UP') totalServerUp += 1;
+      if (s.latencyMs !== null && s.latencyMs !== undefined) {
+        allLatencies.push(s.latencyMs);
+      }
+
+      const stat = perServerMap.get(s.name);
+      if (stat) {
+        stat.checks += 1;
+        if (s.status === 'UP') stat.up += 1;
+        else stat.down += 1;
+        if (s.latencyMs !== null && s.latencyMs !== undefined) {
+          stat.latencySum += s.latencyMs;
+          stat.latencyCount += 1;
+          stat.maxLatency = Math.max(stat.maxLatency, s.latencyMs);
+        }
+      }
+
+      if (dayBucket) {
+        dayBucket.serverChecks += 1;
+        if (s.status === 'UP') dayBucket.serverUp += 1;
+        if (s.latencyMs !== null && s.latencyMs !== undefined) {
+          dayBucket.latencySum += s.latencyMs;
+          dayBucket.latencyCount += 1;
+        }
+      }
+    }
+
+    if (dateKey && dayBucket) {
+      dailyMap.set(dateKey, dayBucket);
+    }
+  }
+
+  const serverStats = Array.from(perServerMap.values()).map((st) => ({
+    ...st,
+    uptimePct:
+      st.checks > 0
+        ? Number(((st.up / st.checks) * 100).toFixed(2))
+        : st.latestStatus === 'UP'
+          ? 100
+          : st.latestStatus === 'DOWN'
+            ? 0
+            : null,
+    avgLatencyMs:
+      st.latencyCount > 0 ? Number((st.latencySum / st.latencyCount).toFixed(1)) : st.latestLatencyMs,
+  }));
+
+  const dailyAvailabilitySeries = Array.from(dailyMap.values())
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((d) => ({
+      date: d.date,
+      shortDate: d.shortDate,
+      serverSlaPct: d.serverChecks > 0 ? Number(((d.serverUp / d.serverChecks) * 100).toFixed(1)) : 0,
+      cctvSlaPct: d.cctvChecks > 0 ? Number(((d.cctvRecording / d.cctvChecks) * 100).toFixed(1)) : 0,
+      incidents: d.incidents,
+      avgLatencyMs: d.latencyCount > 0 ? Number((d.latencySum / d.latencyCount).toFixed(1)) : 0,
+    }));
+
+  // Seri kronologis Ping Latency per Server (downsample bila > 90 titik)
+  const chrono = [...history].sort(
+    (a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
+  );
+  const multiDay = dailyAvailabilitySeries.length > 1;
+  const step = chrono.length > 90 ? Math.ceil(chrono.length / 90) : 1;
+  const latencyTrendSeries = chrono
+    .filter((_, idx) => idx % step === 0 || idx === chrono.length - 1)
+    .map((rec) => {
+      const point = {
+        label: formatTimePointLabel(rec.timestamp, multiDay),
+        timestamp: rec.timestamp,
+        avgLatencyMs: rec.avgLatencyMs,
+        serversUp: rec.serversUp,
+        serversDown: rec.serversDown,
+      };
+      for (const s of rec.servers || []) {
+        point[s.name] = s.status === 'UP' ? s.latencyMs : null;
+      }
+      return point;
+    });
+
+  // Data Storage Drive Bar Chart dari snapshot terbaru
+  const driveChartData = (latestSnapshot?.cctv?.drives || []).map((d) => ({
+    drive: d.drive,
+    online: d.online,
+    usedGb: d.usedGb ?? 0,
+    freeGb: d.freeGb ?? 0,
+    totalGb: d.totalGb ?? 0,
+    usedPct: d.usedPct ?? 0,
+    freePct: d.freePct ?? 0,
+  }));
+
+  const overallServerSlaPct =
+    totalServerProbes > 0
+      ? Number(((totalServerUp / totalServerProbes) * 100).toFixed(2))
+      : latestSnapshot?.servers?.length
+        ? Number(((latestSnapshot.serversUp / latestSnapshot.serversTotal) * 100).toFixed(2))
+        : null;
+
+  const overallCctvSlaPct =
+    cctvSamples > 0
+      ? Number(((cctvRecordingSamples / cctvSamples) * 100).toFixed(2))
+      : latestSnapshot?.cctv?.status === 'RECORDING'
+        ? 100
+        : latestSnapshot?.cctv?.status === 'STOPPED'
+          ? 0
+          : null;
+
+  const avgPingMs =
+    allLatencies.length > 0
+      ? Number((allLatencies.reduce((a, b) => a + b, 0) / allLatencies.length).toFixed(1))
+      : latestSnapshot?.avgLatencyMs ?? null;
+
+  return {
+    serverNames,
+    serverStats,
+    dailyAvailabilitySeries,
+    latencyTrendSeries,
+    driveChartData,
+    summary: {
+      totalPushRecords: history.length,
+      overallServerSlaPct,
+      overallCctvSlaPct,
+      avgPingMs,
+      incidentCount,
+      latestServersUp: latestSnapshot?.serversUp ?? 0,
+      latestServersTotal: latestSnapshot?.serversTotal ?? 0,
+      latestCctvStatus: latestSnapshot?.cctv?.status || 'UNKNOWN',
+      totalFreeGb: latestSnapshot?.cctv?.totalFreeGb ?? null,
+      totalCapacityGb: latestSnapshot?.cctv?.totalCapacityGb ?? null,
+    },
+  };
+}
+
+export function exportInfraHistoryCsv(records, { fromDate, toDate, includeIp = false } = {}) {
+  const headers = [
+    'Waktu Push',
+    'Sumber Agen',
+    'Jenis Event',
+    'Pesan Event',
+    'Server UP',
+    'Server DOWN',
+    'Avg Ping (ms)',
+    'Status CCTV',
+    'Drive Aktif',
+    'Idle CCTV (Menit)',
+    'Total Free Pool (GB)',
+    'Detail Server',
+  ];
+
+  const rows = (records || []).map((rec) => {
+    const srvDetails = (rec.servers || [])
+      .map((s) => {
+        const ipPart = includeIp && s.ip ? ` [${s.ip}]` : '';
+        const latPart = s.latencyMs !== null && s.latencyMs !== undefined ? ` ${s.latencyMs}ms` : '';
+        return `${s.name}${ipPart}: ${s.status}${latPart}`;
+      })
+      .join(' | ');
+
+    return [
+      rec.timestamp,
+      rec.source || '',
+      rec.eventType || 'routine',
+      rec.eventMessage || '',
+      rec.serversUp ?? 0,
+      rec.serversDown ?? 0,
+      rec.avgLatencyMs ?? '',
+      rec.cctv?.status || '',
+      rec.cctv?.activeDrive || '',
+      rec.cctv?.idleMinutes ?? '',
+      rec.cctv?.totalFreeGb ?? '',
+      srvDetails,
+    ];
+  });
+
+  const tag = `${fromDate || 'start'}_${toDate || 'now'}`;
+  const csv = [headers, ...rows].map((row) => row.map(escapeCsv).join(',')).join('\r\n');
+  triggerDownload(csv, `abyakta-infra-cctv-${tag}.csv`, 'text/csv;charset=utf-8;');
+}
+
+/* ==========================================================================
  * Utilitas Filter Rentang Tanggal, Pengurutan & Agregasi Analitik Grafik
  * ========================================================================== */
 

@@ -37,11 +37,16 @@ import {
   TrendingUp,
   Layers,
   Trash2,
+  Server,
+  Video,
+  HardDrive,
 } from 'lucide-react';
 import {
   computeAnalyticsBundle,
+  computeInfraAnalytics,
   exportFilteredHistoryCsv,
   filterAndSortHistory,
+  filterAndSortInfraHistory,
   getPresetDateRange,
 } from '../../utils/monitorApi.js';
 import { formatModifiedDate } from '../../utils/fileHelpers.js';
@@ -77,6 +82,7 @@ export default function MonitorAnalyticsView({
   domains,
   reports,
   historyRecords,
+  infraData,
   fromDate,
   toDate,
   domainFilter,
@@ -113,6 +119,17 @@ export default function MonitorAnalyticsView({
     [filteredRecords, domains, reports]
   );
 
+  // Ringkasan Infrastruktur & CCTV untuk Laporan Klien (selalu bebas IP internal)
+  const infraClientSummary = useMemo(() => {
+    if (!infraData?.latest && !(infraData?.history?.length > 0)) return null;
+    const filteredInfra = filterAndSortInfraHistory(infraData.history || [], {
+      fromDate,
+      toDate,
+      sortBy: 'timestamp_desc',
+    });
+    return computeInfraAnalytics(filteredInfra, infraData.latest || null);
+  }, [infraData, fromDate, toDate]);
+
   const {
     slaSummary,
     incidents,
@@ -142,27 +159,27 @@ export default function MonitorAnalyticsView({
   const slaVerdict =
     slaSummary.slaUptimePct === null
       ? {
-          title: 'Belum Ada Data Pengecekan pada Rentang Tanggal Ini',
-          desc: 'Silakan jalankan pemindaian domain atau perluas rentang tanggal laporan.',
-          tone: 'neutral',
-        }
+        title: 'Belum Ada Data Pengecekan pada Rentang Tanggal Ini',
+        desc: 'Silakan jalankan pemindaian domain atau perluas rentang tanggal laporan.',
+        tone: 'neutral',
+      }
       : slaSummary.slaUptimePct >= 99.5 && slaSummary.downChecks === 0
         ? {
-            title: 'Status Layanan: Sangat Optimal (Memenuhi Target SLA)',
-            desc: `Seluruh layanan beroperasi stabil dengan tingkat ketersediaan ${slaSummary.slaUptimePct}% dan rata-rata waktu respons ${slaSummary.avgLatency ?? '—'} ms tanpa downtime.`,
-            tone: 'emerald',
-          }
+          title: 'Status Layanan: Sangat Optimal (Memenuhi Target SLA)',
+          desc: `Seluruh layanan beroperasi stabil dengan tingkat ketersediaan ${slaSummary.slaUptimePct}% dan rata-rata waktu respons ${slaSummary.avgLatency ?? '—'} ms tanpa downtime.`,
+          tone: 'emerald',
+        }
         : slaSummary.slaUptimePct >= 95
           ? {
-              title: 'Status Layanan: Beroperasi Baik dengan Catatan Perhatian',
-              desc: `Tingkat ketersediaan ${slaSummary.slaUptimePct}% dengan ${slaSummary.incidentCount} kejadian warning/insiden yang perlu ditindaklanjuti.`,
-              tone: 'amber',
-            }
+            title: 'Status Layanan: Beroperasi Baik dengan Catatan Perhatian',
+            desc: `Tingkat ketersediaan ${slaSummary.slaUptimePct}% dengan ${slaSummary.incidentCount} kejadian warning/insiden yang perlu ditindaklanjuti.`,
+            tone: 'amber',
+          }
           : {
-              title: 'Status Layanan: Terdeteksi Gangguan Signifikan',
-              desc: `Tingkat ketersediaan turun ke ${slaSummary.slaUptimePct}% (${slaSummary.downChecks} pengecekan DOWN). Evaluasi segera diperlukan.`,
-              tone: 'rose',
-            };
+            title: 'Status Layanan: Terdeteksi Gangguan Signifikan',
+            desc: `Tingkat ketersediaan turun ke ${slaSummary.slaUptimePct}% (${slaSummary.downChecks} pengecekan DOWN). Evaluasi segera diperlukan.`,
+            tone: 'rose',
+          };
 
   return (
     <div className="space-y-4">
@@ -216,15 +233,14 @@ export default function MonitorAnalyticsView({
 
           {/* Executive SLA Verdict Box */}
           <div
-            className={`mt-4 flex items-start gap-3 rounded-xl border p-3.5 text-xs ${
-              slaVerdict.tone === 'emerald'
-                ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200'
-                : slaVerdict.tone === 'amber'
-                  ? 'border-amber-500/35 bg-amber-500/10 text-amber-900 dark:text-amber-200'
-                  : slaVerdict.tone === 'rose'
-                    ? 'border-rose-500/35 bg-rose-500/10 text-rose-900 dark:text-rose-200'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 text-[var(--text-secondary)]'
-            }`}
+            className={`mt-4 flex items-start gap-3 rounded-xl border p-3.5 text-xs ${slaVerdict.tone === 'emerald'
+              ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200'
+              : slaVerdict.tone === 'amber'
+                ? 'border-amber-500/35 bg-amber-500/10 text-amber-900 dark:text-amber-200'
+                : slaVerdict.tone === 'rose'
+                  ? 'border-rose-500/35 bg-rose-500/10 text-rose-900 dark:text-rose-200'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 text-[var(--text-secondary)]'
+              }`}
           >
             {slaVerdict.tone === 'emerald' ? (
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" aria-hidden="true" />
@@ -311,11 +327,10 @@ export default function MonitorAnalyticsView({
                   type="button"
                   onClick={() => applyPreset(pr.key)}
                   aria-pressed={activePreset === pr.key}
-                  className={`h-9 rounded-xl border px-2.5 text-xs font-semibold transition ${
-                    activePreset === pr.key
-                      ? 'border-lab-600 bg-lab-600 text-white'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                  }`}
+                  className={`h-9 rounded-xl border px-2.5 text-xs font-semibold transition ${activePreset === pr.key
+                    ? 'border-lab-600 bg-lab-600 text-white'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    }`}
                 >
                   {pr.label}
                 </button>
@@ -451,13 +466,12 @@ export default function MonitorAnalyticsView({
             />
           </div>
           <p
-            className={`mt-2 font-display text-2xl font-bold tabular-nums sm:text-3xl ${
-              slaSummary.downChecks > 0
-                ? 'text-rose-600 dark:text-rose-400'
-                : slaSummary.warningChecks > 0
-                  ? 'text-amber-600 dark:text-amber-400'
-                  : 'text-emerald-600 dark:text-emerald-400'
-            }`}
+            className={`mt-2 font-display text-2xl font-bold tabular-nums sm:text-3xl ${slaSummary.downChecks > 0
+              ? 'text-rose-600 dark:text-rose-400'
+              : slaSummary.warningChecks > 0
+                ? 'text-amber-600 dark:text-amber-400'
+                : 'text-emerald-600 dark:text-emerald-400'
+              }`}
           >
             {slaSummary.incidentCount}
           </p>
@@ -907,13 +921,12 @@ export default function MonitorAnalyticsView({
                       </td>
                       <td className="px-3 py-3">
                         <span
-                          className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${
-                            row.uptimePct >= 99
-                              ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-                              : row.uptimePct >= 95
-                                ? 'bg-amber-500/12 text-amber-800 dark:text-amber-300'
-                                : 'bg-rose-500/12 text-rose-700 dark:text-rose-300'
-                          }`}
+                          className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${row.uptimePct >= 99
+                            ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                            : row.uptimePct >= 95
+                              ? 'bg-amber-500/12 text-amber-800 dark:text-amber-300'
+                              : 'bg-rose-500/12 text-rose-700 dark:text-rose-300'
+                            }`}
                         >
                           {row.uptimePct}%
                         </span>
@@ -937,6 +950,124 @@ export default function MonitorAnalyticsView({
               </table>
             </div>
           </section>
+
+          {/* Ringkasan Kesehatan Infrastruktur Lokal & CCTV (Khusus Laporan Klien & Print PDF — Tanpa IP Internal) */}
+          {isClientPov && infraClientSummary && (
+            <section className="surface-card print-avoid-break overflow-hidden rounded-2xl">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] p-4 sm:px-5">
+                <div>
+                  <h3 className="flex items-center gap-2 font-display text-sm font-bold text-[var(--text-primary)]">
+                    <Server className="h-4 w-4 text-lab-500" aria-hidden="true" />
+                    <span>Ringkasan Kesehatan Infrastruktur Jaringan &amp; CCTV (D-ViewCam)</span>
+                  </h3>
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    Status ketersediaan perangkat lokal &amp; sistem rekaman periode {periodLabel} (alamat IP internal
+                    disembunyikan demi keamanan).
+                  </p>
+                </div>
+                <span
+                  className={`rounded-lg px-2.5 py-1 font-mono text-[10px] font-bold uppercase ${infraData?.agentOnline
+                    ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                    : 'bg-rose-500/12 text-rose-700 dark:text-rose-300'
+                    }`}
+                >
+                  {infraData?.agentOnline ? 'Agen Lokal Online' : 'Agen Lokal Offline'}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/30 p-4 sm:grid-cols-4 sm:px-5">
+                <div>
+                  <span className="font-mono text-[10px] uppercase text-[var(--text-secondary)]">
+                    Server &amp; Router Aktif
+                  </span>
+                  <p className="mt-1 font-display text-lg font-bold text-[var(--text-primary)] tabular-nums">
+                    {infraClientSummary.summary.latestServersUp}/{infraClientSummary.summary.latestServersTotal}
+                    <span className="ml-1.5 font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                      ({infraClientSummary.summary.overallServerSlaPct ?? '—'}% SLA)
+                    </span>
+                  </p>
+                </div>
+                <div>
+                  <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-[var(--text-secondary)]">
+                    <Video className="h-3 w-3" aria-hidden="true" />
+                    Rekaman CCTV
+                  </span>
+                  <p
+                    className={`mt-1 font-display text-lg font-bold tabular-nums ${infraClientSummary.summary.latestCctvStatus === 'RECORDING'
+                      ? 'text-emerald-600 dark:text-emerald-400'
+                      : 'text-rose-600 dark:text-rose-400'
+                      }`}
+                  >
+                    {infraClientSummary.summary.latestCctvStatus}
+                    <span className="ml-1.5 font-mono text-xs font-semibold text-[var(--text-secondary)]">
+                      ({infraClientSummary.summary.overallCctvSlaPct ?? '—'}%)
+                    </span>
+                  </p>
+                </div>
+                <div>
+                  <span className="font-mono text-[10px] uppercase text-[var(--text-secondary)]">
+                    Rata-Rata Ping Lokal
+                  </span>
+                  <p className="mt-1 font-display text-lg font-bold text-[var(--text-primary)] tabular-nums">
+                    {infraClientSummary.summary.avgPingMs !== null
+                      ? `${infraClientSummary.summary.avgPingMs} ms`
+                      : '—'}
+                  </p>
+                </div>
+                <div>
+                  <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-[var(--text-secondary)]">
+                    <HardDrive className="h-3 w-3" aria-hidden="true" />
+                    Free Storage CCTV
+                  </span>
+                  <p className="mt-1 font-display text-lg font-bold text-[var(--text-primary)] tabular-nums">
+                    {infraClientSummary.summary.totalFreeGb !== null
+                      ? `${infraClientSummary.summary.totalFreeGb} GB`
+                      : '—'}
+                  </p>
+                </div>
+              </div>
+
+              {infraClientSummary.serverStats.length > 0 && (
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50 font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
+                        <th className="py-2.5 pl-5 pr-3">Nama Perangkat / Infrastruktur</th>
+                        <th className="px-3 py-2.5">Status Saat Ini</th>
+                        <th className="px-3 py-2.5">Rata-Rata Ping</th>
+                        <th className="py-2.5 pl-3 pr-5 text-right">SLA Periode</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--border-subtle)] font-mono text-[11px] tabular-nums">
+                      {infraClientSummary.serverStats.map((srv) => (
+                        <tr key={srv.name}>
+                          <td className="py-2.5 pl-5 pr-3 font-sans font-semibold text-[var(--text-primary)]">
+                            {srv.name}
+                          </td>
+                          <td className="px-3 py-2.5">
+                            <span
+                              className={`inline-block rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${srv.latestStatus === 'UP'
+                                ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                                : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                                }`}
+                            >
+                              {srv.latestStatus || 'N/A'}
+                            </span>
+                          </td>
+                          <td className="px-3 py-2.5 text-[var(--text-primary)]">
+                            {srv.avgLatencyMs !== null ? `${srv.avgLatencyMs} ms` : '—'}
+                          </td>
+                          <td className="py-2.5 pl-3 pr-5 text-right font-bold text-[var(--text-primary)]">
+                            {srv.uptimePct !== null ? `${srv.uptimePct}%` : '—'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          )}
 
           {/* Tabel Riwayat Pengecekan Detail / Log Insiden */}
           <section className="surface-card overflow-hidden rounded-2xl">
@@ -964,11 +1095,10 @@ export default function MonitorAnalyticsView({
                     type="button"
                     onClick={() => setStatusFilter(f.key)}
                     aria-pressed={statusFilter === f.key}
-                    className={`h-7 rounded-lg border px-2.5 text-[11px] font-semibold transition ${
-                      statusFilter === f.key
-                        ? 'border-lab-600 bg-lab-600 text-white'
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 text-[var(--text-secondary)]'
-                    }`}
+                    className={`h-7 rounded-lg border px-2.5 text-[11px] font-semibold transition ${statusFilter === f.key
+                      ? 'border-lab-600 bg-lab-600 text-white'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 text-[var(--text-secondary)]'
+                      }`}
                   >
                     {f.label}
                   </button>
@@ -1014,13 +1144,12 @@ export default function MonitorAnalyticsView({
                       </td>
                       <td className="whitespace-nowrap px-3 py-2.5">
                         <span
-                          className={`inline-block rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
-                            rec.overallStatus === 'online'
-                              ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-                              : rec.overallStatus === 'warning'
-                                ? 'bg-amber-500/12 text-amber-800 dark:text-amber-300'
-                                : 'bg-rose-500/12 text-rose-700 dark:text-rose-300'
-                          }`}
+                          className={`inline-block rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${rec.overallStatus === 'online'
+                            ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                            : rec.overallStatus === 'warning'
+                              ? 'bg-amber-500/12 text-amber-800 dark:text-amber-300'
+                              : 'bg-rose-500/12 text-rose-700 dark:text-rose-300'
+                            }`}
                         >
                           {rec.overallStatus}
                         </span>
