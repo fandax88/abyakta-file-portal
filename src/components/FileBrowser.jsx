@@ -56,7 +56,7 @@ export default function FileBrowser({
   };
 
   const sortedItems = useMemo(() => {
-    const collator = new Intl.Collator('id', { numeric: true, sensitivity: 'base' });
+    const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
     const factor = sortDir === 'asc' ? 1 : -1;
 
     return [...items].sort((a, b) => {
@@ -120,26 +120,26 @@ export default function FileBrowser({
           )}
         </div>
         <h3 className="font-display text-base font-bold text-[var(--text-primary)]">
-          {hasActiveFilters ? 'Tidak ditemukan berkas yang cocok' : 'Direktori ini masih kosong'}
+          {hasActiveFilters ? 'No matching files found' : 'This directory is empty'}
         </h3>
         <p className="mt-1.5 max-w-md text-xs leading-relaxed text-[var(--text-secondary)]">
           {hasActiveFilters
             ? searchQuery
-              ? `Tidak ada item dengan kata kunci "${searchQuery}" pada filter kategori yang dipilih.`
-              : 'Tidak ada berkas untuk kategori tersebut di dalam folder ini.'
+              ? `No items matched "${searchQuery}" under the selected category filter.`
+              : 'No files exist for that category in this directory.'
             : isEditor
-              ? 'Seret berkas langsung ke layar ini atau gunakan tombol "Upload File Besar" di atas untuk mulai mengisi repositori.'
-              : 'Belum ada perangkat lunak atau modul praktikum yang dipublikasikan pada direktori ini.'}
+              ? 'Drag files anywhere on screen or click "Upload Files" above to populate this directory.'
+              : 'No software packages or lab modules have been published in this directory yet.'}
         </p>
 
         {hasActiveFilters && (
           <button
             type="button"
             onClick={onResetFilters}
-            className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 text-xs font-semibold text-[var(--text-primary)] transition hover:border-lab-500/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500"
+            className="mt-4 inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 font-mono text-[11px] font-bold uppercase text-[var(--text-primary)] transition hover:border-lab-500"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Tampilkan Semua Item</span>
+            <span>Show All Items</span>
           </button>
         )}
       </div>
@@ -190,8 +190,8 @@ export default function FileBrowser({
                           onInspectFile(item, e.currentTarget);
                         }}
                         className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-secondary)] transition hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500"
-                        title={`Detail & Checksum ${item.name}`}
-                        aria-label={`Detail dan checksum ${item.name}`}
+                        title={`Details & MD5 Checksum: ${item.name}`}
+                        aria-label={`Details and checksum for ${item.name}`}
                       >
                         <Info className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -205,8 +205,8 @@ export default function FileBrowser({
                           onRequestDelete(item, e.currentTarget);
                         }}
                         className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-secondary)] transition hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
-                        title={`Hapus ${item.name}`}
-                        aria-label={`Hapus ${item.name}`}
+                        title={`Delete ${item.name}`}
+                        aria-label={`Delete ${item.name}`}
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -237,7 +237,7 @@ export default function FileBrowser({
               <div className="mt-4 border-t border-[var(--border-subtle)] pt-3">
                 <div className="flex items-center justify-between font-mono text-[11px] text-[var(--text-secondary)] tabular-nums">
                   <span className="font-medium text-[var(--text-primary)]">
-                    {item.isFolder ? 'Direktori' : formatBytes(item.size)}
+                    {item.isFolder ? 'Directory' : formatBytes(item.size)}
                   </span>
                   <span>{formatModifiedDate(item.modifiedTime)}</span>
                 </div>
@@ -252,7 +252,7 @@ export default function FileBrowser({
                     className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-semibold text-[var(--text-primary)] transition hover:border-amber-500/40 hover:bg-amber-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500"
                   >
                     <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Buka Direktori</span>
+                    <span>Open Folder</span>
                   </button>
                 ) : (
                   <div className="mt-3 flex items-center gap-2">
@@ -274,15 +274,15 @@ export default function FileBrowser({
                           ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                           : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                       }`}
-                      title="Salin tautan unduhan langsung (Copy Direct Link)"
-                      aria-label={`Salin tautan langsung ${item.name}`}
+                      title="Copy Direct Download Link"
+                      aria-label={`Copy direct link for ${item.name}`}
                     >
                       {isCopied ? (
                         <Check className="h-3.5 w-3.5" aria-hidden="true" />
                       ) : (
                         <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
                       )}
-                      <span>{isCopied ? 'Tersalin' : 'Link'}</span>
+                      <span>{isCopied ? 'Copied' : 'Link'}</span>
                     </button>
                   </div>
                 )}
@@ -313,12 +313,12 @@ export default function FileBrowser({
                   onClick={() => handleSort('name')}
                   className="inline-flex items-center gap-1.5 rounded px-1 py-0.5 -ml-1 transition hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500"
                 >
-                  <span>Nama Berkas / Direktori</span>
+                  <span>File / Directory</span>
                   {renderSortIcon('name')}
                 </button>
               </th>
               <th scope="col" className="hidden px-3 py-3.5 md:table-cell">
-                Kategori
+                Category
               </th>
               <th
                 scope="col"
@@ -330,7 +330,7 @@ export default function FileBrowser({
                   onClick={() => handleSort('size')}
                   className="inline-flex items-center gap-1.5 rounded px-1 py-0.5 -ml-1 transition hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500"
                 >
-                  <span>Ukuran</span>
+                  <span>Size</span>
                   {renderSortIcon('size')}
                 </button>
               </th>
@@ -346,12 +346,12 @@ export default function FileBrowser({
                   onClick={() => handleSort('modifiedTime')}
                   className="inline-flex items-center gap-1.5 rounded px-1 py-0.5 -ml-1 transition hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500"
                 >
-                  <span>Dimodifikasi</span>
+                  <span>Modified</span>
                   {renderSortIcon('modifiedTime')}
                 </button>
               </th>
               <th scope="col" className="py-3.5 pl-3 pr-4 text-right sm:pr-5">
-                Aksi
+                Actions
               </th>
             </tr>
           </thead>
@@ -402,7 +402,7 @@ export default function FileBrowser({
                         {/* Baris ke-2: MD5 singkat (desktop) atau ukuran+tanggal (mobile) */}
                         <div className="mt-0.5 flex flex-wrap items-center gap-2 font-mono text-[11px] text-[var(--text-secondary)] tabular-nums">
                           <span className="sm:hidden">
-                            {item.isFolder ? 'Direktori' : formatBytes(item.size)} •{' '}
+                            {item.isFolder ? 'Directory' : formatBytes(item.size)} •{' '}
                             {formatModifiedDate(item.modifiedTime)}
                           </span>
                           {item.md5Checksum && (
@@ -450,7 +450,7 @@ export default function FileBrowser({
                           className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 text-xs font-semibold text-[var(--text-primary)] transition hover:border-amber-500/40 hover:bg-amber-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500"
                         >
                           <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Buka</span>
+                          <span>Open</span>
                         </button>
                       ) : (
                         <>
@@ -460,9 +460,9 @@ export default function FileBrowser({
                               e.stopPropagation();
                               onInspectFile(item, e.currentTarget);
                             }}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500"
-                            title="Detail berkas, Checksum MD5, & perintah CLI"
-                            aria-label={`Detail berkas ${item.name}`}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+                            title="File details, MD5 checksum & CLI snippet"
+                            aria-label={`Inspect ${item.name}`}
                           >
                             <Info className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
@@ -470,13 +470,13 @@ export default function FileBrowser({
                           <button
                             type="button"
                             onClick={(e) => handleCopyClick(e, item)}
-                            className={`inline-flex h-8 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500 ${
+                            className={`inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition ${
                               isCopied
-                                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                                ? 'border-lime-500/40 bg-lime-500/15 text-lime-700 dark:text-lime-300'
                                 : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
                             }`}
-                            title="Salin tautan unduhan langsung (Copy Direct Link)"
-                            aria-label={`Salin tautan langsung ${item.name}`}
+                            title="Copy Direct Download Link"
+                            aria-label={`Copy direct link for ${item.name}`}
                           >
                             {isCopied ? (
                               <Check className="h-3.5 w-3.5" aria-hidden="true" />
@@ -484,7 +484,7 @@ export default function FileBrowser({
                               <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
                             )}
                             <span className="hidden xl:inline">
-                              {isCopied ? 'Tersalin!' : 'Copy Direct Link'}
+                              {isCopied ? 'Copied!' : 'Copy Link'}
                             </span>
                           </button>
 
@@ -493,7 +493,7 @@ export default function FileBrowser({
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
-                            className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-lab-600 px-3.5 text-xs font-semibold text-white shadow-sm transition hover:bg-lab-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500"
+                            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-lab-500 bg-lab-500 px-3 font-mono text-[11px] font-bold uppercase text-zinc-950 shadow-brutal-sm transition hover:bg-lab-400"
                           >
                             <Download className="h-3.5 w-3.5" aria-hidden="true" />
                             <span className="hidden sm:inline">Download</span>
@@ -509,8 +509,8 @@ export default function FileBrowser({
                             onRequestDelete(item, e.currentTarget);
                           }}
                           className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
-                          title={`Hapus ${item.name}`}
-                          aria-label={`Hapus ${item.name}`}
+                          title={`Delete ${item.name}`}
+                          aria-label={`Delete ${item.name}`}
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>

@@ -31,7 +31,7 @@ export default function AuthModal({ isOpen, onClose, onSubmitPin, isDemoMode }) 
     if (isSubmitting) return;
 
     if (!pin.trim()) {
-      setError('Silakan masukkan Admin PIN terlebih dahulu.');
+      setError('Please enter your Admin PIN first.');
       inputRef.current?.focus();
       return;
     }
@@ -42,7 +42,7 @@ export default function AuthModal({ isOpen, onClose, onSubmitPin, isDemoMode }) 
       await onSubmitPin(pin.trim());
       onClose();
     } catch (err) {
-      setError(err.message || 'Gagal memverifikasi PIN Admin.');
+      setError(err.message || 'Failed to verify Admin PIN.');
       inputRef.current?.focus();
     } finally {
       setIsSubmitting(false);
@@ -68,11 +68,11 @@ export default function AuthModal({ isOpen, onClose, onSubmitPin, isDemoMode }) 
               <KeyRound className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <h2 id="auth-modal-title" className="font-display text-base font-bold text-[var(--text-primary)]">
-                Autentikasi Editor Mode
+              <h2 id="auth-modal-title" className="font-display text-base font-bold uppercase text-[var(--text-primary)]">
+                Editor Mode Auth
               </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
-                Masukkan Admin PIN untuk mengunggah &amp; mengelola berkas
+              <p className="font-mono text-[11px] text-[var(--text-secondary)]">
+                Enter Admin PIN to manage files, domains &amp; nodes
               </p>
             </div>
           </div>
@@ -81,16 +81,16 @@ export default function AuthModal({ isOpen, onClose, onSubmitPin, isDemoMode }) 
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-xl text-[var(--text-secondary)] transition hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500"
-            aria-label="Tutup modal autentikasi"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-secondary)] transition hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+            aria-label="Close authentication modal"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
         {isDemoMode && (
-          <div className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-800 dark:text-amber-200">
-            <strong>Mode Simulasi:</strong> Masukkan PIN bebas (contoh: <code className="font-mono">123456</code>) untuk mencoba panel Editor Mode.
+          <div className="mt-4 rounded-md border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-800 dark:text-amber-200">
+            <strong>Demo Mode:</strong> Enter any PIN (e.g. <code className="font-mono">123456</code>) to preview Editor Mode.
           </div>
         )}
 
@@ -114,7 +114,7 @@ export default function AuthModal({ isOpen, onClose, onSubmitPin, isDemoMode }) 
                 setPin(e.target.value);
                 if (error) setError('');
               }}
-              placeholder="Masukkan PIN Admin"
+              placeholder="Enter Admin PIN"
               className={`h-11 w-full rounded-xl border bg-[var(--bg-elevated)]/60 pl-3.5 pr-11 font-mono text-sm text-[var(--text-primary)] transition focus:bg-[var(--bg-surface)] focus:outline-none focus-visible:ring-2 ${
                 error
                   ? 'border-rose-500 focus-visible:ring-rose-500/25'
@@ -125,7 +125,7 @@ export default function AuthModal({ isOpen, onClose, onSubmitPin, isDemoMode }) 
               type="button"
               onClick={() => setShowPin((prev) => !prev)}
               className="absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--text-secondary)] transition hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500"
-              aria-label={showPin ? 'Sembunyikan PIN' : 'Tampilkan PIN'}
+              aria-label={showPin ? 'Hide PIN' : 'Show PIN'}
               aria-pressed={showPin}
             >
               {showPin ? (
@@ -153,17 +153,17 @@ export default function AuthModal({ isOpen, onClose, onSubmitPin, isDemoMode }) 
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="h-10 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--border-strong)] focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500"
+            className="h-9 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 font-mono text-xs font-bold uppercase text-[var(--text-primary)] transition hover:border-[var(--border-strong)]"
           >
-            Batal
+            Cancel
           </button>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex h-10 items-center gap-2 rounded-xl bg-lab-600 px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-lab-700 disabled:opacity-55 focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500"
+            className="inline-flex h-9 items-center gap-2 rounded-md border border-lab-500 bg-lab-500 px-4 font-mono text-xs font-bold uppercase text-zinc-950 shadow-brutal-sm transition hover:bg-lab-400 disabled:opacity-55"
           >
             {isSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
-            <span>Aktifkan Editor Mode</span>
+            <span>Unlock Editor</span>
           </button>
         </div>
       </form>

@@ -73,7 +73,7 @@ export default function App() {
     if (initialFolder && initialFolder !== 'root') {
       return [
         { id: 'root', name: 'Root Repository' },
-        { id: initialFolder, name: 'Memuat Direktori…' },
+        { id: initialFolder, name: 'Loading directory…' },
       ];
     }
     return [{ id: 'root', name: 'Root Repository' }];
@@ -230,7 +230,7 @@ export default function App() {
         }
       } catch (err) {
         if (err.name === 'AbortError') return;
-        setApiError(err.message || 'Gagal memuat daftar berkas dari server.');
+        setApiError(err.message || 'Failed to load files from backend API.');
         setItems([]);
       } finally {
         setIsLoading(false);
@@ -299,17 +299,17 @@ export default function App() {
 
   // Salin teks generik / Direct Link ke clipboard
   const handleCopyText = useCallback(
-    async (text, label = 'Teks') => {
+    async (text, label = 'Text') => {
       if (!text) {
-        addToast(`${label} tidak tersedia.`, 'error');
+        addToast(`${label} is unavailable.`, 'error');
         return false;
       }
       try {
         await navigator.clipboard.writeText(text);
-        addToast(`${label} berhasil disalin ke clipboard.`, 'info');
+        addToast(`${label} copied to clipboard.`, 'info');
         return true;
       } catch {
-        addToast('Gagal menyalin ke clipboard secara otomatis.', 'error');
+        addToast('Failed to copy to clipboard automatically.', 'error');
         return false;
       }
     },
@@ -327,7 +327,7 @@ export default function App() {
     setEditorToken(null);
     setShowUploadPanel(false);
     setIsAuthModalOpen(true);
-    addToast('Sesi Editor Mode berakhir. Silakan verifikasi PIN kembali.', 'error');
+    addToast('Editor session expired. Please verify your Admin PIN again.', 'error');
   }, [addToast]);
 
   // Login Editor Mode
@@ -337,21 +337,21 @@ export default function App() {
       saveEditorToken(fakeToken, Date.now() + 3600_000);
       setEditorToken(fakeToken);
       setShowUploadPanel(true);
-      addToast('Editor Mode diaktifkan (Mode Simulasi).');
+      addToast('Editor Mode enabled (Demo Simulation).');
       return;
     }
 
     const res = await authenticateEditorPin(pin);
     setEditorToken(res.token);
     setShowUploadPanel(true);
-    addToast('Editor Mode berhasil diaktifkan.');
+    addToast('Editor Mode enabled.');
   };
 
   const handleExitEditor = () => {
     clearStoredEditorToken();
     setEditorToken(null);
     setShowUploadPanel(false);
-    addToast('Keluar dari sesi Editor Mode.', 'info');
+    addToast('Signed out of Editor Mode.', 'info');
   };
 
   // Buat Folder Baru
@@ -386,7 +386,7 @@ export default function App() {
           },
         };
       });
-      addToast(`Direktori "${name}" berhasil dibuat (Demo).`);
+      addToast(`Directory "${name}" created (Demo).`);
       return;
     }
 
@@ -396,7 +396,7 @@ export default function App() {
         parentId: currentFolder.id,
         token: editorToken,
       });
-      addToast(`Direktori "${name}" berhasil dibuat.`);
+      addToast(`Directory "${name}" created.`);
       await loadFolder(currentFolder.id);
     } catch (err) {
       if (err.status === 401) handleAuthExpired();
@@ -418,14 +418,14 @@ export default function App() {
           },
         };
       });
-      addToast(`"${item.name}" dipindahkan ke Trash (Demo).`);
+      addToast(`"${item.name}" moved to Trash (Demo).`);
       return;
     }
 
     try {
       await deleteDriveItem({ id: item.id, token: editorToken });
       setItems((prev) => prev.filter((i) => i.id !== item.id));
-      addToast(`"${item.name}" berhasil dipindahkan ke Trash.`);
+      addToast(`"${item.name}" moved to Trash.`);
     } catch (err) {
       if (err.status === 401) handleAuthExpired();
       throw err;
@@ -496,7 +496,7 @@ export default function App() {
                   },
                 };
               });
-              addToast(`Berkas "${file.name}" selesai diunggah (Demo).`);
+              addToast(`File "${file.name}" uploaded (Demo).`);
             }
           }, 220);
 
@@ -544,7 +544,7 @@ export default function App() {
                   : u
               )
             );
-            addToast(`Berkas "${file.name}" berhasil diunggah ke Google Drive.`);
+            addToast(`File "${file.name}" uploaded to Google Drive.`);
             loadFolder(currentFolder.id);
           })
           .catch((err) => {
@@ -558,13 +558,13 @@ export default function App() {
                   ? {
                       ...u,
                       status: err?.isAborted ? 'canceled' : 'error',
-                      errorMessage: err?.message || 'Gagal mengunggah berkas.',
+                      errorMessage: err?.message || 'File upload failed.',
                     }
                   : u
               )
             );
             if (!err?.isAborted) {
-              addToast(`Gagal mengunggah "${file.name}": ${err.message}`, 'error');
+              addToast(`Failed to upload "${file.name}": ${err.message}`, 'error');
             }
           });
       });
@@ -660,10 +660,10 @@ export default function App() {
               <UploadCloud className="h-7 w-7" />
             </div>
             <p className="font-display text-lg font-bold text-[var(--text-primary)]">
-              Lepaskan untuk Mengunggah Berkas
+              Drop Files to Upload
             </p>
             <p className="mt-1 font-mono text-xs text-[var(--text-secondary)]">
-              Tujuan: /{currentFolder.name}
+              Target: /{currentFolder.name}
             </p>
           </div>
         </div>
@@ -697,8 +697,8 @@ export default function App() {
             fallback={
               <div className="surface-card flex flex-col items-center justify-center rounded-2xl py-20 text-center">
                 <Loader2 className="h-7 w-7 animate-spin text-lab-500" aria-hidden="true" />
-                <p className="mt-3 text-xs font-medium text-[var(--text-secondary)]">
-                  Menyiapkan Monitoring Domain…
+                <p className="mt-3 font-mono text-xs font-medium text-[var(--text-secondary)]">
+                  Loading Domain Telemetry…
                 </p>
               </div>
             }
@@ -720,8 +720,8 @@ export default function App() {
             fallback={
               <div className="surface-card flex flex-col items-center justify-center rounded-2xl py-20 text-center">
                 <Loader2 className="h-7 w-7 animate-spin text-lab-500" aria-hidden="true" />
-                <p className="mt-3 text-xs font-medium text-[var(--text-secondary)]">
-                  Menyiapkan Monitoring Server &amp; CCTV…
+                <p className="mt-3 font-mono text-xs font-medium text-[var(--text-secondary)]">
+                  Loading Server &amp; CCTV Telemetry…
                 </p>
               </div>
             }
@@ -746,7 +746,7 @@ export default function App() {
             <div className="flex items-center gap-2.5">
               <FlaskConical className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
               <span>
-                Anda sedang melihat <strong>Mode Simulasi UI</strong>. Seluruh perubahan bersifat lokal dan tidak mengubah Google Drive asli.
+                You are viewing <strong>Demo Simulation Mode</strong>. All changes are local and do not affect live Google Drive storage.
               </span>
             </div>
             <button
@@ -758,9 +758,9 @@ export default function App() {
                 setBreadcrumbs([{ id: 'root', name: 'Root Repository' }]);
                 syncUrlFolder('root');
               }}
-              className="inline-flex h-8 shrink-0 items-center justify-center rounded-xl border border-amber-600/30 bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[var(--bg-elevated)] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+              className="inline-flex h-8 shrink-0 items-center justify-center rounded-md border border-amber-600/30 bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[var(--bg-elevated)] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
             >
-              Kembali ke Live Google Drive
+              Return to Live Google Drive
             </button>
           </div>
         )}
@@ -813,27 +813,27 @@ export default function App() {
               </div>
               <div className="flex-1">
                 <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
-                  Tidak Dapat Memuat Repositori dari Backend API
+                  Unable to Load Repository from Backend API
                 </h2>
                 <p className="mt-1 font-mono text-xs text-rose-600 dark:text-rose-400 wrap-anywhere">
                   {apiError}
                 </p>
                 <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
-                  Pastikan konfigurasi kredensial Google Drive (<code className="font-mono">GOOGLE_CLIENT_ID</code>,{' '}
+                  Make sure your Google Drive credentials (<code className="font-mono">GOOGLE_CLIENT_ID</code>,{' '}
                   <code className="font-mono">GOOGLE_CLIENT_SECRET</code>,{' '}
                   <code className="font-mono">GOOGLE_REFRESH_TOKEN</code>,{' '}
-                  <code className="font-mono">GOOGLE_ROOT_FOLDER_ID</code>, dan{' '}
-                  <code className="font-mono">ADMIN_PIN</code>) telah aktif pada Cloudflare Pages.
+                  <code className="font-mono">GOOGLE_ROOT_FOLDER_ID</code>, and{' '}
+                  <code className="font-mono">ADMIN_PIN</code>) are configured on Cloudflare Pages.
                 </p>
 
                 <div className="mt-4 flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
                     onClick={() => loadFolder(currentFolder.id)}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-lab-600 px-4 text-xs font-semibold text-white transition hover:bg-lab-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-md bg-lab-500 px-4 font-mono text-xs font-bold uppercase text-zinc-950 transition hover:bg-lab-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500"
                   >
                     <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Coba Lagi</span>
+                    <span>Retry</span>
                   </button>
                   <button
                     type="button"
@@ -842,10 +842,10 @@ export default function App() {
                       syncUrlFolder('root');
                       setIsDemoMode(true);
                     }}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 text-xs font-semibold text-[var(--text-primary)] transition hover:border-lab-500/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 text-xs font-semibold text-[var(--text-primary)] transition hover:border-lab-500/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500"
                   >
                     <FlaskConical className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
-                    <span>Pratinjau UI dengan Data Demo</span>
+                    <span>Preview Demo UI</span>
                   </button>
                 </div>
               </div>
@@ -882,10 +882,10 @@ export default function App() {
       <footer className="mt-auto border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 py-4 backdrop-blur-sm">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 text-xs text-[var(--text-secondary)] sm:flex-row sm:px-6 lg:px-8">
           <p>
-            <strong className="font-display font-semibold text-[var(--text-primary)]">
-              Abyakta Lab Repository
+            <strong className="font-display font-bold uppercase text-[var(--text-primary)]">
+              ABYAKTA LAB
             </strong>{' '}
-            • Portal Distribusi Perangkat Lunak &amp; Modul Praktikum
+            // Software Distribution &amp; Telemetry Deck
           </p>
           <p className="font-mono text-[11px]">
             Cloudflare Pages Edge + Google Drive API v3

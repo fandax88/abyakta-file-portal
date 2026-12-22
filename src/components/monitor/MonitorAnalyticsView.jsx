@@ -146,35 +146,35 @@ export default function MonitorAnalyticsView({
 
   const periodLabel =
     fromDate && toDate
-      ? `${fromDate} s/d ${toDate}`
+      ? `${fromDate} → ${toDate}`
       : fromDate
-        ? `Sejak ${fromDate}`
+        ? `Since ${fromDate}`
         : toDate
-          ? `Hingga ${toDate}`
+          ? `Until ${toDate}`
           : 'All Recorded';
 
   const slaVerdict =
     slaSummary.slaUptimePct === null
       ? {
           title: 'NO SAMPLES IN SELECTED TIME RANGE',
-          desc: 'Jalankan scan domain atau perluas rentang tanggal laporan.',
+          desc: 'Run a domain probe or expand the report date range.',
           tone: 'neutral',
         }
       : slaSummary.slaUptimePct >= 99.5 && slaSummary.downChecks === 0
         ? {
             title: 'SLA OPTIMAL // ALL SYSTEMS NOMINAL',
-            desc: `Ketersediaan ${slaSummary.slaUptimePct}% dengan rata-rata TTFB ${slaSummary.avgLatency ?? '—'} ms tanpa downtime.`,
+            desc: `${slaSummary.slaUptimePct}% availability with ${slaSummary.avgLatency ?? '—'} ms average TTFB and zero downtime.`,
             tone: 'emerald',
           }
         : slaSummary.slaUptimePct >= 95
           ? {
               title: 'DEGRADED // MINOR WARNINGS DETECTED',
-              desc: `Ketersediaan ${slaSummary.slaUptimePct}% dengan ${slaSummary.incidentCount} warning/insiden.`,
+              desc: `${slaSummary.slaUptimePct}% availability with ${slaSummary.incidentCount} warning/incident event(s).`,
               tone: 'amber',
             }
           : {
               title: 'CRITICAL // SLA BREACH DETECTED',
-              desc: `Ketersediaan turun ke ${slaSummary.slaUptimePct}% (${slaSummary.downChecks} DOWN). Perlu investigasi segera.`,
+              desc: `Availability dropped to ${slaSummary.slaUptimePct}% (${slaSummary.downChecks} DOWN probes). Immediate investigation recommended.`,
               tone: 'rose',
             };
 
@@ -272,7 +272,7 @@ export default function MonitorAnalyticsView({
         rightSlot={
           <>
             <select
-              aria-label="Filter domain"
+              aria-label="Filter by domain"
               value={domainFilter}
               onChange={(e) => onChangeDomainFilter(e.target.value)}
               className="h-7 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 font-mono text-[11px] font-semibold text-[var(--text-primary)] focus:border-lab-500 focus:outline-none"
@@ -291,7 +291,7 @@ export default function MonitorAnalyticsView({
                 aria-hidden="true"
               />
               <select
-                aria-label="Urutkan data riwayat"
+                aria-label="Sort probe history"
                 value={sortBy}
                 onChange={(e) => onChangeSortBy(e.target.value)}
                 className="h-7 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] pl-6 pr-2 font-mono text-[11px] font-semibold text-[var(--text-primary)] focus:border-lab-500 focus:outline-none"
@@ -378,7 +378,7 @@ export default function MonitorAnalyticsView({
               NO LOGS IN {periodLabel}
             </h3>
             <p className="mx-auto mt-1 max-w-md font-mono text-xs text-[var(--text-secondary)]">
-              Jalankan scan domain untuk merekam titik data time-series ke grafik Grafana ini.
+              Run a domain probe to start recording time-series metrics in these Grafana panels.
             </p>
             {domains.length > 0 && (
               <button
@@ -827,7 +827,7 @@ export default function MonitorAnalyticsView({
                   <button
                     type="button"
                     onClick={() => {
-                      if (window.confirm('Hapus seluruh log riwayat pemantauan lokal & Cloud?')) {
+                      if (window.confirm('Purge all local & Cloud domain probe history?')) {
                         onClearHistory();
                       }
                     }}

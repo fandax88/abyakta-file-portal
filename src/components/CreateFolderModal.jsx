@@ -35,7 +35,7 @@ export default function CreateFolderModal({
 
     const trimmed = folderName.trim();
     if (!trimmed) {
-      setError('Nama folder tidak boleh kosong.');
+      setError('Folder name cannot be empty.');
       inputRef.current?.focus();
       return;
     }
@@ -46,7 +46,7 @@ export default function CreateFolderModal({
       await onCreateFolder(trimmed);
       onClose();
     } catch (err) {
-      setError(err.message || 'Gagal membuat folder baru.');
+      setError(err.message || 'Failed to create folder.');
       inputRef.current?.focus();
     } finally {
       setIsSubmitting(false);
@@ -72,11 +72,11 @@ export default function CreateFolderModal({
               <FolderPlus className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <h2 id="create-folder-title" className="font-display text-base font-bold text-[var(--text-primary)]">
-                Buat Subfolder Baru
+              <h2 id="create-folder-title" className="font-display text-base font-bold uppercase text-[var(--text-primary)]">
+                Create Subfolder
               </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
-                Lokasi induk: <span className="font-mono">/{parentFolderName}</span>
+              <p className="font-mono text-[11px] text-[var(--text-secondary)]">
+                Parent: <span className="text-[var(--text-primary)]">/{parentFolderName}</span>
               </p>
             </div>
           </div>
@@ -85,8 +85,8 @@ export default function CreateFolderModal({
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-xl text-[var(--text-secondary)] transition hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500"
-            aria-label="Tutup modal buat folder"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+            aria-label="Close create folder modal"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -97,7 +97,7 @@ export default function CreateFolderModal({
             htmlFor="new-folder-name"
             className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
           >
-            Nama Direktori / Modul Praktikum <span className="text-rose-500">*</span>
+            Directory / Category Name <span className="text-rose-500">*</span>
           </label>
           <input
             ref={inputRef}
@@ -111,15 +111,15 @@ export default function CreateFolderModal({
               setFolderName(e.target.value);
               if (error) setError('');
             }}
-            placeholder="Contoh: 03 - Administrasi RouterOS & MikroTik"
-            className={`mt-1.5 h-11 w-full rounded-xl border bg-[var(--bg-elevated)]/60 px-3.5 text-sm text-[var(--text-primary)] transition focus:bg-[var(--bg-surface)] focus:outline-none focus-visible:ring-2 ${
+            placeholder="e.g. 03 - RouterOS & Networking Tools"
+            className={`mt-1.5 h-10 w-full rounded-md border bg-[var(--bg-elevated)]/60 px-3.5 text-sm text-[var(--text-primary)] transition focus:bg-[var(--bg-surface)] focus:outline-none ${
               error
-                ? 'border-rose-500 focus-visible:ring-rose-500/25'
-                : 'border-[var(--border-strong)] focus:border-lab-500 focus-visible:ring-lab-500/25'
+                ? 'border-rose-500'
+                : 'border-[var(--border-strong)] focus:border-lab-500'
             }`}
           />
-          <p id="folder-name-hint" className="mt-1.5 text-[11px] text-[var(--text-secondary)]">
-            Gunakan awalan angka (mis. <code className="font-mono">01 - ...</code>) agar urutan kategori konsisten.
+          <p id="folder-name-hint" className="mt-1.5 font-mono text-[10px] text-[var(--text-secondary)]">
+            Tip: Prefix with numbers (e.g. <code className="font-mono">01 - ...</code>) to keep categories sorted.
           </p>
         </div>
 
@@ -139,17 +139,17 @@ export default function CreateFolderModal({
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="h-10 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--border-strong)] focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500"
+            className="h-9 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 font-mono text-xs font-bold uppercase text-[var(--text-primary)]"
           >
-            Batal
+            Cancel
           </button>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex h-10 items-center gap-2 rounded-xl bg-lab-600 px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-lab-700 disabled:opacity-55 focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500"
+            className="inline-flex h-9 items-center gap-2 rounded-md border border-lab-500 bg-lab-500 px-4 font-mono text-xs font-bold uppercase text-zinc-950 shadow-brutal-sm hover:bg-lab-400 disabled:opacity-55"
           >
             {isSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
-            <span>Buat Folder</span>
+            <span>Create Folder</span>
           </button>
         </div>
       </form>

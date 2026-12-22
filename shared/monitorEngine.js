@@ -30,43 +30,43 @@ const SECURITY_HEADER_SPECS = [
     key: 'strict-transport-security',
     label: 'HSTS (Strict-Transport-Security)',
     weight: 20,
-    advice: 'Aktifkan HSTS agar browser selalu memaksa koneksi HTTPS.',
+    advice: 'Enable HSTS so browsers always enforce HTTPS connections.',
   },
   {
     key: 'content-security-policy',
     label: 'CSP (Content-Security-Policy)',
     weight: 20,
-    advice: 'Tambahkan CSP untuk memitigasi serangan XSS & injeksi skrip.',
+    advice: 'Add CSP to mitigate XSS and script injection attacks.',
   },
   {
     key: 'x-frame-options',
     label: 'X-Frame-Options',
     weight: 15,
-    advice: 'Pasang X-Frame-Options: DENY/SAMEORIGIN untuk mencegah clickjacking.',
+    advice: 'Set X-Frame-Options: DENY/SAMEORIGIN to prevent clickjacking.',
   },
   {
     key: 'x-content-type-options',
     label: 'X-Content-Type-Options',
     weight: 15,
-    advice: 'Setel X-Content-Type-Options: nosniff agar mencegah MIME sniffing.',
+    advice: 'Set X-Content-Type-Options: nosniff to prevent MIME sniffing.',
   },
   {
     key: 'referrer-policy',
     label: 'Referrer-Policy',
     weight: 12,
-    advice: 'Gunakan Referrer-Policy (mis. strict-origin-when-cross-origin).',
+    advice: 'Configure Referrer-Policy (e.g. strict-origin-when-cross-origin).',
   },
   {
     key: 'permissions-policy',
     label: 'Permissions-Policy',
     weight: 10,
-    advice: 'Batasi akses fitur browser sensitif (kamera/mikrofon/lokasi) lewat Permissions-Policy.',
+    advice: 'Restrict sensitive browser APIs (camera/mic/geolocation) via Permissions-Policy.',
   },
   {
     key: 'cross-origin-opener-policy',
     label: 'COOP (Cross-Origin-Opener-Policy)',
     weight: 8,
-    advice: 'Pertimbangkan COOP: same-origin untuk isolasi konteks jendela browser.',
+    advice: 'Consider COOP: same-origin for browsing context isolation.',
   },
 ];
 
@@ -157,17 +157,17 @@ function assertSafePublicRedirectUrl(rawUrl) {
   try {
     parsed = new URL(rawUrl);
   } catch {
-    throw new Error('URL redirect tidak valid.');
+    throw new Error('Invalid redirect URL.');
   }
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-    throw new Error(`Protokol redirect tidak diizinkan (${parsed.protocol}).`);
+    throw new Error(`Redirect protocol not allowed (${parsed.protocol}).`);
   }
   if (parsed.port && parsed.port !== '80' && parsed.port !== '443') {
-    throw new Error(`Port redirect non-standar (${parsed.port}) diblokir demi keamanan.`);
+    throw new Error(`Non-standard redirect port (${parsed.port}) blocked for security.`);
   }
   const safeHost = normalizeHostname(parsed.hostname);
   if (!safeHost) {
-    throw new Error('Target redirect menuju host internal/privat diblokir.');
+    throw new Error('Redirect target pointing to an internal/private host is blocked.');
   }
   return parsed.toString();
 }
@@ -366,8 +366,8 @@ async function probeHttp(hostname) {
       currentUrl = out.finalUrl;
     } catch (httpErr) {
       errorMsg = httpsErr?.name === 'AbortError'
-        ? 'Timeout saat menghubungi server (> 6 detik)'
-        : httpErr?.message || httpsErr?.message || 'Host tidak dapat dijangkau';
+        ? 'Connection timed out (> 6 seconds)'
+        : httpErr?.message || httpsErr?.message || 'Host unreachable';
     }
   }
 
@@ -722,7 +722,7 @@ async function querySslCert(hostname, rootDomain) {
 
     const list = await res.json();
     if (!Array.isArray(list) || list.length === 0) {
-      return { available: false, status: 'unknown', error: 'Belum ada sertifikat di CT Log' };
+      return { available: false, status: 'unknown', error: 'No certificates found in CT Log' };
     }
 
     const matching = list.filter((c) => !c.revoked && certMatchesHost(c.dns_names, hostname));
@@ -759,7 +759,7 @@ async function querySslCert(hostname, rootDomain) {
     return {
       available: false,
       status: 'unknown',
-      error: err?.name === 'AbortError' ? 'Timeout CT Log' : 'Gagal memeriksa CT Log',
+      error: err?.name === 'AbortError' ? 'CT Log request timed out' : 'Failed to query CT Log',
     };
   }
 }
@@ -906,7 +906,7 @@ function computeHealthAndAlerts({ http, dns, ssl, rdap }) {
     alerts.push({
       severity: 'critical',
       category: 'Uptime',
-      message: http.error || 'Domain tidak merespons permintaan HTTP/HTTPS.',
+      message: http.error || 'Domain did not respond to HTTP/HTTPS probes.',
     });
   } else if (http.statusCode >= 500) {
     overallStatus = 'down';
@@ -914,7 +914,7 @@ function computeHealthAndAlerts({ http, dns, ssl, rdap }) {
     alerts.push({
       severity: 'critical',
       category: 'HTTP',
-      message: `Server mengembalikan error HTTP ${http.statusCode}.`,
+      message: `Server returned HTTP ${http.statusCode} error.`,
     });
   } else if (http.statusCode >= 400) {
     if (overallStatus === 'online') overallStatus = 'warning';
@@ -922,7 +922,7 @@ function computeHealthAndAlerts({ http, dns, ssl, rdap }) {
     alerts.push({
       severity: 'warning',
       category: 'HTTP',
-      message: `Halaman root merespons HTTP ${http.statusCode} (pastikan apakah ini memang halaman terproteksi/API).`,
+      message: `Root endpoint responded with HTTP ${http.statusCode} (verify if protected/API-only).`,
     });
   }
 
@@ -933,18 +933,18 @@ function computeHealthAndAlerts({ http, dns, ssl, rdap }) {
     alerts.push({
       severity: 'critical',
       category: 'SSL',
-      message: 'Situs hanya dapat diakses melalui HTTP tanpa enkripsi HTTPS.',
+      message: 'Site is only reachable over unencrypted HTTP without HTTPS.',
     });
   } else if (http.reachable && !http.enforcesHttps) {
     score -= 5;
     alerts.push({
       severity: 'info',
       category: 'HTTPS',
-      message: 'Permintaan HTTP (port 80) tidak terdeteksi melakukan redirect otomatis ke HTTPS.',
+      message: 'HTTP (port 80) did not automatically redirect to HTTPS.',
     });
   }
 
-  // 3. Masa Berlaku SSL
+  // 3. SSL Validity
   if (ssl.available) {
     if (ssl.status === 'expired' || ssl.status === 'revoked') {
       overallStatus = 'down';
@@ -952,7 +952,7 @@ function computeHealthAndAlerts({ http, dns, ssl, rdap }) {
       alerts.push({
         severity: 'critical',
         category: 'SSL',
-        message: `Sertifikat SSL berstatus ${ssl.status.toUpperCase()}!`,
+        message: `SSL certificate status is ${ssl.status.toUpperCase()}!`,
       });
     } else if (ssl.daysRemaining !== null && ssl.daysRemaining <= 14) {
       if (overallStatus === 'online') overallStatus = 'warning';
@@ -960,12 +960,12 @@ function computeHealthAndAlerts({ http, dns, ssl, rdap }) {
       alerts.push({
         severity: 'warning',
         category: 'SSL',
-        message: `Sertifikat SSL akan kedaluwarsa dalam ${ssl.daysRemaining} hari.`,
+        message: `SSL certificate expires in ${ssl.daysRemaining} day(s).`,
       });
     }
   }
 
-  // 4. Masa Berlaku Domain (RDAP)
+  // 4. Domain Registration (RDAP)
   if (rdap.available && rdap.daysUntilExpiry !== null) {
     if (rdap.daysUntilExpiry < 0) {
       overallStatus = 'down';
@@ -973,7 +973,7 @@ function computeHealthAndAlerts({ http, dns, ssl, rdap }) {
       alerts.push({
         severity: 'critical',
         category: 'Domain',
-        message: 'Registrasi domain sudah kedaluwarsa menurut data RDAP!',
+        message: 'Domain registration has expired according to RDAP!',
       });
     } else if (rdap.daysUntilExpiry <= 30) {
       if (overallStatus === 'online') overallStatus = 'warning';
@@ -981,7 +981,7 @@ function computeHealthAndAlerts({ http, dns, ssl, rdap }) {
       alerts.push({
         severity: 'warning',
         category: 'Domain',
-        message: `Registrasi domain akan berakhir dalam ${rdap.daysUntilExpiry} hari (${rdap.expiresAt?.slice(0, 10)}).`,
+        message: `Domain registration expires in ${rdap.daysUntilExpiry} day(s) (${rdap.expiresAt?.slice(0, 10)}).`,
       });
     }
   }
@@ -992,7 +992,7 @@ function computeHealthAndAlerts({ http, dns, ssl, rdap }) {
     alerts.push({
       severity: 'warning',
       category: 'Security',
-      message: `Skor Security Headers rendah (${http.securityHeaders.grade} • ${http.securityHeaders.score}/100). Pertimbangkan menambah HSTS/CSP/X-Frame-Options.`,
+      message: `Low Security Headers score (${http.securityHeaders.grade} • ${http.securityHeaders.score}/100). Add HSTS, CSP, and X-Frame-Options.`,
     });
   }
 
@@ -1003,7 +1003,7 @@ function computeHealthAndAlerts({ http, dns, ssl, rdap }) {
     alerts.push({
       severity: 'critical',
       category: 'DNS',
-      message: 'Tidak ditemukan record A, AAAA, maupun CNAME untuk hostname ini.',
+      message: 'No A, AAAA, or CNAME DNS records found for this hostname.',
     });
   }
 
@@ -1012,7 +1012,7 @@ function computeHealthAndAlerts({ http, dns, ssl, rdap }) {
     alerts.push({
       severity: 'info',
       category: 'Email',
-      message: 'Record SPF & DMARC belum terpasang pada domain induk (disarankan untuk mencegah email spoofing).',
+      message: 'SPF & DMARC records are missing on root domain (recommended to prevent email spoofing).',
     });
   }
 
@@ -1021,7 +1021,7 @@ function computeHealthAndAlerts({ http, dns, ssl, rdap }) {
     alerts.push({
       severity: 'info',
       category: 'DNSSEC',
-      message: 'DNSSEC belum diaktifkan pada domain induk.',
+      message: 'DNSSEC is not enabled on the root domain.',
     });
   }
 
@@ -1039,17 +1039,17 @@ function computeHealthAndAlerts({ http, dns, ssl, rdap }) {
 export async function inspectDomainFull(rawDomain) {
   const hostname = normalizeHostname(rawDomain);
   if (!hostname) {
-    throw new Error('Format nama domain tidak valid atau tidak diizinkan (gunakan FQDN publik, mis. file.abyakta-h.id).');
+    throw new Error('Invalid or disallowed domain format (use a public FQDN, e.g. file.abyakta-h.id).');
   }
 
   const rootDomain = extractRootDomain(hostname);
   const checkedAt = new Date().toISOString();
 
-  // Layer 1 (DNS dulu untuk mencegah DNS Rebinding / SSRF ke IP privat)
+  // Layer 1 (DNS first to prevent DNS Rebinding / SSRF to private IPs)
   const dns = await queryDnsBundle(hostname, rootDomain);
   const allResolvedIps = [...dns.a.map((x) => x.value), ...dns.aaaa.map((x) => x.value)];
   if (allResolvedIps.length > 0 && allResolvedIps.some((ip) => isPrivateIp(ip))) {
-    throw new Error('Domain mengarah ke alamat IP privat/internal dan diblokir demi keamanan (anti-SSRF).');
+    throw new Error('Domain resolves to a private/internal IP address and is blocked for security (anti-SSRF).');
   }
 
   // Jalankan Layer HTTP, SSL, RDAP secara paralel penuh (~1-3 detik total)

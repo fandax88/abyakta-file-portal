@@ -47,13 +47,13 @@ async function parseApiJson(res) {
   } catch {
     throw new Error(
       res.ok
-        ? 'Respons server bukan format JSON yang valid.'
-        : `Server mengembalikan status ${res.status}. Pastikan Cloudflare Pages Functions sudah berjalan.`
+        ? 'Server response is not valid JSON.'
+        : `Server returned HTTP ${res.status}. Ensure Cloudflare Pages Functions are running.`
     );
   }
 
   if (!res.ok || data?.ok === false) {
-    const err = new Error(data?.error || `Permintaan gagal dengan kode status ${res.status}.`);
+    const err = new Error(data?.error || `Request failed with status ${res.status}.`);
     err.status = res.status;
     throw err;
   }
@@ -146,7 +146,7 @@ export function uploadFileResumable({ file, folderId, token, onProgress }) {
 
     const { uploadUrl } = await parseApiJson(initRes);
     if (aborted) {
-      const abortErr = new Error('Upload dibatalkan oleh pengguna.');
+      const abortErr = new Error('Upload canceled by user.');
       abortErr.isAborted = true;
       throw abortErr;
     }
@@ -199,7 +199,7 @@ export function uploadFileResumable({ file, folderId, token, onProgress }) {
           } else {
             reject(
               new Error(
-                `Upload ke Google Drive gagal (HTTP ${xhr.status}): ${
+                `Google Drive upload failed (HTTP ${xhr.status}): ${
                   xhr.responseText?.slice(0, 180) || xhr.statusText
                 }`
               )
@@ -208,13 +208,13 @@ export function uploadFileResumable({ file, folderId, token, onProgress }) {
         };
 
         xhr.onerror = () => {
-          const netErr = new Error('Koneksi jaringan terputus saat mengunggah ke Google Drive.');
+          const netErr = new Error('Network connection dropped while uploading to Google Drive.');
           netErr.isNetworkError = true;
           reject(netErr);
         };
 
         xhr.onabort = () => {
-          const abortErr = new Error('Upload dibatalkan oleh pengguna.');
+          const abortErr = new Error('Upload canceled by user.');
           abortErr.isAborted = true;
           reject(abortErr);
         };
@@ -243,12 +243,12 @@ export function uploadFileResumable({ file, folderId, token, onProgress }) {
           } else if (xhr.status >= 200 && xhr.status < 300) {
             resolve(file.size);
           } else {
-            reject(new Error(`Gagal memeriksa status resume upload (HTTP ${xhr.status}).`));
+            reject(new Error(`Failed to check upload resume offset (HTTP ${xhr.status}).`));
           }
         };
-        xhr.onerror = () => reject(new Error('Gagal memeriksa status sesi upload.'));
+        xhr.onerror = () => reject(new Error('Failed to verify upload session status.'));
         xhr.onabort = () => {
-          const abortErr = new Error('Upload dibatalkan oleh pengguna.');
+          const abortErr = new Error('Upload canceled by user.');
           abortErr.isAborted = true;
           reject(abortErr);
         };

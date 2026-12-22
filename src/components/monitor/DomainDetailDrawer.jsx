@@ -22,11 +22,11 @@ import {
 import { formatModifiedDate } from '../../utils/fileHelpers.js';
 
 const TABS = [
-  { key: 'overview', label: 'Ringkasan', Icon: ActivityIcon },
-  { key: 'http', label: 'HTTP & Redirect', Icon: Server },
+  { key: 'overview', label: 'Overview', Icon: ActivityIcon },
+  { key: 'http', label: 'HTTP & Redirects', Icon: Server },
   { key: 'security', label: 'Security Headers', Icon: ShieldCheck },
   { key: 'dns', label: 'DNS & Email', Icon: Network },
-  { key: 'ssl', label: 'Sertifikat SSL', Icon: Lock },
+  { key: 'ssl', label: 'SSL Certificate', Icon: Lock },
   { key: 'rdap', label: 'RDAP / WHOIS', Icon: FileCode2 },
 ];
 
@@ -139,7 +139,7 @@ export default function DomainDetailDrawer({
               </h2>
 
               <p className="mt-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
-                Root Domain: {report.rootDomain} • Dicek: {formatModifiedDate(report.checkedAt)}
+                Root Domain: {report.rootDomain} • Probed: {formatModifiedDate(report.checkedAt)}
               </p>
             </div>
 
@@ -148,27 +148,27 @@ export default function DomainDetailDrawer({
                 type="button"
                 disabled={isScanning}
                 onClick={() => onRescan(entry.domain)}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:border-lab-500/45 disabled:opacity-50"
+                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 font-mono text-[11px] font-bold uppercase text-[var(--text-primary)] hover:border-lab-500 disabled:opacity-50"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${isScanning ? 'animate-spin text-lab-500' : ''}`} aria-hidden="true" />
-                <span>Scan Ulang</span>
+                <span>Re-Probe</span>
               </button>
 
               <a
                 href={`https://${report.hostname}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-lab-600 px-3 text-xs font-semibold text-white hover:bg-lab-700"
+                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-lab-500 bg-lab-500 px-3 font-mono text-[11px] font-bold uppercase text-zinc-950 hover:bg-lab-400"
               >
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Kunjungi</span>
+                <span className="hidden sm:inline">Visit</span>
               </a>
 
               <button
                 type="button"
                 onClick={onClose}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
-                aria-label="Tutup laporan detail"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+                aria-label="Close detailed report"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -222,25 +222,25 @@ export default function DomainDetailDrawer({
 
                 <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/55 p-3.5">
                   <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
-                    Sisa Masa SSL
+                    SSL Remaining
                   </p>
                   <p className="mt-1 font-display text-lg font-bold text-[var(--text-primary)] tabular-nums">
-                    {ssl.available && ssl.daysRemaining !== null ? `${ssl.daysRemaining} hari` : '—'}
+                    {ssl.available && ssl.daysRemaining !== null ? `${ssl.daysRemaining} days` : '—'}
                   </p>
                   <p className="truncate font-mono text-[11px] text-[var(--text-secondary)]">
-                    {ssl.issuer || 'Tidak ditemukan'}
+                    {ssl.issuer || 'Not found'}
                   </p>
                 </div>
 
                 <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/55 p-3.5">
                   <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
-                    Sisa Registrasi Domain
+                    Domain Expiry
                   </p>
                   <p className="mt-1 font-display text-lg font-bold text-[var(--text-primary)] tabular-nums">
-                    {rdap.available && rdap.daysUntilExpiry !== null ? `${rdap.daysUntilExpiry} hari` : '—'}
+                    {rdap.available && rdap.daysUntilExpiry !== null ? `${rdap.daysUntilExpiry} days` : '—'}
                   </p>
                   <p className="truncate font-mono text-[11px] text-[var(--text-secondary)]">
-                    {rdap.expiresAt ? `Exp: ${rdap.expiresAt.slice(0, 10)}` : 'RDAP tidak tersedia'}
+                    {rdap.expiresAt ? `Exp: ${rdap.expiresAt.slice(0, 10)}` : 'RDAP unavailable'}
                   </p>
                 </div>
 
@@ -252,7 +252,7 @@ export default function DomainDetailDrawer({
                     Grade {http.securityHeaders.grade}
                   </p>
                   <p className="font-mono text-[11px] text-[var(--text-secondary)] tabular-nums">
-                    Skor {http.securityHeaders.score}/100
+                    Score {http.securityHeaders.score}/100
                   </p>
                 </div>
               </div>
@@ -261,10 +261,10 @@ export default function DomainDetailDrawer({
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/40 p-4 space-y-2 text-xs">
                   <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                    Infrastruktur &amp; Jaringan
+                    Infrastructure &amp; Network
                   </p>
                   <div className="flex justify-between gap-2">
-                    <span className="text-[var(--text-secondary)]">IPv4 Utama</span>
+                    <span className="text-[var(--text-secondary)]">Primary IPv4</span>
                     <span className="font-mono font-semibold">{dns.a[0]?.value || '—'}</span>
                   </div>
                   <div className="flex justify-between gap-2">
@@ -274,7 +274,7 @@ export default function DomainDetailDrawer({
                     </span>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <span className="text-[var(--text-secondary)]">Lokasi IP</span>
+                    <span className="text-[var(--text-secondary)]">IP Location</span>
                     <span className="font-mono">
                       {ipGeo ? [ipGeo.city, ipGeo.country].filter(Boolean).join(', ') : '—'}
                     </span>
@@ -286,7 +286,7 @@ export default function DomainDetailDrawer({
                     </span>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <span className="text-[var(--text-secondary)]">Protokol &amp; Fitur</span>
+                    <span className="text-[var(--text-secondary)]">Protocols &amp; Features</span>
                     <span className="font-mono">
                       {[
                         http.fingerprint.http3Supported ? 'HTTP/3' : 'HTTP/2',
@@ -301,7 +301,7 @@ export default function DomainDetailDrawer({
 
                 <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/40 p-4 space-y-2 text-xs">
                   <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                    Identitas Halaman &amp; Provider
+                    Page Identity &amp; Providers
                   </p>
                   <div>
                     <span className="text-[var(--text-secondary)]">Page Title:</span>
@@ -315,7 +315,7 @@ export default function DomainDetailDrawer({
                   </div>
                   <div className="flex justify-between gap-2">
                     <span className="text-[var(--text-secondary)]">Mail Provider</span>
-                    <span className="font-mono">{dns.mailProvider || 'Tidak ada MX'}</span>
+                    <span className="font-mono">{dns.mailProvider || 'No MX records'}</span>
                   </div>
                   <div className="flex justify-between gap-2">
                     <span className="text-[var(--text-secondary)]">Registrar</span>
@@ -324,15 +324,15 @@ export default function DomainDetailDrawer({
                 </div>
               </div>
 
-              {/* Alerts / Temuan */}
+              {/* Audit Findings */}
               <div>
                 <h3 className="font-display text-sm font-bold text-[var(--text-primary)]">
-                  Temuan &amp; Rekomendasi Audit ({alerts.length})
+                  Audit Findings &amp; Recommendations ({alerts.length})
                 </h3>
                 {alerts.length === 0 ? (
-                  <div className="mt-2 flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                  <div className="mt-2 flex items-center gap-2 rounded-xl border border-lime-500/35 bg-lime-500/10 p-3.5 text-xs font-medium text-lime-700 dark:text-lime-300">
                     <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>Tidak ada masalah kritis! Konfigurasi domain, SSL, HTTP, dan DNS dalam kondisi prima.</span>
+                    <span>Zero critical issues! Domain, SSL, HTTP, and DNS configurations are in optimal shape.</span>
                   </div>
                 ) : (
                   <div className="mt-2 space-y-2">
@@ -378,7 +378,7 @@ export default function DomainDetailDrawer({
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/45 p-4 space-y-2">
                   <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                    Respons &amp; Enkripsi
+                    Response &amp; Encryption
                   </p>
                   <div className="flex justify-between gap-2">
                     <span className="text-[var(--text-secondary)]">Final URL</span>
@@ -386,23 +386,23 @@ export default function DomainDetailDrawer({
                   </div>
                   <div className="flex justify-between gap-2">
                     <span className="text-[var(--text-secondary)]">HTTP → HTTPS Force</span>
-                    <span className={`font-mono font-bold ${http.enforcesHttps ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
-                      {http.enforcesHttps ? `Aktif (HTTP ${http.httpRedirectStatus})` : 'Tidak Terdeteksi'}
+                    <span className={`font-mono font-bold ${http.enforcesHttps ? 'text-lime-600 dark:text-lime-400' : 'text-amber-500'}`}>
+                      {http.enforcesHttps ? `Active (HTTP ${http.httpRedirectStatus})` : 'Not Detected'}
                     </span>
                   </div>
                   <div className="flex justify-between gap-2">
                     <span className="text-[var(--text-secondary)]">HTTP/3 (QUIC)</span>
-                    <span className="font-mono">{http.fingerprint.http3Supported ? 'Didukung (h3)' : 'Tidak terdeteksi'}</span>
+                    <span className="font-mono">{http.fingerprint.http3Supported ? 'Supported (h3)' : 'Not detected'}</span>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <span className="text-[var(--text-secondary)]">Total Waktu Probe</span>
+                    <span className="text-[var(--text-secondary)]">Total Probe Time</span>
                     <span className="font-mono tabular-nums">{http.totalMs} ms</span>
                   </div>
                 </div>
 
                 <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/45 p-4 space-y-2">
                   <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                    Header Server &amp; Caching
+                    Server Headers &amp; Caching
                   </p>
                   <div className="flex justify-between gap-2">
                     <span className="text-[var(--text-secondary)]">Server</span>
@@ -410,7 +410,7 @@ export default function DomainDetailDrawer({
                   </div>
                   <div className="flex justify-between gap-2">
                     <span className="text-[var(--text-secondary)]">X-Powered-By</span>
-                    <span className="font-mono">{http.fingerprint.poweredBy || 'Tersembunyi (Baik)'}</span>
+                    <span className="font-mono">{http.fingerprint.poweredBy || 'Hidden (Good)'}</span>
                   </div>
                   <div className="flex justify-between gap-2">
                     <span className="text-[var(--text-secondary)]">Cache Status / CF-Ray</span>
@@ -423,13 +423,12 @@ export default function DomainDetailDrawer({
                 </div>
               </div>
 
-              {/* Redirect Chain */}
               <div>
                 <h3 className="font-display text-sm font-bold text-[var(--text-primary)]">
-                  Rantai Redirect ({http.redirectChain.length} hop)
+                  Redirect Chain ({http.redirectChain.length} hop)
                 </h3>
                 {http.redirectChain.length === 0 ? (
-                  <p className="mt-2 text-[var(--text-secondary)]">Tidak ada respons HTTP yang diterima.</p>
+                  <p className="mt-2 text-[var(--text-secondary)]">No HTTP response received.</p>
                 ) : (
                   <div className="mt-2 space-y-2">
                     {http.redirectChain.map((hop, idx) => (
@@ -468,10 +467,10 @@ export default function DomainDetailDrawer({
                   </div>
                   <div>
                     <p className="font-display text-sm font-bold text-[var(--text-primary)]">
-                      Audit 7 HTTP Security Headers
+                      7-Point HTTP Security Headers Audit
                     </p>
                     <p className="font-mono text-xs text-[var(--text-secondary)] tabular-nums">
-                      Skor Keamanan Header: {http.securityHeaders.score} / 100
+                      Header Security Score: {http.securityHeaders.score} / 100
                     </p>
                   </div>
                 </div>
@@ -497,7 +496,7 @@ export default function DomainDetailDrawer({
                         <span>{h.label}</span>
                       </span>
                       <span className="font-mono text-[10px] font-bold uppercase text-[var(--text-secondary)]">
-                        {h.present ? `+${h.weight} poin` : `Belum ada (${h.weight} poin)`}
+                        {h.present ? `+${h.weight} pts` : `Missing (${h.weight} pts)`}
                       </span>
                     </div>
                     {h.present ? (
@@ -521,7 +520,7 @@ export default function DomainDetailDrawer({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-2 font-display text-sm font-bold text-[var(--text-primary)]">
                     <Mail className="h-4 w-4 text-lab-500" aria-hidden="true" />
-                    <span>Keamanan Email &amp; DNS Hygiene</span>
+                    <span>Email Security &amp; DNS Hygiene</span>
                   </span>
                   <span className="rounded-lg bg-lab-500/15 px-2.5 py-0.5 font-mono text-[11px] font-bold text-lab-700 dark:text-lab-300 tabular-nums">
                     Email Security: {dns.emailSecurity.score}/100
@@ -562,7 +561,7 @@ export default function DomainDetailDrawer({
                   items: dns.mx.map((r) => `[${r.priority}] ${r.exchange}`),
                 },
                 { title: 'CAA Records (SSL Authorization)', items: dns.caa.map((r) => r.value) },
-                { title: 'TXT Records (SPF, Verifikasi, dll.)', items: dns.txt },
+                { title: 'TXT Records (SPF, Verification, etc.)', items: dns.txt },
                 {
                   title: 'DMARC Record (_dmarc)',
                   items: dns.emailSecurity.dmarcRecord ? [dns.emailSecurity.dmarcRecord] : [],
@@ -587,13 +586,13 @@ export default function DomainDetailDrawer({
                         ) : (
                           <Copy className="h-3 w-3" aria-hidden="true" />
                         )}
-                        <span>Salin</span>
+                        <span>Copy</span>
                       </button>
                     )}
                   </div>
                   {grp.items.length === 0 ? (
                     <p className="mt-1.5 font-mono text-[11px] text-[var(--text-secondary)]/70">
-                      Tidak ada record
+                      No records found
                     </p>
                   ) : (
                     <ul className="mt-2 space-y-1 font-mono text-[11px] text-[var(--text-primary)]">
@@ -617,18 +616,18 @@ export default function DomainDetailDrawer({
             <div className="space-y-4 text-xs">
               {!ssl.available ? (
                 <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-amber-800 dark:text-amber-200">
-                  Data sertifikat CT Log belum tersedia ({ssl.error || 'tidak ditemukan'}).
+                  Certificate Transparency Log data unavailable ({ssl.error || 'not found'}).
                 </div>
               ) : (
                 <>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/45 p-4 space-y-2">
                       <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                        Detail Penerbit &amp; Status
+                        Issuer &amp; Status
                       </p>
                       <div className="flex justify-between gap-2">
                         <span className="text-[var(--text-secondary)]">Status</span>
-                        <span className="font-mono font-bold uppercase text-emerald-600 dark:text-emerald-400">
+                        <span className="font-mono font-bold uppercase text-lime-600 dark:text-lime-400">
                           {ssl.status}
                         </span>
                       </div>
@@ -637,37 +636,37 @@ export default function DomainDetailDrawer({
                         <span className="font-mono font-semibold">{ssl.issuer}</span>
                       </div>
                       <div className="flex justify-between gap-2">
-                        <span className="text-[var(--text-secondary)]">Tipe Sertifikat</span>
+                        <span className="text-[var(--text-secondary)]">Certificate Type</span>
                         <span className="font-mono">{ssl.isWildcard ? 'Wildcard SSL (*)' : 'Standard / SAN'}</span>
                       </div>
                       <div className="flex justify-between gap-2">
-                        <span className="text-[var(--text-secondary)]">Total CT Log</span>
-                        <span className="font-mono tabular-nums">{ssl.ctRecordsFound} terbitan</span>
+                        <span className="text-[var(--text-secondary)]">CT Log Entries</span>
+                        <span className="font-mono tabular-nums">{ssl.ctRecordsFound} issuances</span>
                       </div>
                     </div>
 
                     <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/45 p-4 space-y-2">
                       <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                        Masa Berlaku Sertifikat
+                        Validity Window
                       </p>
                       <div className="flex justify-between gap-2">
-                        <span className="text-[var(--text-secondary)]">Berlaku Sejak</span>
+                        <span className="text-[var(--text-secondary)]">Valid From</span>
                         <span className="font-mono tabular-nums">{formatModifiedDate(ssl.validFrom)}</span>
                       </div>
                       <div className="flex justify-between gap-2">
-                        <span className="text-[var(--text-secondary)]">Kedaluwarsa Pada</span>
+                        <span className="text-[var(--text-secondary)]">Expires On</span>
                         <span className="font-mono font-bold tabular-nums">{formatModifiedDate(ssl.validUntil)}</span>
                       </div>
                       <div className="flex justify-between gap-2">
-                        <span className="text-[var(--text-secondary)]">Sisa Hari</span>
+                        <span className="text-[var(--text-secondary)]">Days Remaining</span>
                         <span
                           className={`font-mono font-bold tabular-nums ${
                             ssl.daysRemaining <= 14
                               ? 'text-rose-600 dark:text-rose-400'
-                              : 'text-emerald-600 dark:text-emerald-400'
+                              : 'text-lime-600 dark:text-lime-400'
                           }`}
                         >
-                          {ssl.daysRemaining} hari lagi
+                          {ssl.daysRemaining} days left
                         </span>
                       </div>
                     </div>
@@ -684,8 +683,8 @@ export default function DomainDetailDrawer({
                           onClick={() => copyVal('sha256', ssl.sha256, 'SSL SHA-256')}
                           className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                         >
-                          {copiedKey === 'sha256' ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
-                          <span>Salin</span>
+                          {copiedKey === 'sha256' ? <Check className="h-3 w-3 text-lime-500" /> : <Copy className="h-3 w-3" />}
+                          <span>Copy</span>
                         </button>
                       </div>
                       <p className="mt-1.5 font-mono text-[11px] text-[var(--text-primary)] wrap-anywhere">
@@ -721,13 +720,13 @@ export default function DomainDetailDrawer({
             <div className="space-y-4 text-xs">
               {!rdap.available ? (
                 <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-amber-800 dark:text-amber-200">
-                  Registry RDAP untuk TLD domain <code className="font-mono">{report.rootDomain}</code> tidak merespons atau tidak membuka publikasi RDAP.
+                  RDAP registry for <code className="font-mono">{report.rootDomain}</code> did not respond or does not expose public RDAP data.
                 </div>
               ) : (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/45 p-4 space-y-2.5">
                     <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                      Registrasi &amp; Masa Aktif ({rdap.domain})
+                      Registration &amp; Expiry ({rdap.domain})
                     </p>
                     <div className="flex justify-between gap-2">
                       <span className="text-[var(--text-secondary)]">Registrar</span>
@@ -738,43 +737,43 @@ export default function DomainDetailDrawer({
                       <span className="font-mono">{rdap.handle || '—'}</span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-[var(--text-secondary)]">Tanggal Daftar</span>
+                      <span className="text-[var(--text-secondary)]">Registered On</span>
                       <span className="font-mono tabular-nums">{formatModifiedDate(rdap.registeredAt)}</span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-[var(--text-secondary)]">Tanggal Kedaluwarsa</span>
+                      <span className="text-[var(--text-secondary)]">Expires On</span>
                       <span className="font-mono font-bold tabular-nums">{formatModifiedDate(rdap.expiresAt)}</span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-[var(--text-secondary)]">Sisa Masa Aktif</span>
+                      <span className="text-[var(--text-secondary)]">Days Remaining</span>
                       <span
                         className={`font-mono font-bold tabular-nums ${
                           rdap.daysUntilExpiry !== null && rdap.daysUntilExpiry <= 30
                             ? 'text-rose-600 dark:text-rose-400'
-                            : 'text-emerald-600 dark:text-emerald-400'
+                            : 'text-lime-600 dark:text-lime-400'
                         }`}
                       >
-                        {rdap.daysUntilExpiry !== null ? `${rdap.daysUntilExpiry} hari` : '—'}
+                        {rdap.daysUntilExpiry !== null ? `${rdap.daysUntilExpiry} days` : '—'}
                       </span>
                     </div>
                   </div>
 
                   <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/45 p-4 space-y-2.5">
                     <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                      Keamanan &amp; Status EPP
+                      Security &amp; EPP Status
                     </p>
                     <div className="flex justify-between gap-2">
                       <span className="text-[var(--text-secondary)]">Transfer Lock</span>
-                      <span className={`font-mono font-bold ${rdap.transferLocked ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
-                        {rdap.transferLocked ? 'Terkunci (Aman)' : 'Tidak Terkunci'}
+                      <span className={`font-mono font-bold ${rdap.transferLocked ? 'text-lime-600 dark:text-lime-400' : 'text-amber-500'}`}>
+                        {rdap.transferLocked ? 'Locked (Secure)' : 'Unlocked'}
                       </span>
                     </div>
                     <div className="flex justify-between gap-2">
                       <span className="text-[var(--text-secondary)]">DNSSEC Delegation</span>
-                      <span className="font-mono">{rdap.dnssecSigned ? 'Signed (Aktif)' : 'Unsigned'}</span>
+                      <span className="font-mono">{rdap.dnssecSigned ? 'Signed (Active)' : 'Unsigned'}</span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-[var(--text-secondary)]">Terakhir Diubah</span>
+                      <span className="text-[var(--text-secondary)]">Last Updated</span>
                       <span className="font-mono tabular-nums">{formatModifiedDate(rdap.lastChangedAt)}</span>
                     </div>
                     <div>

@@ -215,8 +215,8 @@ export default function InfraCctvView({
     onUpdateSettings?.(
       { ...settings, hiddenServers: nextHidden },
       exists
-        ? `"${serverName}" ditampilkan kembali di dashboard.`
-        : `"${serverName}" disembunyikan dari dashboard & laporan klien.`
+        ? `"${serverName}" restored to dashboard.`
+        : `"${serverName}" hidden from dashboard & client reports.`
     );
   };
 
@@ -231,8 +231,8 @@ export default function InfraCctvView({
     } else {
       nextMaint = [...settings.maintenanceServers, serverName];
       const noteInput = window.prompt(
-        `Masukkan catatan maintenance untuk "${serverName}" (opsional, boleh dikosongkan):`,
-        settings.maintenanceNotes?.[serverName] || 'Perawatan / pemeliharaan terjadwal'
+        `Optional maintenance note for "${serverName}" (leave blank if none):`,
+        settings.maintenanceNotes?.[serverName] || 'Scheduled maintenance'
       );
       if (noteInput === null) return;
       if (noteInput.trim()) {
@@ -247,8 +247,8 @@ export default function InfraCctvView({
         maintenanceNotes: nextNotes,
       },
       exists
-        ? `"${serverName}" keluar dari mode Maintenance.`
-        : `"${serverName}" masuk mode Maintenance (tidak memengaruhi SLA).`
+        ? `"${serverName}" exited Maintenance Mode.`
+        : `"${serverName}" placed in Maintenance Mode (excluded from SLA penalties).`
     );
   };
 
@@ -261,8 +261,8 @@ export default function InfraCctvView({
     onUpdateSettings?.(
       { ...settings, hiddenDrives: nextHiddenDrives },
       exists
-        ? `Drive ${key} ditampilkan kembali di Storage Pool.`
-        : `Drive ${key} disembunyikan dari dashboard & laporan.`
+        ? `Drive ${key} restored to Storage Pool.`
+        : `Drive ${key} hidden from dashboard & client reports.`
     );
   };
 
@@ -271,8 +271,8 @@ export default function InfraCctvView({
     onUpdateSettings?.(
       { ...settings, autoHideOfflineDrives: nextVal },
       nextVal
-        ? 'Drive CCTV yang offline/dicabut kini disembunyikan otomatis.'
-        : 'Auto-hide drive offline dimatikan.'
+        ? 'Offline / unplugged CCTV drives are now hidden automatically.'
+        : 'Auto-hide offline drives disabled.'
     );
   };
 
@@ -404,8 +404,8 @@ export default function InfraCctvView({
           <div className="flex items-start gap-2.5 border-t border-rose-500/35 bg-rose-500/10 px-4 py-2.5 font-mono text-xs text-rose-700 dark:text-rose-200">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" aria-hidden="true" />
             <span>
-              <strong>AGEN LOKAL OFFLINE ({staleMinutes} MENIT):</strong> Bot pada Server CCTV tidak mengirim
-              telemetri melebihi batas {infraData?.staleThresholdMinutes || 15} menit. Cek internet/ISP kantor atau proses Python lokal.
+              <strong>LOCAL AGENT OFFLINE ({staleMinutes}m):</strong> Local CCTV server bot has not pushed
+              telemetry past the {infraData?.staleThresholdMinutes || 15}m threshold. Check site ISP or local Python agent.
             </span>
           </div>
         )}
@@ -415,11 +415,11 @@ export default function InfraCctvView({
           <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 p-3.5 font-mono text-[11px]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-bold uppercase text-[var(--text-primary)]">
-                OUTBOUND PUSH ENDPOINT (TANPA PORT FORWARD)
+                OUTBOUND PUSH ENDPOINT (ZERO PORT FORWARDING)
               </span>
               <button
                 type="button"
-                onClick={() => onCopyText?.(webhookEndpoint, 'URL Webhook Push')}
+                onClick={() => onCopyText?.(webhookEndpoint, 'Webhook Push URL')}
                 className="inline-flex h-6 items-center gap-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-[10px] font-bold text-[var(--text-primary)] hover:border-lab-500"
               >
                 <Copy className="h-3 w-3 text-lab-500" aria-hidden="true" />
@@ -451,11 +451,11 @@ export default function InfraCctvView({
           <div className="py-12 text-center">
             <Server className="mx-auto h-7 w-7 text-lab-500" aria-hidden="true" />
             <h3 className="mt-3 font-display text-base font-bold text-[var(--text-primary)]">
-              MENUNGGU PUSH PERTAMA DARI AGEN LOKAL
+              AWAITING FIRST TELEMETRY PUSH
             </h3>
             <p className="mx-auto mt-1 max-w-md font-mono text-xs text-[var(--text-secondary)]">
-              Jalankan <code className="text-lab-500">python monitor_bot.py</code> di Server CCTV atau kirim{' '}
-              <code className="text-lab-500">/pushweb</code> di grup Telegram Anda.
+              Run <code className="text-lab-500">python monitor_bot.py</code> on the local CCTV server or send{' '}
+              <code className="text-lab-500">/pushweb</code> in Telegram.
             </p>
           </div>
         </GrafanaPanel>
@@ -478,7 +478,7 @@ export default function InfraCctvView({
             rightSlot={
               <>
                 <select
-                  aria-label="Filter target perangkat"
+                  aria-label="Filter target node"
                   value={serverFilter}
                   onChange={(e) => setServerFilter(e.target.value)}
                   className="h-7 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 font-mono text-[11px] font-semibold text-[var(--text-primary)] focus:border-lab-500 focus:outline-none"
@@ -497,7 +497,7 @@ export default function InfraCctvView({
                     aria-hidden="true"
                   />
                   <select
-                    aria-label="Urutkan log"
+                    aria-label="Sort telemetry logs"
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value)}
                     className="h-7 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] pl-6 pr-2 font-mono text-[11px] font-semibold text-[var(--text-primary)] focus:border-lab-500 focus:outline-none"
@@ -690,8 +690,8 @@ export default function InfraCctvView({
                                   type="button"
                                   disabled={savingSettings}
                                   onClick={() => handleToggleMaintenanceServer(srv.name)}
-                                  title={isMaint ? `Keluar Maintenance: ${srv.name}` : `Maintenance Mode: ${srv.name}`}
-                                  aria-label={`Maintenance ${srv.name}`}
+                                  title={isMaint ? `Exit Maintenance: ${srv.name}` : `Set Maintenance Mode: ${srv.name}`}
+                                  aria-label={`Toggle maintenance for ${srv.name}`}
                                   className={`inline-flex h-6 w-6 items-center justify-center rounded border transition disabled:opacity-40 ${
                                     isMaint
                                       ? 'border-amber-500/50 bg-amber-500/20 text-amber-600 dark:text-amber-300'
@@ -704,8 +704,8 @@ export default function InfraCctvView({
                                   type="button"
                                   disabled={savingSettings}
                                   onClick={() => handleToggleHideServer(srv.name)}
-                                  title={`Sembunyikan "${srv.name}"`}
-                                  aria-label={`Sembunyikan ${srv.name}`}
+                                  title={`Hide "${srv.name}"`}
+                                  aria-label={`Hide ${srv.name}`}
                                   className="inline-flex h-6 w-6 items-center justify-center rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition hover:border-rose-500 hover:text-rose-500 disabled:opacity-40"
                                 >
                                   <EyeOff className="h-3 w-3" aria-hidden="true" />
@@ -734,7 +734,7 @@ export default function InfraCctvView({
                         disabled={savingSettings}
                         onClick={() => handleToggleHideServer(srv.name)}
                         className="inline-flex h-6 items-center gap-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 font-semibold text-[var(--text-primary)] hover:border-lab-500 disabled:opacity-40"
-                        title={`Tampilkan kembali "${srv.name}"`}
+                        title={`Restore "${srv.name}" to dashboard`}
                       >
                         <Eye className="h-3 w-3 text-lab-500" aria-hidden="true" />
                         <span>{srv.name}</span>
@@ -773,7 +773,9 @@ export default function InfraCctvView({
                 <div className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 p-2">
                   <span className="uppercase text-[var(--text-secondary)]">IDLE</span>
                   <p className="mt-0.5 text-sm font-bold text-[var(--text-primary)] tabular-nums">
-                    {cctv?.idleMinutes !== null && cctv?.idleMinutes !== undefined ? `${cctv.idleMinutes}m` : '—'}
+                    {cctv?.idleMinutes !== null && cctv?.idleMinutes !== undefined
+                      ? `${Math.max(0, cctv.idleMinutes)}m`
+                      : '—'}
                   </p>
                 </div>
                 <div className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 p-2">
@@ -805,7 +807,7 @@ export default function InfraCctvView({
 
               {isEditor && (
                 <div className="no-print mt-2.5 flex items-center justify-between gap-2 rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/40 px-2.5 py-1.5 font-mono text-[10px]">
-                  <span className="text-[var(--text-secondary)]">AUTO-HIDE DRIVE OFFLINE / DICABUT</span>
+                  <span className="text-[var(--text-secondary)]">AUTO-HIDE OFFLINE / UNPLUGGED DRIVES</span>
                   <button
                     type="button"
                     role="switch"
@@ -827,7 +829,7 @@ export default function InfraCctvView({
               <div className="mt-3.5 space-y-3">
                 {visibleDrives.length === 0 ? (
                   <p className="font-mono text-xs text-[var(--text-secondary)]">
-                    {hiddenDrivesList.length > 0 ? 'Semua drive disembunyikan.' : 'Menunggu data drive...'}
+                    {hiddenDrivesList.length > 0 ? 'All drives are currently hidden.' : 'Awaiting drive telemetry...'}
                   </p>
                 ) : (
                   visibleDrives.map((d) => {
@@ -859,8 +861,8 @@ export default function InfraCctvView({
                                 type="button"
                                 disabled={savingSettings}
                                 onClick={() => handleToggleHideDrive(d.driveKey)}
-                                title={`Sembunyikan drive ${d.drive}`}
-                                aria-label={`Sembunyikan drive ${d.drive}`}
+                                title={`Hide drive ${d.drive}`}
+                                aria-label={`Hide drive ${d.drive}`}
                                 className="no-print inline-flex h-5 w-5 items-center justify-center rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-rose-500 hover:text-rose-500"
                               >
                                 <EyeOff className="h-3 w-3" aria-hidden="true" />
@@ -1105,7 +1107,7 @@ export default function InfraCctvView({
                   <button
                     type="button"
                     onClick={() => {
-                      if (window.confirm('Hapus seluruh riwayat telemetri server & CCTV di Cloud?')) {
+                      if (window.confirm('Purge all server & CCTV telemetry history from Cloud?')) {
                         onClearHistory?.();
                       }
                     }}

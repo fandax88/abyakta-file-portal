@@ -194,12 +194,12 @@ export default function DomainMonitorPortal({
             if (historyRef.current.length > 0) {
               await pushCloudMonitorHistory(historyRef.current.slice(0, 200), editorToken).catch(() => {});
             }
-            onNotify?.('Daftar domain & riwayat berhasil disinkronkan ke Cloud!', 'success');
+            onNotify?.('Domain list & probe history synced to Cloud!', 'success');
           }
         } catch (err) {
           if (err?.status === 401) onAuthExpired?.();
           setCloudStatus('dirty');
-          onNotify?.(`Tersimpan lokal, namun gagal sinkron ke Cloud: ${err.message}`, 'error');
+          onNotify?.(`Saved locally, but Cloud sync failed: ${err.message}`, 'error');
         }
       } else {
         setCloudStatus('dirty');
@@ -252,7 +252,7 @@ export default function DomainMonitorPortal({
         return { report: res.report, snapshot };
       } catch (err) {
         if (!silent) {
-          onNotify?.(`Gagal scan ${domain}: ${err.message}`, 'error');
+          onNotify?.(`Failed to probe ${domain}: ${err.message}`, 'error');
         }
         return null;
       } finally {
@@ -303,7 +303,7 @@ export default function DomainMonitorPortal({
 
       setBulkProgress(null);
       onNotify?.(
-        `Pemindaian selesai untuk ${total} domain & terekam ke grafik riwayat.`,
+        `Scan complete for ${total} domain(s) and recorded to history.`,
         'success'
       );
     },
@@ -322,7 +322,7 @@ export default function DomainMonitorPortal({
   const handleAddDomains = async (newEntries, autoScan) => {
     if (!isEditor || !editorToken) {
       onOpenAuthModal?.();
-      onNotify?.('Masuk Editor Mode (Admin PIN) untuk menambahkan domain monitoring.', 'error');
+      onNotify?.('Sign in to Editor Mode (Admin PIN) to add monitored domains.', 'error');
       return;
     }
 
@@ -333,7 +333,7 @@ export default function DomainMonitorPortal({
     const merged = [...uniqueNew, ...domains];
     await persistDomainList(merged);
     onNotify?.(
-      `${uniqueNew.length} domain ditambahkan & disinkronkan ke Cloud.`,
+      `${uniqueNew.length} domain(s) added & synced to Cloud.`,
       'success'
     );
 
@@ -345,7 +345,7 @@ export default function DomainMonitorPortal({
   const handleRemoveDomain = async (domain) => {
     if (!isEditor || !editorToken) {
       onOpenAuthModal?.();
-      onNotify?.('Masuk Editor Mode (Admin PIN) untuk menghapus domain monitoring.', 'error');
+      onNotify?.('Sign in to Editor Mode (Admin PIN) to remove monitored domains.', 'error');
       return;
     }
 
@@ -356,20 +356,20 @@ export default function DomainMonitorPortal({
     saveCachedReports(nextReports);
     if (selectedDomain === domain) setSelectedDomain(null);
     await persistDomainList(nextDomains);
-    onNotify?.(`Domain "${domain}" dihapus dari daftar pantau Cloud.`, 'info');
+    onNotify?.(`Domain "${domain}" removed from Cloud monitor list.`, 'info');
   };
 
   const handleQuickInspect = async (e) => {
     e.preventDefault();
     if (!isEditor || !editorToken) {
       onOpenAuthModal?.();
-      onNotify?.('Masuk Editor Mode (Admin PIN) untuk menambahkan domain baru.', 'error');
+      onNotify?.('Sign in to Editor Mode (Admin PIN) to add new domains.', 'error');
       return;
     }
 
     const host = normalizeClientHostname(quickDomain);
     if (!host) {
-      onNotify?.('Masukkan nama domain valid (mis. abyakta-h.id atau file.abyakta-h.id).', 'error');
+      onNotify?.('Enter a valid domain name (e.g. abyakta-h.id or file.abyakta-h.id).', 'error');
       return;
     }
 
@@ -381,7 +381,7 @@ export default function DomainMonitorPortal({
           {
             domain: host,
             label: '',
-            group: 'Umum',
+            group: 'General',
             notes: '',
             addedAt: new Date().toISOString(),
           },
@@ -409,7 +409,7 @@ export default function DomainMonitorPortal({
         if (err?.status === 401) onAuthExpired?.();
       }
     }
-    onNotify?.('Seluruh log riwayat pemantauan telah dibersihkan.', 'info');
+    onNotify?.('All domain monitoring history cleared.', 'info');
   };
 
   const handleCopyClientReportLink = () => {
@@ -425,7 +425,7 @@ export default function DomainMonitorPortal({
     } else {
       url.searchParams.delete('domain');
     }
-    onCopyText(url.toString(), 'Link Laporan Klien');
+    onCopyText(url.toString(), 'Client Report Link');
   };
 
   // Snapshot terbaru per domain: gabungkan laporan penuh lokal dengan rekap terbaru dari Cloud History
@@ -487,14 +487,14 @@ export default function DomainMonitorPortal({
   }, [domains, reports, latestHistoryByDomain]);
 
   const availableGroups = useMemo(() => {
-    const set = new Set(domains.map((d) => d.group || 'Umum'));
+    const set = new Set(domains.map((d) => d.group || 'General'));
     return ['all', ...Array.from(set)];
   }, [domains]);
 
   const filteredDomains = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const list = domains.filter((entry) => {
-      if (groupFilter !== 'all' && (entry.group || 'Umum') !== groupFilter) return false;
+      if (groupFilter !== 'all' && (entry.group || 'General') !== groupFilter) return false;
 
       const r = reports[entry.domain];
       const h = latestHistoryByDomain[entry.domain];
@@ -557,7 +557,7 @@ export default function DomainMonitorPortal({
         <div
           className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1"
           role="tablist"
-          aria-label="Tampilan Domain Monitoring"
+          aria-label="Domain Monitoring Views"
         >
           <button
             type="button"
@@ -586,7 +586,7 @@ export default function DomainMonitorPortal({
             }`}
           >
             <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Grafik &amp; Analitik</span>
+            <span>Analytics &amp; Charts</span>
             <span
               className={`rounded px-1.5 py-0.2 font-mono text-[9px] font-bold tabular-nums ${
                 subView === 'analytics'
@@ -610,7 +610,7 @@ export default function DomainMonitorPortal({
             }`}
           >
             <FileBarChart2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Laporan Klien (PDF)</span>
+            <span>Client Report (PDF)</span>
           </button>
         </div>
 
@@ -622,8 +622,8 @@ export default function DomainMonitorPortal({
                 className="inline-flex h-8 items-center gap-1.5 rounded-md border border-lime-500/40 bg-lime-500/15 px-3 font-mono text-[10px] font-bold uppercase text-lime-700 dark:text-lime-300"
                 title={
                   cloudUpdatedAt
-                    ? `Tersinkron ke Cloud: ${formatModifiedDate(cloudUpdatedAt)}`
-                    : 'Tersinkron ke Cloud'
+                    ? `Synced to Cloud: ${formatModifiedDate(cloudUpdatedAt)}`
+                    : 'Synced to Cloud'
                 }
               >
                 <Cloud className="h-3.5 w-3.5" aria-hidden="true" />
@@ -644,7 +644,7 @@ export default function DomainMonitorPortal({
               type="button"
               onClick={onOpenAuthModal}
               className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 font-mono text-[10px] font-bold uppercase text-[var(--text-secondary)] hover:border-lab-500 hover:text-[var(--text-primary)]"
-              title="Masuk Editor Mode dengan Admin PIN untuk menambah atau menghapus daftar domain"
+              title="Sign in to Editor Mode with Admin PIN to add or remove monitored domains"
             >
               <Lock className="h-3.5 w-3.5 text-lab-500" aria-hidden="true" />
               <span>PUBLIC // LOGIN EDITOR</span>
@@ -706,8 +706,8 @@ export default function DomainMonitorPortal({
                       type="text"
                       value={quickDomain}
                       onChange={(e) => setQuickDomain(e.target.value)}
-                      placeholder=">_ tambah & probe cepat (mis. abyakta-h.id)..."
-                      aria-label="Inspeksi dan tambah cepat nama domain"
+                      placeholder=">_ add & probe domain (e.g. abyakta-h.id)..."
+                      aria-label="Quick add and probe domain"
                       className="h-9 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] pl-8 pr-3 font-mono text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/75 focus:border-lab-500 focus:bg-[var(--bg-surface)] focus:outline-none"
                     />
                   </div>
@@ -728,7 +728,7 @@ export default function DomainMonitorPortal({
                 <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 px-3 py-2 font-mono text-[11px] text-[var(--text-secondary)]">
                   <span className="inline-flex items-center gap-1.5">
                     <Lock className="h-3.5 w-3.5 text-lab-500" aria-hidden="true" />
-                    <span>Input/hapus domain khusus Editor Mode</span>
+                    <span>Adding &amp; managing domains requires Editor Mode</span>
                   </span>
                   <button
                     type="button"
@@ -781,7 +781,7 @@ export default function DomainMonitorPortal({
                     />
                   </div>
                   <select
-                    aria-label="Interval auto-refresh monitoring"
+                    aria-label="Auto-poll monitoring interval"
                     value={autoRefreshSec}
                     onChange={(e) => setAutoRefreshSec(Number(e.target.value))}
                     className="mt-1.5 h-8 w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 font-mono text-xs font-bold text-[var(--text-primary)] focus:border-lab-500 focus:outline-none"
@@ -800,17 +800,17 @@ export default function DomainMonitorPortal({
           </section>
 
           {/* Action Toolbar & Filters */}
-          <section className="surface-card rounded-2xl p-4">
+          <section className="grafana-panel p-3.5">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex flex-wrap items-center gap-2">
                 {isEditor && (
                   <button
                     type="button"
                     onClick={() => setIsAddModalOpen(true)}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-lab-600 px-3.5 text-xs font-semibold text-white shadow-sm transition hover:bg-lab-700"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-md border border-lab-500 bg-lab-500 px-3 font-mono text-[11px] font-bold uppercase text-zinc-950 shadow-brutal-sm transition hover:bg-lab-400"
                   >
-                    <Plus className="h-4 w-4" aria-hidden="true" />
-                    <span>Tambah / Input Bulk List</span>
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Add / Bulk Import</span>
                   </button>
                 )}
 
@@ -818,13 +818,13 @@ export default function DomainMonitorPortal({
                   type="button"
                   disabled={domains.length === 0 || Boolean(bulkProgress)}
                   onClick={() => scanDomainBatch(domains.map((d) => d.domain))}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-lab-500/50 disabled:opacity-50"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 font-mono text-[11px] font-bold uppercase text-[var(--text-primary)] transition hover:border-lab-500 disabled:opacity-50"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 ${bulkProgress ? 'animate-spin text-lab-500' : ''}`} aria-hidden="true" />
                   <span>
                     {bulkProgress
-                      ? `Memindai ${bulkProgress.done}/${bulkProgress.total}…`
-                      : `Scan Semua (${domains.length})`}
+                      ? `Probing ${bulkProgress.done}/${bulkProgress.total}…`
+                      : `Probe All (${domains.length})`}
                   </span>
                 </button>
 
@@ -833,19 +833,19 @@ export default function DomainMonitorPortal({
                     <button
                       type="button"
                       onClick={() => exportMonitorReportCsv(domains, reports)}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
-                      title="Unduh snapshot terbaru sebagai CSV"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 font-mono text-[10px] font-bold uppercase text-[var(--text-secondary)] hover:border-lab-500 hover:text-[var(--text-primary)]"
+                      title="Download latest snapshot as CSV"
                     >
-                      <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Download className="h-3 w-3" aria-hidden="true" />
                       <span>CSV</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => exportMonitorReportJson(domains, reports, historyRecords)}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
-                      title="Unduh snapshot & riwayat sebagai JSON"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 font-mono text-[10px] font-bold uppercase text-[var(--text-secondary)] hover:border-lab-500 hover:text-[var(--text-primary)]"
+                      title="Download snapshot & history as JSON"
                     >
-                      <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Download className="h-3 w-3" aria-hidden="true" />
                       <span>JSON</span>
                     </button>
                   </>
@@ -856,7 +856,7 @@ export default function DomainMonitorPortal({
               <div className="flex flex-wrap items-center gap-2">
                 <div className="relative flex-1 sm:w-52 sm:flex-none">
                   <Search
-                    className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-secondary)]"
+                    className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-secondary)]"
                     aria-hidden="true"
                   />
                   <input
@@ -864,42 +864,42 @@ export default function DomainMonitorPortal({
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Filter domain, IP, registrar..."
-                    aria-label="Filter daftar domain"
-                    className="h-9 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70 pl-8 pr-3 text-xs text-[var(--text-primary)] focus:border-lab-500 focus:bg-[var(--bg-surface)] focus:outline-none"
+                    aria-label="Filter monitored domains"
+                    className="h-8 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] pl-8 pr-3 font-mono text-xs text-[var(--text-primary)] focus:border-lab-500 focus:bg-[var(--bg-surface)] focus:outline-none"
                   />
                 </div>
 
                 <div className="relative">
                   <ArrowUpDown
-                    className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-secondary)]"
+                    className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-secondary)]"
                     aria-hidden="true"
                   />
                   <select
-                    aria-label="Urutkan tabel domain"
+                    aria-label="Sort domain table"
                     value={tableSortBy}
                     onChange={(e) => setTableSortBy(e.target.value)}
-                    className="h-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] pl-8 pr-2.5 text-xs font-medium text-[var(--text-primary)]"
+                    className="h-8 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] pl-7 pr-2.5 font-mono text-[11px] font-semibold text-[var(--text-primary)]"
                   >
-                    <option value="default">Urutan Default</option>
-                    <option value="checked_desc">Terakhir Dicek</option>
-                    <option value="health_asc">Health Terendah Dulu</option>
-                    <option value="latency_desc">Latency Terlambat Dulu</option>
-                    <option value="ssl_asc">SSL Terdekat Expired</option>
-                    <option value="rdap_asc">Domain Terdekat Expired</option>
-                    <option value="domain_asc">Nama Domain (A–Z)</option>
+                    <option value="default">DEFAULT ORDER</option>
+                    <option value="checked_desc">RECENTLY PROBED</option>
+                    <option value="health_asc">LOWEST HEALTH</option>
+                    <option value="latency_desc">HIGHEST TTFB</option>
+                    <option value="ssl_asc">SSL EXPIRING SOON</option>
+                    <option value="rdap_asc">DOMAIN EXPIRING SOON</option>
+                    <option value="domain_asc">DOMAIN (A–Z)</option>
                   </select>
                 </div>
 
                 {availableGroups.length > 2 && (
                   <select
-                    aria-label="Filter berdasarkan grup"
+                    aria-label="Filter by group"
                     value={groupFilter}
                     onChange={(e) => setGroupFilter(e.target.value)}
-                    className="h-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 text-xs font-medium text-[var(--text-primary)]"
+                    className="h-8 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 font-mono text-[11px] font-semibold text-[var(--text-primary)]"
                   >
                     {availableGroups.map((g) => (
                       <option key={g} value={g}>
-                        {g === 'all' ? 'Semua Grup' : g}
+                        {g === 'all' ? 'ALL GROUPS' : g}
                       </option>
                     ))}
                   </select>
@@ -910,21 +910,21 @@ export default function DomainMonitorPortal({
             {/* Status Filter Chips */}
             <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[var(--border-subtle)] pt-3">
               {[
-                { key: 'all', label: 'Semua', count: summary.total },
-                { key: 'online', label: 'Online', count: summary.online },
-                { key: 'warning', label: 'Warning', count: summary.warning },
-                { key: 'down', label: 'Down', count: summary.down },
-                { key: 'expiring', label: 'Segera Exp', count: summary.expiringSoon },
-                { key: 'unscanned', label: 'Belum Discan', count: summary.unscanned },
+                { key: 'all', label: 'ALL', count: summary.total },
+                { key: 'online', label: 'ONLINE', count: summary.online },
+                { key: 'warning', label: 'WARN', count: summary.warning },
+                { key: 'down', label: 'DOWN', count: summary.down },
+                { key: 'expiring', label: 'EXPIRING', count: summary.expiringSoon },
+                { key: 'unscanned', label: 'UNPROBED', count: summary.unscanned },
               ].map((f) => (
                 <button
                   key={f.key}
                   type="button"
                   onClick={() => setStatusFilter(f.key)}
                   aria-pressed={statusFilter === f.key}
-                  className={`inline-flex h-7 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition ${
+                  className={`inline-flex h-7 items-center gap-1.5 rounded-md border px-2.5 font-mono text-[10px] font-bold transition ${
                     statusFilter === f.key
-                      ? 'border-lab-600 bg-lab-600 text-white'
+                      ? 'border-lab-500 bg-lab-500 text-zinc-950'
                       : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50 text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
@@ -952,50 +952,50 @@ export default function DomainMonitorPortal({
               <div className="mb-3.5 flex h-12 w-12 items-center justify-center rounded-2xl border border-lab-500/25 bg-lab-500/10 text-lab-600 dark:text-lab-400">
                 <Radar className="h-6 w-6" aria-hidden="true" />
               </div>
-              <h3 className="font-display text-base font-bold text-[var(--text-primary)]">
-                Belum Ada Domain dalam Daftar Pantau
+              <h3 className="font-display text-base font-bold uppercase text-[var(--text-primary)]">
+                No Monitored Domains Yet
               </h3>
               <p className="mt-1.5 max-w-md text-xs leading-relaxed text-[var(--text-secondary)]">
                 {isEditor
-                  ? 'Klik Tambah / Input Bulk List untuk memasukkan satu atau puluhan domain sekaligus, lalu pantau grafik SLA, SSL, DNS, security headers, dan masa aktif domain secara lengkap.'
-                  : 'Admin belum menambahkan daftar domain ke layanan pemantauan Cloud. Masuk ke Editor Mode jika Anda adalah pengelola.'}
+                  ? 'Click Add / Bulk Import to add one or dozens of domains at once and track SLA graphs, SSL, DNS, security headers, and RDAP expiry.'
+                  : 'No domains have been added to Cloud monitoring yet. Sign in to Editor Mode if you manage this portal.'}
               </p>
               {isEditor ? (
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(true)}
-                  className="mt-4 inline-flex h-10 items-center gap-1.5 rounded-xl bg-lab-600 px-4 text-xs font-semibold text-white shadow-sm hover:bg-lab-700"
+                  className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-md border border-lab-500 bg-lab-500 px-4 font-mono text-xs font-bold uppercase text-zinc-950 shadow-brutal-sm hover:bg-lab-400"
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
-                  <span>Tambah Daftar Domain Sekarang</span>
+                  <span>Add Domains Now</span>
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={onOpenAuthModal}
-                  className="mt-4 inline-flex h-10 items-center gap-1.5 rounded-xl bg-lab-600 px-4 text-xs font-semibold text-white shadow-sm hover:bg-lab-700"
+                  className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-md border border-lab-500 bg-lab-500 px-4 font-mono text-xs font-bold uppercase text-zinc-950 shadow-brutal-sm hover:bg-lab-400"
                 >
                   <Lock className="h-4 w-4" aria-hidden="true" />
-                  <span>Login Editor Mode</span>
+                  <span>Sign In Editor Mode</span>
                 </button>
               )}
             </div>
           ) : filteredDomains.length === 0 ? (
-            <div className="surface-card rounded-2xl p-10 text-center text-xs text-[var(--text-secondary)]">
-              Tidak ada domain yang sesuai dengan filter pencarian saat ini.
+            <div className="grafana-panel p-10 text-center font-mono text-xs text-[var(--text-secondary)]">
+              NO DOMAINS MATCH CURRENT FILTERS
             </div>
           ) : (
-            <div className="surface-card overflow-hidden rounded-2xl">
+            <div className="grafana-panel">
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left">
                   <thead>
-                    <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                      <th className="py-3.5 pl-4 pr-3 sm:pl-5">Domain &amp; Status</th>
-                      <th className="px-3 py-3.5">HTTP / Latency</th>
-                      <th className="hidden px-3 py-3.5 md:table-cell">SSL Expiry</th>
-                      <th className="hidden px-3 py-3.5 lg:table-cell">Domain Expiry (RDAP)</th>
-                      <th className="hidden px-3 py-3.5 xl:table-cell">IP / Stack &amp; Sec</th>
-                      <th className="py-3.5 pl-3 pr-4 text-right sm:pr-5">Aksi</th>
+                    <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                      <th className="py-3 pl-4 pr-3 sm:pl-5">Domain &amp; Status</th>
+                      <th className="px-3 py-3">HTTP / TTFB</th>
+                      <th className="hidden px-3 py-3 md:table-cell">SSL Expiry</th>
+                      <th className="hidden px-3 py-3 lg:table-cell">Domain Expiry (RDAP)</th>
+                      <th className="hidden px-3 py-3 xl:table-cell">IP / Stack &amp; Sec</th>
+                      <th className="py-3 pl-3 pr-4 text-right sm:pr-5">Actions</th>
                     </tr>
                   </thead>
 
@@ -1053,7 +1053,7 @@ export default function DomainMonitorPortal({
                                     {entry.domain}
                                   </span>
                                   <span className="rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]">
-                                    {entry.group || 'Umum'}
+                                    {entry.group || 'General'}
                                   </span>
                                   {rowHealth !== null && (
                                     <span
@@ -1070,7 +1070,7 @@ export default function DomainMonitorPortal({
                                   )}
                                 </div>
                                 <p className="mt-0.5 truncate text-[11px] text-[var(--text-secondary)]">
-                                  {entry.label || r?.http?.pageTitle || (h ? `Terakhir dicek: ${formatModifiedDate(h.timestamp)}` : 'Klik Detail untuk inspeksi live')}
+                                  {entry.label || r?.http?.pageTitle || (h ? `Last checked: ${formatModifiedDate(h.timestamp)}` : 'Click Inspect for live probe')}
                                 </p>
                               </div>
                             </div>
@@ -1121,10 +1121,10 @@ export default function DomainMonitorPortal({
                                   }`}
                                 >
                                   <Lock className="h-3 w-3" aria-hidden="true" />
-                                  {rowSslDays} hari
+                                  {rowSslDays} days
                                 </span>
                                 <p className="mt-0.5 max-w-[160px] truncate text-[11px] text-[var(--text-secondary)]">
-                                  {r?.ssl?.issuer || 'SSL Aktif'}
+                                  {r?.ssl?.issuer || 'SSL Active'}
                                 </p>
                               </div>
                             ) : (
@@ -1142,12 +1142,12 @@ export default function DomainMonitorPortal({
                                       : 'text-[var(--text-primary)]'
                                   }`}
                                 >
-                                  {rowDomDays} hari
+                                  {rowDomDays} days
                                 </span>
                                 <p className="mt-0.5 max-w-[175px] truncate text-[11px] text-[var(--text-secondary)]">
                                   {r?.rdap?.expiresAt
                                     ? `${r.rdap.expiresAt.slice(0, 10)} • ${r.rdap.registrar || 'RDAP'}`
-                                    : 'Tercatat di Cloud'}
+                                    : 'Recorded in Cloud'}
                                 </p>
                               </div>
                             ) : (
@@ -1188,8 +1188,8 @@ export default function DomainMonitorPortal({
                                   scanSingleDomain(entry.domain);
                                 }}
                                 className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] disabled:opacity-40"
-                                title={`Scan ulang ${entry.domain}`}
-                                aria-label={`Scan ulang ${entry.domain}`}
+                                title={`Re-probe ${entry.domain}`}
+                                aria-label={`Re-probe ${entry.domain}`}
                               >
                                 <RefreshCw className={`h-3.5 w-3.5 ${isBusy ? 'animate-spin text-lab-500' : ''}`} aria-hidden="true" />
                               </button>
@@ -1201,9 +1201,9 @@ export default function DomainMonitorPortal({
                                   setAnalyticsDomainFilter(entry.domain);
                                   handleChangeSubView('client');
                                 }}
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-emerald-600 transition hover:bg-emerald-500/10 dark:text-emerald-400"
-                                title={`Buka Laporan Klien khusus ${entry.domain}`}
-                                aria-label={`Laporan klien ${entry.domain}`}
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-lime-600 transition hover:bg-lime-500/15 dark:text-lime-400"
+                                title={`Open Client Report for ${entry.domain}`}
+                                aria-label={`Client report for ${entry.domain}`}
                               >
                                 <FileBarChart2 className="h-3.5 w-3.5" aria-hidden="true" />
                               </button>
@@ -1215,11 +1215,11 @@ export default function DomainMonitorPortal({
                                   e.stopPropagation();
                                   handleOpenDetail();
                                 }}
-                                className="inline-flex h-8 items-center gap-1 rounded-xl bg-lab-600 px-2.5 text-xs font-semibold text-white hover:bg-lab-700 disabled:opacity-50"
-                                title="Lihat seluruh detail DNS, SSL, RDAP, Security Headers, dan IP"
+                                className="inline-flex h-8 items-center gap-1 rounded-md border border-lab-500 bg-lab-500 px-2.5 font-mono text-[11px] font-bold uppercase text-zinc-950 hover:bg-lab-400 disabled:opacity-50"
+                                title="Inspect DNS, SSL, RDAP, Security Headers, and IP"
                               >
                                 <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                                <span className="hidden sm:inline">Detail</span>
+                                <span className="hidden sm:inline">Inspect</span>
                               </button>
 
                               <a
@@ -1227,9 +1227,9 @@ export default function DomainMonitorPortal({
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 onClick={(e) => e.stopPropagation()}
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
-                                title={`Buka https://${entry.domain}`}
-                                aria-label={`Buka ${entry.domain} di tab baru`}
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+                                title={`Open https://${entry.domain}`}
+                                aria-label={`Open ${entry.domain} in new tab`}
                               >
                                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                               </a>
@@ -1239,13 +1239,13 @@ export default function DomainMonitorPortal({
                                   type="button"
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    if (window.confirm(`Hapus "${entry.domain}" dari daftar pantau Cloud?`)) {
+                                    if (window.confirm(`Remove "${entry.domain}" from Cloud monitoring?`)) {
                                       handleRemoveDomain(entry.domain);
                                     }
                                   }}
-                                  className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400"
-                                  title={`Hapus ${entry.domain}`}
-                                  aria-label={`Hapus ${entry.domain}`}
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition hover:border-rose-500 hover:bg-rose-500/10 hover:text-rose-500"
+                                  title={`Remove ${entry.domain}`}
+                                  aria-label={`Remove ${entry.domain}`}
                                 >
                                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                                 </button>

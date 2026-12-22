@@ -59,7 +59,7 @@ export default function Header({
         href="#main-repository-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-lab-500 focus:px-3.5 focus:py-2 focus:text-xs focus:font-bold focus:text-white"
       >
-        Langsung ke konten utama
+        Skip to main content
       </a>
 
       {/* Thin top kinetic accent strip */}
@@ -77,7 +77,7 @@ export default function Header({
                   onResetRoot();
                 }}
                 className="group flex items-center gap-2.5 rounded-md p-1 -ml-1 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500"
-                title="Kembali ke Root Repository"
+                title="Back to Root Repository"
               >
                 <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-lab-500 bg-lab-500 text-zinc-950 shadow-brutal-sm transition-transform group-hover:-translate-y-0.5">
                   <Terminal className="h-4.5 w-4.5 stroke-[2.5]" aria-hidden="true" />
@@ -103,7 +103,7 @@ export default function Header({
 
               {/* Segmented Deck Navigation: Repository | Monitor Domain | Monitor Server */}
               <nav
-                aria-label="Navigasi utama portal"
+                aria-label="Primary portal navigation"
                 className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1"
               >
                 <a
@@ -163,7 +163,7 @@ export default function Header({
                 type="button"
                 onClick={onToggleTheme}
                 className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                aria-label={isDark ? 'Beralih ke Light Mode' : 'Beralih ke Dark Mode'}
+                aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
               >
                 {isDark ? (
                   <Sun className="h-4 w-4 text-amber-400" aria-hidden="true" />
@@ -215,8 +215,8 @@ export default function Header({
                         onSearchChange('');
                       }
                     }}
-                    placeholder=">_ cari file, .exe, .iso, .ps1..."
-                    aria-label="Cari berkas atau direktori"
+                    placeholder=">_ search files, .exe, .iso, .ps1..."
+                    aria-label="Search files or directories"
                     className="h-9 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] pl-9 pr-14 font-mono text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/75 transition focus:border-lab-500 focus:bg-[var(--bg-surface)] focus:outline-none"
                   />
                   {searchQuery ? (
@@ -224,7 +224,7 @@ export default function Header({
                       type="button"
                       onClick={() => onSearchChange('')}
                       className="absolute right-1.5 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                      aria-label="Bersihkan kata kunci pencarian"
+                      aria-label="Clear search query"
                     >
                       <X className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -241,7 +241,7 @@ export default function Header({
                 <div
                   className="inline-flex h-9 shrink-0 items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-0.5"
                   role="group"
-                  aria-label="Mode tampilan daftar berkas"
+                  aria-label="File view mode"
                 >
                   <button
                     type="button"
@@ -279,8 +279,8 @@ export default function Header({
               type="button"
               onClick={onToggleTheme}
               className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] transition hover:border-lab-500/60 hover:text-[var(--text-primary)] lg:inline-flex"
-              title={isDark ? 'Beralih ke Light Mode' : 'Beralih ke Grafana Dark Mode'}
-              aria-label={isDark ? 'Beralih ke Light Mode' : 'Beralih ke Dark Mode'}
+              title={isDark ? 'Switch to Light Mode' : 'Switch to Grafana Dark Mode'}
+              aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             >
               {isDark ? (
                 <Sun className="h-4 w-4 text-amber-400" aria-hidden="true" />
@@ -299,7 +299,7 @@ export default function Header({
                   type="button"
                   onClick={onExitEditor}
                   className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 font-mono text-[11px] font-bold uppercase text-[var(--text-secondary)] transition hover:border-rose-500/50 hover:bg-rose-500/10 hover:text-rose-500"
-                  title="Keluar dari sesi Editor Mode"
+                  title="Sign out of Editor Mode"
                 >
                   <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Exit</span>

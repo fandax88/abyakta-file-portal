@@ -150,7 +150,7 @@ export default function ServerMonitorPortal({
         });
         setInfraData(res);
       } catch (err) {
-        setError(err?.message || 'Gagal memuat data monitoring server & CCTV.');
+        setError(err?.message || 'Failed to load server & CCTV telemetry.');
       } finally {
         if (!silent) setLoading(false);
       }
@@ -178,17 +178,17 @@ export default function ServerMonitorPortal({
     try {
       await clearCloudInfraHistory(editorToken);
       await loadInfraTelemetry();
-      onNotify?.('Seluruh riwayat telemetri server & CCTV telah dibersihkan.', 'info');
+      onNotify?.('All server & CCTV telemetry history cleared.', 'info');
     } catch (err) {
       if (err?.status === 401) onAuthExpired?.();
-      onNotify?.(`Gagal menghapus riwayat server: ${err.message}`, 'error');
+      onNotify?.(`Failed to clear server telemetry: ${err.message}`, 'error');
     }
   };
 
-  const handleUpdateSettings = async (nextSettings, successMessage = 'Pengaturan tampilan berhasil disimpan ke Cloud.') => {
+  const handleUpdateSettings = async (nextSettings, successMessage = 'Display settings synced to Cloud.') => {
     if (!isEditor || !editorToken) {
       onOpenAuthModal?.();
-      onNotify?.('Masuk Editor Mode (Admin PIN) untuk mengatur Hide / Maintenance.', 'error');
+      onNotify?.('Sign in to Editor Mode (Admin PIN) to manage Hide / Maintenance settings.', 'error');
       return;
     }
     const normalized = normalizeInfraSettings(nextSettings);
@@ -204,7 +204,7 @@ export default function ServerMonitorPortal({
     } catch (err) {
       setInfraData(prevData);
       if (err?.status === 401) onAuthExpired?.();
-      onNotify?.(`Gagal menyimpan pengaturan ke Cloud: ${err.message}`, 'error');
+      onNotify?.(`Failed to save settings to Cloud: ${err.message}`, 'error');
     } finally {
       setSavingSettings(false);
     }
@@ -218,7 +218,7 @@ export default function ServerMonitorPortal({
     else url.searchParams.delete('from');
     if (toDate) url.searchParams.set('to', toDate);
     else url.searchParams.delete('to');
-    onCopyText?.(url.toString(), 'Link Laporan Klien Server & CCTV');
+    onCopyText?.(url.toString(), 'Server & CCTV Client Report Link');
   };
 
   const filteredHistory = useMemo(
@@ -238,37 +238,37 @@ export default function ServerMonitorPortal({
 
   const periodLabel =
     fromDate && toDate
-      ? `${fromDate} s/d ${toDate}`
+      ? `${fromDate} → ${toDate}`
       : fromDate
-        ? `Sejak ${fromDate}`
+        ? `Since ${fromDate}`
         : toDate
-          ? `Hingga ${toDate}`
-          : 'Seluruh Periode Tercatat';
+          ? `Until ${toDate}`
+          : 'All Recorded';
 
   const srvSla = clientAnalytics.summary.overallServerSlaPct;
   const cctvSla = clientAnalytics.summary.overallCctvSlaPct;
   const clientVerdict =
     srvSla === null && cctvSla === null
       ? {
-          title: 'Belum Ada Data Telemetri pada Rentang Tanggal Ini',
-          desc: 'Pastikan agen monitoring lokal sedang berjalan atau perluas rentang tanggal laporan.',
+          title: 'NO TELEMETRY SAMPLES IN RANGE',
+          desc: 'Ensure the local monitoring agent is running or expand the selected date range.',
           tone: 'neutral',
         }
       : (srvSla ?? 100) >= 99 && (cctvSla ?? 100) >= 99 && infraData?.agentOnline
         ? {
-            title: 'Status Infrastruktur & CCTV: Sangat Optimal (Memenuhi Target SLA)',
-            desc: `Seluruh perangkat jaringan/server beroperasi stabil (${srvSla ?? 100}% SLA) dan sistem rekaman CCTV D-ViewCam berjalan lancar (${cctvSla ?? 100}% SLA).`,
+            title: 'SLA OPTIMAL // INFRASTRUCTURE & CCTV NOMINAL',
+            desc: `All network nodes & servers operated stably (${srvSla ?? 100}% SLA) and D-ViewCam CCTV recording remained healthy (${cctvSla ?? 100}% SLA).`,
             tone: 'emerald',
           }
         : (srvSla ?? 100) >= 95 && (cctvSla ?? 100) >= 95
           ? {
-              title: 'Status Infrastruktur & CCTV: Beroperasi Baik dengan Catatan Insiden',
-              desc: `Tercatat ${clientAnalytics.summary.incidentCount} kejadian insiden/alert pada periode ${periodLabel} dengan ketersediaan server ${srvSla ?? '—'}% dan CCTV ${cctvSla ?? '—'}%.`,
+              title: 'OPERATIONAL WITH MINOR ALERTS',
+              desc: `${clientAnalytics.summary.incidentCount} alert(s) recorded during ${periodLabel} with ${srvSla ?? '—'}% node availability and ${cctvSla ?? '—'}% CCTV uptime.`,
               tone: 'amber',
             }
           : {
-              title: 'Status Infrastruktur & CCTV: Terdeteksi Gangguan Signifikan',
-              desc: `Ketersediaan server (${srvSla ?? '—'}%) atau rekaman CCTV (${cctvSla ?? '—'}%) berada di bawah ambang normal. Evaluasi teknis disarankan.`,
+              title: 'CRITICAL // SIGNIFICANT OUTAGES DETECTED',
+              desc: `Node availability (${srvSla ?? '—'}%) or CCTV recording (${cctvSla ?? '—'}%) dropped below target SLA. Technical review recommended.`,
               tone: 'rose',
             };
 
@@ -279,7 +279,7 @@ export default function ServerMonitorPortal({
         <div
           className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1"
           role="tablist"
-          aria-label="Tampilan Monitoring Server & CCTV"
+          aria-label="Server & CCTV Monitoring Views"
         >
           <button
             type="button"
@@ -316,7 +316,7 @@ export default function ServerMonitorPortal({
             }`}
           >
             <FileBarChart2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Laporan Klien (PDF)</span>
+            <span>Client Report (PDF)</span>
           </button>
         </div>
 
@@ -331,7 +331,7 @@ export default function ServerMonitorPortal({
               type="button"
               onClick={onOpenAuthModal}
               className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 font-mono text-[10px] font-bold uppercase text-[var(--text-secondary)] hover:border-lab-500 hover:text-[var(--text-primary)]"
-              title="Masuk Editor Mode dengan Admin PIN untuk mengatur Hide Server, Maintenance Mode, dan Hide Drive"
+              title="Sign in to Editor Mode with Admin PIN to manage Hide Server, Maintenance Mode, and Hide Drive"
             >
               <Lock className="h-3.5 w-3.5 text-lab-500" aria-hidden="true" />
               <span>PUBLIC // LOGIN EDITOR</span>
@@ -369,10 +369,10 @@ export default function ServerMonitorPortal({
                   <span>SLA REPORT // INFRASTRUCTURE &amp; CCTV</span>
                 </div>
                 <h2 className="mt-2 font-display text-xl font-extrabold uppercase tracking-tight text-[var(--text-primary)] sm:text-2xl">
-                  LAPORAN SERVER, ROUTER &amp; CCTV
+                  SERVER, ROUTER &amp; CCTV REPORT
                 </h2>
                 <p className="mt-1 font-mono text-[11px] text-[var(--text-secondary)]">
-                  PERIODE: <strong className="text-[var(--text-primary)]">{periodLabel}</strong> • GENERATED:{' '}
+                  RANGE: <strong className="text-[var(--text-primary)]">{periodLabel}</strong> • GENERATED:{' '}
                   {formatModifiedDate(new Date().toISOString())} • ZERO-IP PROTECTED
                 </p>
               </div>
@@ -461,7 +461,7 @@ export default function ServerMonitorPortal({
               unit={srvSla !== null ? '%' : ''}
               tone="lime"
               icon={Server}
-              subtext={`Aktif ${clientAnalytics.summary.latestServersUp}/${clientAnalytics.summary.latestServersTotal}${
+              subtext={`Active ${clientAnalytics.summary.latestServersUp}/${clientAnalytics.summary.latestServersTotal}${
                 clientAnalytics.summary.latestServersMaintenance > 0
                   ? ` • ${clientAnalytics.summary.latestServersMaintenance} maint`
                   : ''

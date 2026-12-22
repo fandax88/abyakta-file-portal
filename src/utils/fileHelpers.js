@@ -33,40 +33,35 @@ export function formatBytes(bytes) {
 
 export function formatExactBytes(bytes) {
   if (bytes === null || bytes === undefined || Number.isNaN(Number(bytes))) return '—';
-  return `${new Intl.NumberFormat('id-ID').format(Number(bytes))} byte`;
+  return `${new Intl.NumberFormat('en-US').format(Number(bytes))} bytes`;
 }
 
-/**
- * Memformat tanggal ISO 8601 ke format lokal Indonesia ringkas & rapi.
- */
 export function formatModifiedDate(isoString) {
   if (!isoString) return '—';
   const date = new Date(isoString);
   if (Number.isNaN(date.getTime())) return '—';
 
-  return new Intl.DateTimeFormat('id-ID', {
+  return new Intl.DateTimeFormat('en-GB', {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
+    hour12: false,
   }).format(date);
 }
 
-/**
- * Memformat estimasi sisa waktu (detik) saat upload berlangsung.
- */
 export function formatEta(seconds) {
-  if (!Number.isFinite(seconds) || seconds < 0) return 'menghitung...';
-  if (seconds < 1) return '< 1 dtk';
+  if (!Number.isFinite(seconds) || seconds < 0) return 'calculating...';
+  if (seconds < 1) return '< 1s';
   const sec = Math.round(seconds);
-  if (sec < 60) return `${sec} dtk`;
+  if (sec < 60) return `${sec}s`;
   const mins = Math.floor(sec / 60);
   const remSec = sec % 60;
-  if (mins < 60) return `${mins} mnt ${remSec} dtk`;
+  if (mins < 60) return `${mins}m ${remSec}s`;
   const hours = Math.floor(mins / 60);
   const remMins = mins % 60;
-  return `${hours} jam ${remMins} mnt`;
+  return `${hours}h ${remMins}m`;
 }
 
 /**
@@ -86,13 +81,13 @@ export function getFileExtension(name = '', explicitExt = null) {
  * Definisi filter chip kategori untuk Bento Filter Bar.
  */
 export const CATEGORY_FILTERS = [
-  { key: 'all', label: 'Semua Item', Icon: Layers, dotClass: 'bg-blue-500' },
-  { key: 'folder', label: 'Folder', Icon: Folder, dotClass: 'bg-amber-500' },
-  { key: 'installer', label: 'Installer', Icon: Cpu, dotClass: 'bg-sky-500' },
-  { key: 'iso', label: 'ISO & VM', Icon: Disc, dotClass: 'bg-violet-500' },
-  { key: 'archive', label: 'Arsip', Icon: FileArchive, dotClass: 'bg-orange-500' },
-  { key: 'script', label: 'Skrip & Kode', Icon: Terminal, dotClass: 'bg-emerald-500' },
-  { key: 'doc', label: 'Dokumen', Icon: FileText, dotClass: 'bg-rose-500' },
+  { key: 'all', label: 'All Items', Icon: Layers, dotClass: 'bg-lab-500' },
+  { key: 'folder', label: 'Folders', Icon: Folder, dotClass: 'bg-amber-500' },
+  { key: 'installer', label: 'Installers', Icon: Cpu, dotClass: 'bg-cyan-500' },
+  { key: 'iso', label: 'ISO & VM', Icon: Disc, dotClass: 'bg-fuchsia-500' },
+  { key: 'archive', label: 'Archives', Icon: FileArchive, dotClass: 'bg-orange-500' },
+  { key: 'script', label: 'Scripts & Code', Icon: Terminal, dotClass: 'bg-lime-500' },
+  { key: 'doc', label: 'Docs', Icon: FileText, dotClass: 'bg-rose-500' },
 ];
 
 /**
@@ -105,7 +100,7 @@ export function getFileVisualMeta(item) {
       groupKey: 'folder',
       Icon: Folder,
       badge: 'DIR',
-      category: 'Direktori',
+      category: 'Directory',
       barColor: 'bg-amber-500',
       iconBg:
         'bg-amber-500/12 text-amber-700 border-amber-500/25 dark:bg-amber-400/15 dark:text-amber-300 dark:border-amber-400/25',
@@ -156,7 +151,7 @@ export function getFileVisualMeta(item) {
       groupKey: 'archive',
       Icon: FileArchive,
       badge: upperExt,
-      category: 'Arsip Terkompresi',
+      category: 'Compressed Archive',
       barColor: 'bg-orange-500',
       iconBg:
         'bg-orange-500/12 text-orange-700 border-orange-500/25 dark:bg-orange-400/15 dark:text-orange-300 dark:border-orange-400/25',
@@ -172,7 +167,7 @@ export function getFileVisualMeta(item) {
       groupKey: 'doc',
       Icon: FileText,
       badge: upperExt,
-      category: 'Dokumen / Modul',
+      category: 'Document / Guide',
       barColor: 'bg-rose-500',
       iconBg:
         'bg-rose-500/12 text-rose-700 border-rose-500/25 dark:bg-rose-400/15 dark:text-rose-300 dark:border-rose-400/25',
@@ -188,7 +183,7 @@ export function getFileVisualMeta(item) {
       groupKey: 'script',
       Icon: Terminal,
       badge: upperExt,
-      category: 'Skrip Otomasi Lab',
+      category: 'Automation Script',
       barColor: 'bg-emerald-500',
       iconBg:
         'bg-emerald-500/12 text-emerald-700 border-emerald-500/25 dark:bg-emerald-400/15 dark:text-emerald-300 dark:border-emerald-400/25',
@@ -229,7 +224,7 @@ export function getFileVisualMeta(item) {
       groupKey: 'script',
       Icon: FileCode,
       badge: upperExt.slice(0, 6),
-      category: 'Kode / Konfigurasi',
+      category: 'Source / Config',
       barColor: 'bg-teal-500',
       iconBg:
         'bg-teal-500/12 text-teal-700 border-teal-500/25 dark:bg-teal-400/15 dark:text-teal-300 dark:border-teal-400/25',
@@ -261,7 +256,7 @@ export function getFileVisualMeta(item) {
       groupKey: 'other',
       Icon: Image,
       badge: upperExt,
-      category: 'Gambar / Aset',
+      category: 'Image / Asset',
       barColor: 'bg-pink-500',
       iconBg:
         'bg-pink-500/12 text-pink-700 border-pink-500/25 dark:bg-pink-400/15 dark:text-pink-300 dark:border-pink-400/25',
@@ -276,7 +271,7 @@ export function getFileVisualMeta(item) {
       groupKey: 'other',
       Icon: Film,
       badge: upperExt,
-      category: 'Video Rekaman',
+      category: 'Video Recording',
       barColor: 'bg-indigo-500',
       iconBg:
         'bg-indigo-500/12 text-indigo-700 border-indigo-500/25 dark:bg-indigo-400/15 dark:text-indigo-300 dark:border-indigo-400/25',
@@ -290,7 +285,7 @@ export function getFileVisualMeta(item) {
     groupKey: 'other',
     Icon: File,
     badge: upperExt.slice(0, 6),
-    category: 'Berkas Umum',
+    category: 'General File',
     barColor: 'bg-slate-500',
     iconBg:
       'bg-slate-500/10 text-slate-700 border-slate-400/30 dark:bg-slate-400/15 dark:text-slate-300 dark:border-slate-500/30',

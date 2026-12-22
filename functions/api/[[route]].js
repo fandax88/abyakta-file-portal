@@ -69,7 +69,7 @@ function enforceRateLimit(request, bucketName, maxHits, windowMs) {
     const retryAfterSec = Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
     throw new HttpError(
       429,
-      `Terlalu banyak permintaan. Coba lagi dalam ${retryAfterSec} detik.`,
+      `Too many requests. Please try again in ${retryAfterSec} seconds.`,
       { retryAfterSec }
     );
   }
@@ -83,32 +83,32 @@ function resetRateLimit(request, bucketName) {
 async function parseJsonBodyBounded(request, maxBytes = MAX_JSON_BODY_BYTES) {
   const contentLength = Number(request.headers.get('Content-Length') || 0);
   if (contentLength > maxBytes) {
-    throw new HttpError(413, `Ukuran payload melebihi batas aman (${Math.round(maxBytes / 1024)} KB).`);
+    throw new HttpError(413, `Payload size exceeds the safe limit (${Math.round(maxBytes / 1024)} KB).`);
   }
   const rawText = await request.text();
   if (encoder.encode(rawText).byteLength > maxBytes) {
-    throw new HttpError(413, `Ukuran payload melebihi batas aman (${Math.round(maxBytes / 1024)} KB).`);
+    throw new HttpError(413, `Payload size exceeds the safe limit (${Math.round(maxBytes / 1024)} KB).`);
   }
   try {
     return rawText ? JSON.parse(rawText) : {};
   } catch {
-    throw new HttpError(400, 'Body request harus berupa JSON yang valid.');
+    throw new HttpError(400, 'Request body must be valid JSON.');
   }
 }
 
-function sanitizeSafeItemName(rawName, label = 'Nama') {
+function sanitizeSafeItemName(rawName, label = 'Name') {
   const name = typeof rawName === 'string' ? rawName.trim() : '';
   if (!name) {
-    throw new HttpError(400, `${label} tidak boleh kosong.`);
+    throw new HttpError(400, `${label} cannot be empty.`);
   }
   if (name.length > 200) {
-    throw new HttpError(400, `${label} terlalu panjang (maksimal 200 karakter).`);
+    throw new HttpError(400, `${label} is too long (maximum 200 characters).`);
   }
   if (/[\x00-\x1f\x7f/\\]/.test(name) || name === '.' || name === '..') {
-    throw new HttpError(400, `${label} mengandung karakter yang tidak diizinkan.`);
+    throw new HttpError(400, `${label} contains disallowed characters.`);
   }
   if (HIDDEN_SYSTEM_FILENAMES.has(name)) {
-    throw new HttpError(403, `${label} bentrok dengan berkas konfigurasi sistem.`);
+    throw new HttpError(403, `${label} conflicts with a protected system configuration file.`);
   }
   return name;
 }
@@ -121,7 +121,7 @@ function sanitizeSafeItemName(rawName, label = 'Nama') {
 async function assertDriveItemWithinRoot(accessToken, itemId, rootFolderId, { allowRoot = true, blockSystemFiles = false } = {}) {
   if (itemId === rootFolderId) {
     if (!allowRoot) {
-      throw new HttpError(400, 'Root folder utama repositori tidak boleh dimodifikasi/dihapus.');
+      throw new HttpError(400, 'The primary repository root folder cannot be modified or deleted.');
     }
     return { id: rootFolderId, name: 'Root Repository' };
   }
@@ -130,7 +130,7 @@ async function assertDriveItemWithinRoot(accessToken, itemId, rootFolderId, { al
   const cached = verifiedRootDescendantCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) {
     if (blockSystemFiles && HIDDEN_SYSTEM_FILENAMES.has(cached.name)) {
-      throw new HttpError(403, 'Berkas sistem internal tidak dapat dihapus.');
+      throw new HttpError(403, 'Internal system files cannot be deleted.');
     }
     return cached.meta;
   }
@@ -153,19 +153,19 @@ async function assertDriveItemWithinRoot(accessToken, itemId, rootFolderId, { al
     );
     if (!metaRes.ok) {
       if (metaRes.status === 404) {
-        throw new HttpError(404, 'Folder atau berkas tidak ditemukan di dalam repositori.');
+        throw new HttpError(404, 'Folder or file not found in the repository.');
       }
-      throw new HttpError(403, 'Akses ke item Google Drive ditolak.');
+      throw new HttpError(403, 'Access to Google Drive item was denied.');
     }
 
     const meta = await metaRes.json();
     if (depth === 0) {
       targetMeta = meta;
       if (meta.trashed) {
-        throw new HttpError(404, 'Folder atau berkas sudah dihapus.');
+        throw new HttpError(404, 'Folder or file has already been deleted.');
       }
       if (blockSystemFiles && HIDDEN_SYSTEM_FILENAMES.has(meta.name)) {
-        throw new HttpError(403, 'Berkas konfigurasi internal tidak boleh dihapus.');
+        throw new HttpError(403, 'Internal configuration files cannot be deleted.');
       }
     }
 
@@ -185,7 +185,7 @@ async function assertDriveItemWithinRoot(accessToken, itemId, rootFolderId, { al
 
   throw new HttpError(
     403,
-    'Akses ditolak: folder atau berkas berada di luar direktori root repositori yang diizinkan.'
+    'Access denied: folder or file is outside the authorized repository root directory.'
   );
 }
 const SESSION_TTL_SECONDS = 8 * 60 * 60; // 8 jam
@@ -248,7 +248,7 @@ function timingSafeEqualBytes(a, b) {
  */
 async function importServiceAccountPrivateKey(rawPem) {
   if (!rawPem || typeof rawPem !== 'string') {
-    throw new Error('GOOGLE_PRIVATE_KEY belum dikonfigurasi.');
+    throw new Error('GOOGLE_PRIVATE_KEY is not configured.');
   }
 
   let normalized = rawPem.trim();
@@ -264,7 +264,7 @@ async function importServiceAccountPrivateKey(rawPem) {
 
   if (!normalized.includes('BEGIN PRIVATE KEY')) {
     throw new Error(
-      'Format GOOGLE_PRIVATE_KEY tidak valid. Pastikan Anda menyalin seluruh blok "private_key" (PKCS#8 -----BEGIN PRIVATE KEY-----) dari file JSON Service Account.'
+      'Invalid GOOGLE_PRIVATE_KEY format. Ensure you copied the entire "private_key" block (PKCS#8 -----BEGIN PRIVATE KEY-----) from your Service Account JSON file.'
     );
   }
 
@@ -277,7 +277,7 @@ async function importServiceAccountPrivateKey(rawPem) {
   try {
     binaryString = atob(base64Body);
   } catch {
-    throw new Error('Gagal mendekode Base64 pada GOOGLE_PRIVATE_KEY.');
+    throw new Error('Failed to Base64-decode GOOGLE_PRIVATE_KEY.');
   }
 
   const derBytes = new Uint8Array(binaryString.length);
@@ -339,7 +339,7 @@ async function getGoogleAccessToken(env) {
       const errBody = await tokenRes.text();
       throw new HttpError(
         502,
-        `Gagal menukar GOOGLE_REFRESH_TOKEN menjadi Access Token (${tokenRes.status}): ${safeParseGoogleError(errBody)}`
+        `Failed to exchange GOOGLE_REFRESH_TOKEN for an Access Token (${tokenRes.status}): ${safeParseGoogleError(errBody)}`
       );
     }
 
@@ -360,7 +360,7 @@ async function getGoogleAccessToken(env) {
   if (!clientEmail || !privateKeyPem) {
     throw new HttpError(
       500,
-      'Konfigurasi kredensial Google belum lengkap: isi (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN) untuk My Drive pribadi, atau (GOOGLE_CLIENT_EMAIL, GOOGLE_PRIVATE_KEY) untuk Shared Drive.'
+      'Incomplete Google credentials: configure (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN) for personal My Drive, or (GOOGLE_CLIENT_EMAIL, GOOGLE_PRIVATE_KEY) for a Shared Drive.'
     );
   }
 
@@ -410,7 +410,7 @@ async function getGoogleAccessToken(env) {
     const errBody = await tokenRes.text();
     throw new HttpError(
       502,
-      `Gagal mendapatkan token OAuth2 Google (${tokenRes.status}): ${safeParseGoogleError(errBody)}`
+      `Failed to obtain Google OAuth2 token (${tokenRes.status}): ${safeParseGoogleError(errBody)}`
     );
   }
 
@@ -431,7 +431,7 @@ async function getGoogleAccessToken(env) {
 function getAdminHmacKey(env) {
   const adminPin = env.ADMIN_PIN ? String(env.ADMIN_PIN) : '';
   if (!adminPin) {
-    throw new HttpError(500, 'ADMIN_PIN belum dikonfigurasi pada Cloudflare Pages Environment Variables.');
+    throw new HttpError(500, 'ADMIN_PIN is not configured in Cloudflare Pages Environment Variables.');
   }
   const secretMaterial = `abyakta-editor-v1:${adminPin}:${env.GOOGLE_CLIENT_ID || env.GOOGLE_CLIENT_EMAIL || 'default'}`;
   return crypto.subtle.importKey(
@@ -479,7 +479,7 @@ async function requireEditorAuth(request, env) {
   const authHeader = request.headers.get('Authorization') || '';
   const match = authHeader.match(/^Bearer\s+([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/);
   if (!match) {
-    throw new HttpError(401, 'Akses ditolak: sesi Editor Mode tidak ditemukan. Silakan masukkan Admin PIN kembali.');
+    throw new HttpError(401, 'Access denied: Editor Mode session not found. Please enter the Admin PIN again.');
   }
 
   const [encodedPayload, encodedSig] = match[1].split('.');
@@ -489,19 +489,19 @@ async function requireEditorAuth(request, env) {
 
   const validSig = timingSafeEqualBytes(encoder.encode(encodedSig), encoder.encode(expectedSigStr));
   if (!validSig) {
-    throw new HttpError(401, 'Sesi Editor Mode tidak valid atau Admin PIN telah berubah. Silakan login ulang.');
+    throw new HttpError(401, 'Editor Mode session is invalid or Admin PIN has changed. Please sign in again.');
   }
 
   let payload;
   try {
     payload = JSON.parse(base64UrlDecodeToString(encodedPayload));
   } catch {
-    throw new HttpError(401, 'Format token sesi tidak valid.');
+    throw new HttpError(401, 'Invalid session token format.');
   }
 
   const nowSec = Math.floor(Date.now() / 1000);
   if (!payload.exp || payload.exp <= nowSec || payload.role !== 'editor') {
-    throw new HttpError(401, 'Sesi Editor Mode telah kedaluwarsa. Silakan masukkan Admin PIN kembali.');
+    throw new HttpError(401, 'Editor Mode session has expired. Please enter the Admin PIN again.');
   }
 
   return payload;
@@ -530,12 +530,12 @@ async function requirePushAuth(request, env) {
   }
 
   if (!expectedKey) {
-    throw new HttpError(500, 'ADMIN_PIN / MONITOR_PUSH_KEY belum dikonfigurasi pada Cloudflare Pages Secrets.');
+    throw new HttpError(500, 'ADMIN_PIN / MONITOR_PUSH_KEY is not configured in Cloudflare Pages Secrets.');
   }
 
   throw new HttpError(
     401,
-    'Autentikasi push ditolak: pastikan header X-Monitor-Key sesuai dengan ADMIN_PIN (atau MONITOR_PUSH_KEY).'
+    'Push authentication rejected: verify that X-Monitor-Key matches ADMIN_PIN (or MONITOR_PUSH_KEY).'
   );
 }
 
@@ -560,7 +560,7 @@ function getRootFolderId(env) {
   if (!rootId || !isValidDriveId(rootId)) {
     throw new HttpError(
       500,
-      'GOOGLE_ROOT_FOLDER_ID belum dikonfigurasi atau format Folder ID tidak valid di Cloudflare Pages.'
+      'GOOGLE_ROOT_FOLDER_ID is not configured or has an invalid Folder ID format in Cloudflare Pages.'
     );
   }
   return rootId;
@@ -606,7 +606,7 @@ async function handleListFiles(request, env) {
   const targetFolderId = !rawFolderId || rawFolderId === 'root' ? rootFolderId : rawFolderId;
 
   if (!isValidDriveId(targetFolderId)) {
-    throw new HttpError(400, 'Parameter folderId tidak valid.');
+    throw new HttpError(400, 'Invalid folderId parameter.');
   }
 
   const accessToken = await getGoogleAccessToken(env);
@@ -639,7 +639,7 @@ async function handleListFiles(request, env) {
     if (listRes.status === 404) {
       throw new HttpError(
         404,
-        'Folder tidak ditemukan atau belum dibagikan (Share) ke akun Google Drive repositori.'
+        'Folder not found or not shared with the repository Google Drive account.'
       );
     }
     throw new HttpError(
@@ -650,7 +650,7 @@ async function handleListFiles(request, env) {
 
   const listData = await listRes.json();
 
-  const collator = new Intl.Collator('id', { numeric: true, sensitivity: 'base' });
+  const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
   const rawFiles = Array.isArray(listData.files) ? listData.files : [];
 
   const items = rawFiles
@@ -701,7 +701,7 @@ async function handleListFiles(request, env) {
  */
 async function handleAuth(request, env) {
   if (!env.ADMIN_PIN) {
-    throw new HttpError(500, 'ADMIN_PIN belum diatur pada Environment Variables Cloudflare Pages.');
+    throw new HttpError(500, 'ADMIN_PIN is not configured in Cloudflare Pages Environment Variables.');
   }
 
   // Mitigasi Brute-Force: maksimal 8 percobaan login per 10 menit per IP
@@ -711,12 +711,12 @@ async function handleAuth(request, env) {
 
   const pin = typeof body?.pin === 'string' ? body.pin.trim() : '';
   if (!pin) {
-    throw new HttpError(400, 'PIN Admin wajib diisi.');
+    throw new HttpError(400, 'Admin PIN is required.');
   }
 
   const isMatch = await verifyPinConstantTime(pin, String(env.ADMIN_PIN).trim());
   if (!isMatch) {
-    throw new HttpError(401, 'PIN Admin yang Anda masukkan salah.');
+    throw new HttpError(401, 'Invalid Admin PIN.');
   }
 
   resetRateLimit(request, 'auth_pin');
@@ -737,7 +737,7 @@ async function handleUploadInit(request, env) {
 
   const body = await parseJsonBodyBounded(request, 32 * 1024);
 
-  const fileName = sanitizeSafeItemName(body?.fileName, 'Nama file');
+  const fileName = sanitizeSafeItemName(body?.fileName, 'File name');
   const mimeType =
     typeof body?.mimeType === 'string' && body.mimeType.trim()
       ? body.mimeType.trim().slice(0, 120)
@@ -748,10 +748,10 @@ async function handleUploadInit(request, env) {
   const targetFolderId = !rawFolderId || rawFolderId === 'root' ? rootFolderId : rawFolderId;
 
   if (!isValidDriveId(targetFolderId)) {
-    throw new HttpError(400, 'Target folderId tidak valid.');
+    throw new HttpError(400, 'Invalid target folderId.');
   }
   if (fileSize !== undefined && (!Number.isFinite(fileSize) || fileSize < 0)) {
-    throw new HttpError(400, 'Ukuran file (fileSize) tidak valid.');
+    throw new HttpError(400, 'Invalid file size (fileSize).');
   }
 
   const accessToken = await getGoogleAccessToken(env);
@@ -793,18 +793,18 @@ async function handleUploadInit(request, env) {
     if (initRes.status === 403 && parsedErr.toLowerCase().includes('storagequotaexceeded')) {
       throw new HttpError(
         403,
-        'Kuota penyimpanan Service Account penuh atau dibatasi oleh Google (storageQuotaExceeded). Pastikan folder target berada di Shared Drive atau akun memiliki kuota Drive yang memadai.'
+        'Storage quota exceeded (storageQuotaExceeded). Ensure the target folder is on a Shared Drive or that the Google Drive account has sufficient storage quota.'
       );
     }
     throw new HttpError(
       initRes.status,
-      `Gagal menginisiasi sesi Resumable Upload (${initRes.status}): ${parsedErr}`
+      `Failed to initiate Resumable Upload session (${initRes.status}): ${parsedErr}`
     );
   }
 
   const uploadUrl = initRes.headers.get('Location');
   if (!uploadUrl) {
-    throw new HttpError(502, 'Google Drive API tidak mengembalikan header Location untuk Resumable Upload.');
+    throw new HttpError(502, 'Google Drive API did not return a Location header for Resumable Upload.');
   }
 
   return jsonResponse({
@@ -823,7 +823,7 @@ async function handleCreateFolder(request, env) {
 
   const body = await parseJsonBodyBounded(request, 16 * 1024);
 
-  const name = sanitizeSafeItemName(body?.name, 'Nama folder');
+  const name = sanitizeSafeItemName(body?.name, 'Folder name');
   const rootFolderId = getRootFolderId(env);
   const rawParentId = typeof (body?.parentId ?? body?.folderId) === 'string'
     ? (body.parentId ?? body.folderId).trim()
@@ -831,7 +831,7 @@ async function handleCreateFolder(request, env) {
   const targetParentId = !rawParentId || rawParentId === 'root' ? rootFolderId : rawParentId;
 
   if (!isValidDriveId(targetParentId)) {
-    throw new HttpError(400, 'Parent folderId tidak valid.');
+    throw new HttpError(400, 'Invalid parent folderId.');
   }
 
   const accessToken = await getGoogleAccessToken(env);
@@ -859,7 +859,7 @@ async function handleCreateFolder(request, env) {
     const errText = await createRes.text();
     throw new HttpError(
       createRes.status,
-      `Gagal membuat folder baru (${createRes.status}): ${safeParseGoogleError(errText)}`
+      `Failed to create folder (${createRes.status}): ${safeParseGoogleError(errText)}`
     );
   }
 
@@ -902,12 +902,12 @@ async function handleDeleteItem(request, env, routeId = null) {
   }
 
   if (!targetId || !isValidDriveId(targetId)) {
-    throw new HttpError(400, 'ID file atau folder yang akan dihapus tidak valid.');
+    throw new HttpError(400, 'Invalid file or folder ID.');
   }
 
   const rootFolderId = getRootFolderId(env);
   if (targetId === rootFolderId) {
-    throw new HttpError(400, 'Root folder utama repositori tidak boleh dihapus.');
+    throw new HttpError(400, 'The primary repository root folder cannot be deleted.');
   }
 
   const accessToken = await getGoogleAccessToken(env);
@@ -936,10 +936,10 @@ async function handleDeleteItem(request, env, routeId = null) {
     if (trashRes.status === 403) {
       throw new HttpError(
         403,
-        `Izin ditolak oleh Google Drive: Service Account hanya dapat menghapus item yang diunggah melalui portal atau item di dalam Shared Drive (${parsedErr}).`
+        `Permission denied by Google Drive: the account can only delete items uploaded via this portal or inside a Shared Drive (${parsedErr}).`
       );
     }
-    throw new HttpError(trashRes.status, `Gagal menghapus item (${trashRes.status}): ${parsedErr}`);
+    throw new HttpError(trashRes.status, `Failed to delete item (${trashRes.status}): ${parsedErr}`);
   }
 
   return jsonResponse({
@@ -988,7 +988,7 @@ async function writeHiddenJsonToDrive(accessToken, rootFolderId, filename, paylo
       const errText = await patchRes.text();
       throw new HttpError(
         patchRes.status,
-        `Gagal memperbarui ${filename} di Cloud (${patchRes.status}): ${safeParseGoogleError(errText)}`
+        `Failed to update ${filename} in Cloud (${patchRes.status}): ${safeParseGoogleError(errText)}`
       );
     }
     return existing.id;
@@ -1024,7 +1024,7 @@ async function writeHiddenJsonToDrive(accessToken, rootFolderId, filename, paylo
     const errText = await createRes.text();
     throw new HttpError(
       createRes.status,
-      `Gagal membuat ${filename} di Cloud (${createRes.status}): ${safeParseGoogleError(errText)}`
+      `Failed to create ${filename} in Cloud (${createRes.status}): ${safeParseGoogleError(errText)}`
     );
   }
   const created = await createRes.json();
@@ -1040,7 +1040,7 @@ async function readHiddenJsonFromDrive(accessToken, rootFolderId, filename) {
     { headers: { Authorization: `Bearer ${accessToken}` } }
   );
   if (!dlRes.ok) {
-    throw new HttpError(502, `Gagal membaca ${filename} dari Cloud (${dlRes.status}).`);
+    throw new HttpError(502, `Failed to read ${filename} from Cloud (${dlRes.status}).`);
   }
   try {
     const data = await dlRes.json();
@@ -1064,7 +1064,7 @@ function sanitizeHistoryEntries(rawEntries) {
       domain,
       rootDomain: typeof e.rootDomain === 'string' ? e.rootDomain.slice(0, 253) : domain,
       label: typeof e.label === 'string' ? e.label.slice(0, 60) : '',
-      group: typeof e.group === 'string' ? e.group.slice(0, 32) : 'Umum',
+      group: typeof e.group === 'string' ? e.group.slice(0, 32) : 'General',
       timestamp: ts.toISOString(),
       overallStatus: ['online', 'warning', 'down'].includes(e.overallStatus) ? e.overallStatus : 'down',
       healthScore: Number.isFinite(Number(e.healthScore)) ? Math.max(0, Math.min(100, Math.round(Number(e.healthScore)))) : 0,
@@ -1147,12 +1147,12 @@ async function handleAppendMonitorHistory(request, env) {
   try {
     body = await request.json();
   } catch {
-    throw new HttpError(400, 'Body request harus berupa JSON.');
+    throw new HttpError(400, 'Request body must be valid JSON.');
   }
 
   const incoming = sanitizeHistoryEntries(body?.records);
   if (incoming.length === 0) {
-    throw new HttpError(400, 'Tidak ada data riwayat valid untuk disimpan.');
+    throw new HttpError(400, 'No valid history records to save.');
   }
 
   const rootFolderId = getRootFolderId(env);
@@ -1220,7 +1220,7 @@ function sanitizeDomainEntries(rawList) {
     clean.push({
       domain,
       label: typeof entry?.label === 'string' ? entry.label.trim().slice(0, 60) : '',
-      group: typeof entry?.group === 'string' ? entry.group.trim().slice(0, 32) : 'Umum',
+      group: typeof entry?.group === 'string' ? entry.group.trim().slice(0, 32) : 'General',
       notes: typeof entry?.notes === 'string' ? entry.notes.trim().slice(0, 200) : '',
       addedAt: typeof entry?.addedAt === 'string' ? entry.addedAt : new Date().toISOString(),
     });
@@ -1254,7 +1254,7 @@ async function handleGetMonitorDomains(env) {
   );
 
   if (!dlRes.ok) {
-    throw new HttpError(502, `Gagal membaca konfigurasi monitoring domain (${dlRes.status}).`);
+    throw new HttpError(502, `Failed to read domain monitoring config (${dlRes.status}).`);
   }
 
   let parsed = { domains: [], updatedAt: fileMeta.modifiedTime || null };
@@ -1283,7 +1283,7 @@ async function handleSaveMonitorDomains(request, env) {
   try {
     body = await request.json();
   } catch {
-    throw new HttpError(400, 'Body request harus berupa JSON.');
+    throw new HttpError(400, 'Request body must be valid JSON.');
   }
 
   const cleanDomains = sanitizeDomainEntries(body?.domains);
@@ -1318,7 +1318,7 @@ async function handleSaveMonitorDomains(request, env) {
       const errText = await patchRes.text();
       throw new HttpError(
         patchRes.status,
-        `Gagal memperbarui daftar domain di Cloud (${patchRes.status}): ${safeParseGoogleError(errText)}`
+        `Failed to update domain list in Cloud (${patchRes.status}): ${safeParseGoogleError(errText)}`
       );
     }
   } else {
@@ -1353,7 +1353,7 @@ async function handleSaveMonitorDomains(request, env) {
       const errText = await createRes.text();
       throw new HttpError(
         createRes.status,
-        `Gagal menyimpan daftar domain baru ke Cloud (${createRes.status}): ${safeParseGoogleError(errText)}`
+        `Failed to save new domain list to Cloud (${createRes.status}): ${safeParseGoogleError(errText)}`
       );
     }
   }
@@ -1376,14 +1376,14 @@ async function handleInspectDomain(request) {
 
   const rawDomain = typeof body?.domain === 'string' ? body.domain.trim() : '';
   if (!rawDomain) {
-    throw new HttpError(400, 'Parameter domain wajib diisi.');
+    throw new HttpError(400, 'Domain parameter is required.');
   }
 
   try {
     const report = await inspectDomainFull(rawDomain);
     return jsonResponse({ ok: true, report });
   } catch (err) {
-    throw new HttpError(400, err?.message || 'Gagal menganalisis domain.');
+    throw new HttpError(400, err?.message || 'Failed to inspect domain.');
   }
 }
 
@@ -1662,12 +1662,12 @@ async function handlePushInfraTelemetry(request, env) {
   const body = await parseJsonBodyBounded(request, MAX_PUSH_BODY_BYTES);
 
   if (!body || typeof body !== 'object') {
-    throw new HttpError(400, 'Payload telemetri infrastruktur tidak boleh kosong.');
+    throw new HttpError(400, 'Infrastructure telemetry payload cannot be empty.');
   }
 
   const latestSnapshot = sanitizeInfraSnapshot(body, true);
   if (latestSnapshot.servers.length === 0 && !latestSnapshot.cctv) {
-    throw new HttpError(400, 'Payload wajib menyertakan minimal data `servers` atau `cctv`.');
+    throw new HttpError(400, 'Payload must include at least `servers` or `cctv` telemetry.');
   }
 
   // Versi ringkas untuk history time-series (tanpa daftar drives lengkap agar file Cloud tetap ringan)
@@ -1805,7 +1805,7 @@ async function handleSaveInfraSettings(request, env) {
   try {
     body = await request.json();
   } catch {
-    throw new HttpError(400, 'Body request settings harus berupa JSON.');
+    throw new HttpError(400, 'Settings request body must be valid JSON.');
   }
 
   const nextSettings = sanitizeInfraSettings(body?.settings ?? body);
@@ -2015,7 +2015,7 @@ export async function onRequest(context) {
     return jsonResponse(
       {
         ok: false,
-        error: `Endpoint tidak ditemukan: ${method} /api/${segments.join('/')}`,
+        error: `Endpoint not found: ${method} /api/${segments.join('/')}`,
       },
       404
     );
@@ -2031,7 +2031,7 @@ export async function onRequest(context) {
     return jsonResponse(
       {
         ok: false,
-        error: err?.message || 'Terjadi kesalahan internal pada server.',
+        error: err?.message || 'An internal server error occurred.',
       },
       500
     );

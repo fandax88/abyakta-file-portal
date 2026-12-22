@@ -44,7 +44,7 @@ export default function ToastContainer({ toasts, onDismiss }) {
               type="button"
               onClick={() => onDismiss(toast.id)}
               className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] transition hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500"
-              aria-label="Tutup notifikasi"
+              aria-label="Dismiss notification"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>

@@ -22,7 +22,7 @@ export function normalizeClientHostname(rawInput) {
 /**
  * Mem-parse input massal (multi-baris, mendukung format `domain.com` atau `domain.com | Label`).
  */
-export function parseBulkDomainInput(rawText, defaultGroup = 'Umum') {
+export function parseBulkDomainInput(rawText, defaultGroup = 'General') {
   const lines = String(rawText || '').split(/\r?\n/);
   const seen = new Set();
   const valid = [];
@@ -42,7 +42,7 @@ export function parseBulkDomainInput(rawText, defaultGroup = 'Umum') {
           valid.push({
             domain,
             label: (parts[1] || '').slice(0, 60),
-            group: (parts[2] || defaultGroup || 'Umum').slice(0, 32),
+            group: (parts[2] || defaultGroup || 'General').slice(0, 32),
             notes: '',
             addedAt: new Date().toISOString(),
           });
@@ -60,7 +60,7 @@ export function parseBulkDomainInput(rawText, defaultGroup = 'Umum') {
             valid.push({
               domain,
               label: '',
-              group: defaultGroup || 'Umum',
+              group: defaultGroup || 'General',
               notes: '',
               addedAt: new Date().toISOString(),
             });
@@ -166,7 +166,7 @@ export function createHistorySnapshot(entry, report) {
     domain: report.hostname,
     rootDomain: report.rootDomain || report.hostname,
     label: entry?.label || '',
-    group: entry?.group || 'Umum',
+    group: entry?.group || 'General',
     timestamp: ts,
     overallStatus: report.overallStatus || 'down',
     healthScore: report.healthScore ?? 0,
@@ -196,10 +196,10 @@ async function parseJsonOrThrow(res) {
   try {
     data = text ? JSON.parse(text) : {};
   } catch {
-    throw new Error(`Respons server tidak valid (HTTP ${res.status}).`);
+    throw new Error(`Invalid server response (HTTP ${res.status}).`);
   }
   if (!res.ok || data?.ok === false) {
-    const err = new Error(data?.error || `Permintaan gagal (HTTP ${res.status}).`);
+    const err = new Error(data?.error || `Request failed (HTTP ${res.status}).`);
     err.status = res.status;
     throw err;
   }
@@ -684,18 +684,18 @@ export function computeInfraAnalytics(filteredHistory, latestSnapshot, rawSettin
 
 export function exportInfraHistoryCsv(records, { fromDate, toDate, includeIp = false } = {}) {
   const headers = [
-    'Waktu Push',
-    'Sumber Agen',
-    'Jenis Event',
-    'Pesan Event',
-    'Server UP',
-    'Server DOWN',
+    'Push Timestamp',
+    'Agent Source',
+    'Event Type',
+    'Event Message',
+    'Nodes UP',
+    'Nodes DOWN',
     'Avg Ping (ms)',
-    'Status CCTV',
-    'Drive Aktif',
-    'Idle CCTV (Menit)',
+    'CCTV Status',
+    'Active Drive',
+    'CCTV Idle (min)',
     'Total Free Pool (GB)',
-    'Detail Server',
+    'Node Details',
   ];
 
   const rows = (records || []).map((rec) => {
@@ -760,24 +760,26 @@ function getLocalDateKey(isoString) {
 function formatShortDateLabel(dateKey) {
   const [y, m, d] = dateKey.split('-').map(Number);
   const dt = new Date(y, (m || 1) - 1, d || 1);
-  return new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short' }).format(dt);
+  return new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short' }).format(dt);
 }
 
 function formatTimePointLabel(isoString, multiDay) {
   const d = new Date(isoString);
   if (Number.isNaN(d.getTime())) return '';
   if (multiDay) {
-    return new Intl.DateTimeFormat('id-ID', {
+    return new Intl.DateTimeFormat('en-GB', {
       day: '2-digit',
       month: 'short',
       hour: '2-digit',
       minute: '2-digit',
+      hour12: false,
     }).format(d);
   }
-  return new Intl.DateTimeFormat('id-ID', {
+  return new Intl.DateTimeFormat('en-GB', {
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
+    hour12: false,
   }).format(d);
 }
 
@@ -991,9 +993,9 @@ export function computeAnalyticsBundle(filteredRecords, domains, reportsMap) {
 
   // 3. Status Distribution (Donut)
   const statusDistribution = [
-    { name: 'Online Optimal', key: 'online', value: onlineChecks, color: '#10b981' },
-    { name: 'Warning / Perlu Perhatian', key: 'warning', value: warningChecks, color: '#f59e0b' },
-    { name: 'Down / Gangguan', key: 'down', value: downChecks, color: '#ef4444' },
+    { name: 'Healthy (OK)', key: 'online', value: onlineChecks, color: '#a3e635' },
+    { name: 'Warning', key: 'warning', value: warningChecks, color: '#facc15' },
+    { name: 'Down / Critical', key: 'down', value: downChecks, color: '#f43f5e' },
   ].filter((x) => x.value > 0);
 
   // 4. Per-Domain Comparison
@@ -1039,7 +1041,7 @@ export function computeAnalyticsBundle(filteredRecords, domains, reportsMap) {
 
   const serviceQualityRadar = [
     { metric: 'Uptime SLA', score: slaUptimePct !== null ? Math.round(slaUptimePct) : 0 },
-    { metric: 'Kecepatan', score: latencyScore },
+    { metric: 'Speed', score: latencyScore },
     { metric: 'Security Hdr', score: avgSecurityScore },
     { metric: 'SSL Valid', score: sslScore },
     { metric: 'Email Auth', score: avgEmailScore },
@@ -1118,7 +1120,7 @@ export function exportMonitorReportCsv(domains, reportsMap) {
   const headers = [
     'Domain',
     'Label',
-    'Grup',
+    'Group',
     'Status',
     'Health Score',
     'HTTP Status',
@@ -1131,7 +1133,7 @@ export function exportMonitorReportCsv(domains, reportsMap) {
     'IPv4',
     'IPv6 Ready',
     'ISP / Org',
-    'Negara',
+    'Country',
     'DNS Provider',
     'Mail Provider',
     'SPF',
@@ -1139,11 +1141,11 @@ export function exportMonitorReportCsv(domains, reportsMap) {
     'DNSSEC',
     'SSL Issuer',
     'SSL Valid Until',
-    'SSL Sisa Hari',
+    'SSL Days Left',
     'Registrar',
-    'Domain Expired',
-    'Domain Sisa Hari',
-    'Terakhir Dicek',
+    'Domain Expires',
+    'Domain Days Left',
+    'Last Checked',
   ];
 
   const rows = domains.map((entry) => {
@@ -1152,25 +1154,25 @@ export function exportMonitorReportCsv(domains, reportsMap) {
     return [
       entry.domain,
       entry.label || '',
-      entry.group || 'Umum',
+      entry.group || 'General',
       r.overallStatus?.toUpperCase() || '',
       r.healthScore ?? '',
       r.http?.statusCode ?? '',
       r.http?.latencyMs ?? '',
-      r.http?.enforcesHttps ? 'Ya' : 'Tidak',
-      r.http?.fingerprint?.http3Supported ? 'Ya' : 'Tidak',
+      r.http?.enforcesHttps ? 'Yes' : 'No',
+      r.http?.fingerprint?.http3Supported ? 'Yes' : 'No',
       r.http?.fingerprint?.cdn || r.http?.fingerprint?.server || '',
       r.http?.securityHeaders?.grade || '',
       r.http?.securityHeaders?.score ?? '',
       r.dns?.a?.map((x) => x.value).join('; ') || '',
-      r.dns?.ipv6Ready ? 'Ya' : 'Tidak',
+      r.dns?.ipv6Ready ? 'Yes' : 'No',
       r.ipGeo?.org || r.ipGeo?.isp || '',
       r.ipGeo?.country || '',
       r.dns?.dnsProvider || '',
       r.dns?.mailProvider || '',
       r.dns?.emailSecurity?.spfStatus || '',
       r.dns?.emailSecurity?.dmarcPolicy || '',
-      r.rdap?.dnssecSigned || r.dns?.dnssecValid ? 'Aktif' : 'Nonaktif',
+      r.rdap?.dnssecSigned || r.dns?.dnssecValid ? 'Enabled' : 'Disabled',
       r.ssl?.issuer || '',
       r.ssl?.validUntil?.slice(0, 10) || '',
       r.ssl?.daysRemaining ?? '',
@@ -1191,10 +1193,10 @@ export function exportMonitorReportCsv(domains, reportsMap) {
 
 export function exportFilteredHistoryCsv(records, { fromDate, toDate, domainFilter }) {
   const headers = [
-    'Waktu Pengecekan',
+    'Check Timestamp',
     'Domain',
     'Label',
-    'Grup',
+    'Group',
     'Status',
     'Health Score',
     'HTTP Status',
@@ -1202,18 +1204,18 @@ export function exportFilteredHistoryCsv(records, { fromDate, toDate, domainFilt
     'Security Grade',
     'Security Score',
     'Email Score',
-    'SSL Sisa Hari',
-    'Domain Sisa Hari',
+    'SSL Days Left',
+    'Domain Days Left',
     'CDN / Server',
     'IPv4',
-    'Catatan Insiden',
+    'Incident Note',
   ];
 
   const rows = records.map((r) => [
     r.timestamp,
     r.domain,
     r.label || '',
-    r.group || 'Umum',
+    r.group || 'General',
     r.overallStatus?.toUpperCase() || '',
     r.healthScore ?? '',
     r.httpStatus ?? '',

@@ -32,7 +32,7 @@ export default function DeleteModal({ item, onClose, onConfirmDelete }) {
       await onConfirmDelete(item);
       onClose();
     } catch (err) {
-      setError(err.message || 'Gagal menghapus item.');
+      setError(err.message || 'Failed to delete item.');
     } finally {
       setIsDeleting(false);
     }
@@ -58,11 +58,11 @@ export default function DeleteModal({ item, onClose, onConfirmDelete }) {
                 <AlertTriangle className="h-5 w-5" aria-hidden="true" />
               </div>
               <div>
-                <h2 id="delete-modal-title" className="font-display text-base font-bold text-[var(--text-primary)]">
-                  Hapus {item.isFolder ? 'Direktori' : 'Berkas'}?
+                <h2 id="delete-modal-title" className="font-display text-base font-bold uppercase text-[var(--text-primary)]">
+                  Delete {item.isFolder ? 'Directory' : 'File'}?
                 </h2>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  Item akan dipindahkan ke Trash Google Drive
+                <p className="font-mono text-[11px] text-[var(--text-secondary)]">
+                  Item will be moved to Google Drive Trash
                 </p>
               </div>
             </div>
@@ -71,20 +71,20 @@ export default function DeleteModal({ item, onClose, onConfirmDelete }) {
               type="button"
               onClick={onClose}
               disabled={isDeleting}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-xl text-[var(--text-secondary)] transition hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500"
-              aria-label="Tutup dialog konfirmasi"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+              aria-label="Close confirmation dialog"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 
-          <div className="mt-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/65 p-3.5">
+          <div className="mt-4 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/65 p-3.5">
             <p className="font-mono text-xs font-semibold text-[var(--text-primary)] wrap-anywhere">
               {item.name}
             </p>
             {item.isFolder && (
               <p className="mt-1.5 text-xs text-amber-700 dark:text-amber-300">
-                Seluruh berkas dan subfolder di dalamnya juga tidak akan tampil lagi di portal.
+                All files and subfolders inside will no longer appear on the portal.
               </p>
             )}
           </div>
@@ -105,18 +105,18 @@ export default function DeleteModal({ item, onClose, onConfirmDelete }) {
               type="button"
               onClick={onClose}
               disabled={isDeleting}
-              className="h-10 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--border-strong)] focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500"
+              className="h-9 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 font-mono text-xs font-bold uppercase text-[var(--text-primary)]"
             >
-              Batal
+              Cancel
             </button>
             <button
               type="button"
               onClick={handleConfirm}
               disabled={isDeleting}
-              className="inline-flex h-10 items-center gap-2 rounded-xl bg-rose-600 px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-rose-700 disabled:opacity-55 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+              className="inline-flex h-9 items-center gap-2 rounded-md bg-rose-600 px-4 font-mono text-xs font-bold uppercase text-white hover:bg-rose-500 disabled:opacity-55"
             >
               {isDeleting && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
-              <span>Ya, Pindahkan ke Trash</span>
+              <span>Move to Trash</span>
             </button>
           </div>
         </div>

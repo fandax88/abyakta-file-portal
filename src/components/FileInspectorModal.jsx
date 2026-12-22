@@ -124,7 +124,7 @@ export default function FileInspectorModal({
             type="button"
             onClick={onClose}
             className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-[var(--text-secondary)] transition hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500"
-            aria-label="Tutup detail berkas"
+            aria-label="Close file details"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -134,7 +134,7 @@ export default function FileInspectorModal({
         <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 p-3">
             <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-              Ukuran Berkas
+              File Size
             </p>
             <p className="mt-1 font-mono text-sm font-semibold text-[var(--text-primary)] tabular-nums">
               {formatBytes(item.size)}
@@ -146,7 +146,7 @@ export default function FileInspectorModal({
 
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 p-3">
             <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-              Terakhir Dimodifikasi
+              Last Modified
             </p>
             <p className="mt-1 font-mono text-sm font-semibold text-[var(--text-primary)] tabular-nums">
               {formatModifiedDate(item.modifiedTime)}
@@ -163,7 +163,7 @@ export default function FileInspectorModal({
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" aria-hidden="true" />
-                <span>MD5 Checksum (Verifikasi Integritas)</span>
+                <span>MD5 Checksum (Integrity Verification)</span>
               </span>
               <button
                 type="button"
@@ -175,7 +175,7 @@ export default function FileInspectorModal({
                 ) : (
                   <Copy className="h-3 w-3" aria-hidden="true" />
                 )}
-                <span>{copiedField === 'md5' ? 'Tersalin' : 'Salin Hash'}</span>
+                <span>{copiedField === 'md5' ? 'Copied' : 'Copy Hash'}</span>
               </button>
             </div>
             <p className="mt-1.5 font-mono text-xs text-[var(--text-primary)] wrap-anywhere">
@@ -190,7 +190,7 @@ export default function FileInspectorModal({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                 <Terminal className="h-3.5 w-3.5 text-lab-500" aria-hidden="true" />
-                <span>Unduh Cepat via Terminal Lab</span>
+                <span>Quick Terminal Download</span>
               </span>
 
               <div className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5">
@@ -227,10 +227,10 @@ export default function FileInspectorModal({
               </code>
               <button
                 type="button"
-                onClick={() => triggerCopy('cli', cliSnippet, 'Perintah CLI')}
+                onClick={() => triggerCopy('cli', cliSnippet, 'CLI Command')}
                 className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] transition hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500"
-                title="Salin perintah terminal"
-                aria-label="Salin perintah terminal"
+                title="Copy terminal command"
+                aria-label="Copy terminal command"
               >
                 {copiedField === 'cli' ? (
                   <Check className="h-3.5 w-3.5 text-emerald-500" aria-hidden="true" />
@@ -255,7 +255,7 @@ export default function FileInspectorModal({
                 className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 text-xs font-semibold text-rose-600 transition hover:bg-rose-500/20 dark:text-rose-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Hapus</span>
+                <span>Delete</span>
               </button>
             )}
 
@@ -264,10 +264,10 @@ export default function FileInspectorModal({
                 href={safeWebViewLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 text-xs font-medium text-[var(--text-secondary)] transition hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500"
+                className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 text-xs font-medium text-[var(--text-secondary)] transition hover:text-[var(--text-primary)]"
               >
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Pratinjau Drive</span>
+                <span>Drive Preview</span>
               </a>
             )}
           </div>
@@ -275,10 +275,10 @@ export default function FileInspectorModal({
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => triggerCopy('link', directUrl, `Direct link ${item.name}`)}
-              className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500 ${
+              onClick={() => triggerCopy('link', directUrl, `Direct link for ${item.name}`)}
+              className={`inline-flex h-9 items-center gap-1.5 rounded-md border px-3.5 text-xs font-semibold transition ${
                 copiedField === 'link'
-                  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                  ? 'border-lime-500/40 bg-lime-500/15 text-lime-700 dark:text-lime-300'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--border-strong)]'
               }`}
             >
@@ -287,17 +287,17 @@ export default function FileInspectorModal({
               ) : (
                 <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
               )}
-              <span>{copiedField === 'link' ? 'Link Tersalin!' : 'Copy Direct Link'}</span>
+              <span>{copiedField === 'link' ? 'Link Copied!' : 'Copy Direct Link'}</span>
             </button>
 
             <a
               href={directUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-lab-600 px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-lab-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500"
+              className="inline-flex h-9 items-center gap-1.5 rounded-md border border-lab-500 bg-lab-500 px-4 font-mono text-xs font-bold uppercase text-zinc-950 shadow-brutal-sm transition hover:bg-lab-400"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Download Berkas</span>
+              <span>Download</span>
             </a>
           </div>
         </div>

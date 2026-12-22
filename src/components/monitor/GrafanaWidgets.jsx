@@ -330,7 +330,7 @@ export function GrafanaTimeBar({
           <div className="flex items-center gap-1 font-mono text-[11px]">
             <input
               type="date"
-              aria-label="Dari tanggal"
+              aria-label="Start date"
               value={fromDate}
               onChange={(e) => onChangeFrom(e.target.value)}
               className="h-7 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 font-mono text-[11px] text-[var(--text-primary)] focus:border-lab-500 focus:outline-none"
@@ -338,7 +338,7 @@ export function GrafanaTimeBar({
             <span className="text-[var(--text-secondary)]">→</span>
             <input
               type="date"
-              aria-label="Sampai tanggal"
+              aria-label="End date"
               value={toDate}
               onChange={(e) => onChangeTo(e.target.value)}
               className="h-7 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 font-mono text-[11px] text-[var(--text-primary)] focus:border-lab-500 focus:outline-none"
