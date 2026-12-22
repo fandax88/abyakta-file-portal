@@ -12,6 +12,7 @@ import {
   HardDrive,
   FolderOpen,
   Radar,
+  Server,
 } from 'lucide-react';
 
 export default function Header({
@@ -98,10 +99,10 @@ export default function Header({
                 </div>
               </button>
 
-              {/* Segmented Portal Navigation: File Repository (/) vs Domain Monitoring (/monitoring) */}
+              {/* Segmented Portal Navigation: Repository (/) | Monitor Domain (/monitoring) | Monitor Server (/monitoring-server) */}
               <nav
                 aria-label="Navigasi utama portal"
-                className="inline-flex h-10 items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1"
+                className="inline-flex flex-wrap items-center gap-0.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1"
               >
                 <a
                   href="/"
@@ -109,9 +110,9 @@ export default function Header({
                     e.preventDefault();
                     onSectionChange('files');
                   }}
-                  aria-current={isFilesView ? 'page' : undefined}
+                  aria-current={activeSection === 'files' ? 'page' : undefined}
                   className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500 sm:px-3 ${
-                    isFilesView
+                    activeSection === 'files'
                       ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
@@ -125,15 +126,31 @@ export default function Header({
                     e.preventDefault();
                     onSectionChange('monitoring');
                   }}
-                  aria-current={!isFilesView ? 'page' : undefined}
+                  aria-current={activeSection === 'monitoring' ? 'page' : undefined}
                   className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500 sm:px-3 ${
-                    !isFilesView
+                    activeSection === 'monitoring'
                       ? 'bg-lab-600 text-white shadow-sm'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   <Radar className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Monitoring</span>
+                  <span>Monitor Domain</span>
+                </a>
+                <a
+                  href="/monitoring-server"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onSectionChange('server');
+                  }}
+                  aria-current={activeSection === 'server' ? 'page' : undefined}
+                  className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500 sm:px-3 ${
+                    activeSection === 'server'
+                      ? 'bg-lab-600 text-white shadow-sm'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  <Server className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Monitor Server</span>
                 </a>
               </nav>
             </div>

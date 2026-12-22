@@ -14,6 +14,26 @@ import ToastContainer from './components/ToastContainer.jsx';
 const DomainMonitorPortal = React.lazy(() =>
   import('./components/monitor/DomainMonitorPortal.jsx')
 );
+const ServerMonitorPortal = React.lazy(() =>
+  import('./components/monitor/ServerMonitorPortal.jsx')
+);
+
+function resolveSectionFromLocation() {
+  const path = window.location.pathname.toLowerCase();
+  const params = new URLSearchParams(window.location.search);
+  if (
+    path.startsWith('/monitoring-server') ||
+    path.startsWith('/server') ||
+    params.get('tab') === 'server' ||
+    (path.startsWith('/monitoring') && params.get('view') === 'infra')
+  ) {
+    return 'server';
+  }
+  if (path.startsWith('/monitoring') || params.get('tab') === 'monitoring') {
+    return 'monitoring';
+  }
+  return 'files';
+}
 import {
   fetchFolderContents,
   authenticateEditorPin,
@@ -31,14 +51,8 @@ import {
 } from './utils/fileHelpers.js';
 
 export default function App() {
-  // Navigasi Utama: '/' ('files') | '/monitoring' ('monitoring')
-  const [activeSection, setActiveSection] = useState(() => {
-    const path = window.location.pathname.toLowerCase();
-    const params = new URLSearchParams(window.location.search);
-    return path.startsWith('/monitoring') || params.get('tab') === 'monitoring'
-      ? 'monitoring'
-      : 'files';
-  });
+  // Navigasi Utama: '/' ('files') | '/monitoring' ('monitoring') | '/monitoring-server' ('server')
+  const [activeSection, setActiveSection] = useState(() => resolveSectionFromLocation());
 
   // Preferensi Tema (Dark / Light) & Mode Tampilan (List / Grid)
   const [isDark, setIsDark] = useState(() =>
@@ -159,6 +173,8 @@ export default function App() {
     setActiveSection(section);
     if (section === 'monitoring') {
       window.history.pushState({}, '', '/monitoring');
+    } else if (section === 'server') {
+      window.history.pushState({}, '', '/monitoring-server');
     } else {
       const folderId = currentFolder?.id;
       const targetUrl = folderId && folderId !== 'root' ? `/?folder=${encodeURIComponent(folderId)}` : '/';
@@ -168,10 +184,8 @@ export default function App() {
 
   useEffect(() => {
     const handlePopState = () => {
-      const path = window.location.pathname.toLowerCase();
       const params = new URLSearchParams(window.location.search);
-      const isMon = path.startsWith('/monitoring') || params.get('tab') === 'monitoring';
-      setActiveSection(isMon ? 'monitoring' : 'files');
+      setActiveSection(resolveSectionFromLocation());
       const folderParam = params.get('folder') || 'root';
       setActiveCategory('all');
       if (folderParam === 'root') {
@@ -684,12 +698,35 @@ export default function App() {
               <div className="surface-card flex flex-col items-center justify-center rounded-2xl py-20 text-center">
                 <Loader2 className="h-7 w-7 animate-spin text-lab-500" aria-hidden="true" />
                 <p className="mt-3 text-xs font-medium text-[var(--text-secondary)]">
-                  Menyiapkan Domain Monitoring…
+                  Menyiapkan Monitoring Domain…
                 </p>
               </div>
             }
           >
             <DomainMonitorPortal
+              isEditor={isEditor}
+              editorToken={editorToken}
+              onOpenAuthModal={() => {
+                lastFocusedElementRef.current = document.activeElement;
+                setIsAuthModalOpen(true);
+              }}
+              onAuthExpired={handleAuthExpired}
+              onNotify={addToast}
+              onCopyText={handleCopyText}
+            />
+          </Suspense>
+        ) : activeSection === 'server' ? (
+          <Suspense
+            fallback={
+              <div className="surface-card flex flex-col items-center justify-center rounded-2xl py-20 text-center">
+                <Loader2 className="h-7 w-7 animate-spin text-lab-500" aria-hidden="true" />
+                <p className="mt-3 text-xs font-medium text-[var(--text-secondary)]">
+                  Menyiapkan Monitoring Server &amp; CCTV…
+                </p>
+              </div>
+            }
+          >
+            <ServerMonitorPortal
               isEditor={isEditor}
               editorToken={editorToken}
               onOpenAuthModal={() => {
