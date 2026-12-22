@@ -394,12 +394,31 @@ export function filterAndSortInfraHistory(
   });
 }
 
+export function mergeInfraRecordsWithIncidents(history = [], incidents = []) {
+  const map = new Map();
+  for (const item of history || []) {
+    if (item?.id) map.set(item.id, item);
+  }
+  for (const item of incidents || []) {
+    if (item?.id && !map.has(item.id)) map.set(item.id, item);
+  }
+  return Array.from(map.values()).sort(
+    (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+  );
+}
+
 /**
  * Menghitung KPI SLA, daftar server, seri grafik ping latency per server,
  * dan ketersediaan harian untuk Infrastruktur & CCTV D-ViewCam.
+ * Menggabungkan Tier 1 (Raw 5m) + Tier 2 (2-Year Daily Rollups) tanpa double-counting.
  * Menghormati pengaturan Hide Server, Maintenance Mode, dan Hide Drive Offline.
  */
-export function computeInfraAnalytics(filteredHistory, latestSnapshot, rawSettings = null) {
+export function computeInfraAnalytics(
+  filteredHistory,
+  latestSnapshot,
+  rawSettings = null,
+  { dailyRollups = [], fromDate = '', toDate = '', serverFilter = 'all' } = {}
+) {
   const settings = normalizeInfraSettings(rawSettings);
   const hiddenSrvSet = new Set(settings.hiddenServers);
   const maintSrvSet = new Set(settings.maintenanceServers);
@@ -407,6 +426,37 @@ export function computeInfraAnalytics(filteredHistory, latestSnapshot, rawSettin
   const autoHideOffline = settings.autoHideOfflineDrives;
 
   const history = Array.isArray(filteredHistory) ? filteredHistory : [];
+  const rollupsInRange = (Array.isArray(dailyRollups) ? dailyRollups : []).filter((r) => {
+    if (!r?.date) return false;
+    if (fromDate && r.date < fromDate) return false;
+    if (toDate && r.date > toDate) return false;
+    if (serverFilter && serverFilter !== 'all') {
+      return Boolean(r.servers && r.servers[serverFilter]);
+    }
+    return true;
+  });
+
+  // Count how many raw records exist per date so archived/partial days use complete daily rollups
+  const rawCountByDate = new Map();
+  for (const rec of history) {
+    const dk = getLocalDateKey(rec.timestamp);
+    if (dk) rawCountByDate.set(dk, (rawCountByDate.get(dk) || 0) + 1);
+  }
+
+  const rollupDateSet = new Set();
+  const activeRollups = [];
+  for (const r of rollupsInRange) {
+    const rawCnt = rawCountByDate.get(r.date) || 0;
+    const expectedSamples =
+      serverFilter && serverFilter !== 'all'
+        ? r.servers?.[serverFilter]?.checks || 0
+        : r.samples || 0;
+    if (expectedSamples > rawCnt) {
+      rollupDateSet.add(r.date);
+      activeRollups.push(r);
+    }
+  }
+
   const allServerNamesSet = new Set();
   for (const s of latestSnapshot?.servers || []) {
     if (s?.name) allServerNamesSet.add(s.name);
@@ -414,6 +464,11 @@ export function computeInfraAnalytics(filteredHistory, latestSnapshot, rawSettin
   for (const h of history) {
     for (const s of h?.servers || []) {
       if (s?.name) allServerNamesSet.add(s.name);
+    }
+  }
+  for (const r of activeRollups) {
+    for (const srvName of Object.keys(r.servers || {})) {
+      if (srvName) allServerNamesSet.add(srvName);
     }
   }
   const allServerNames = Array.from(allServerNamesSet);
@@ -425,7 +480,9 @@ export function computeInfraAnalytics(filteredHistory, latestSnapshot, rawSettin
   let cctvSamples = 0;
   let cctvRecordingSamples = 0;
   let incidentCount = 0;
-  const allLatencies = [];
+  let totalPushSamples = 0;
+  let totalLatencySum = 0;
+  let totalLatencyCount = 0;
 
   const perServerMap = new Map();
   const dailyMap = new Map();
@@ -453,7 +510,60 @@ export function computeInfraAnalytics(filteredHistory, latestSnapshot, rawSettin
     });
   }
 
+  // 1) Fold Tier 2 Daily Rollups for archived / partial boundary dates
+  for (const r of activeRollups) {
+    totalPushSamples += r.samples || 0;
+    incidentCount += r.incidents || 0;
+    cctvSamples += r.cctvChecks || 0;
+    cctvRecordingSamples += r.cctvRecording || 0;
+
+    const dayBucket = {
+      date: r.date,
+      shortDate: formatShortDateLabel(r.date),
+      serverChecks: 0,
+      serverUp: 0,
+      cctvChecks: r.cctvChecks || 0,
+      cctvRecording: r.cctvRecording || 0,
+      incidents: r.incidents || 0,
+      latencySum: 0,
+      latencyCount: 0,
+      isRollup: true,
+    };
+
+    for (const [srvName, st] of Object.entries(r.servers || {})) {
+      if (serverFilter && serverFilter !== 'all' && srvName !== serverFilter) continue;
+      const stat = perServerMap.get(srvName);
+      if (stat) {
+        stat.checks += st.checks || 0;
+        stat.up += st.up || 0;
+        stat.down += st.down || 0;
+        stat.latencySum += st.latencySum || 0;
+        stat.latencyCount += st.latencyCount || 0;
+        stat.maxLatency = Math.max(stat.maxLatency, st.maxLatencyMs || 0);
+      }
+
+      if (hiddenSrvSet.has(srvName) || maintSrvSet.has(srvName)) continue;
+
+      totalServerProbes += st.checks || 0;
+      totalServerUp += st.up || 0;
+      totalLatencySum += st.latencySum || 0;
+      totalLatencyCount += st.latencyCount || 0;
+
+      dayBucket.serverChecks += st.checks || 0;
+      dayBucket.serverUp += st.up || 0;
+      dayBucket.latencySum += st.latencySum || 0;
+      dayBucket.latencyCount += st.latencyCount || 0;
+    }
+
+    dailyMap.set(r.date, dayBucket);
+  }
+
+  // 2) Fold Tier 1 Raw History for recent full-resolution dates (skip dates already covered by rollups)
   for (const rec of history) {
+    const dateKey = getLocalDateKey(rec.timestamp);
+    if (dateKey && rollupDateSet.has(dateKey)) continue;
+
+    totalPushSamples += 1;
     const activeServersInRec = (rec.servers || []).filter((s) => !hiddenSrvSet.has(s.name));
     const activeDownCount = activeServersInRec.filter(
       (s) => s.status === 'DOWN' && !maintSrvSet.has(s.name)
@@ -470,7 +580,6 @@ export function computeInfraAnalytics(filteredHistory, latestSnapshot, rawSettin
       if (rec.cctv.status === 'RECORDING') cctvRecordingSamples += 1;
     }
 
-    const dateKey = getLocalDateKey(rec.timestamp);
     const dayBucket = dateKey
       ? dailyMap.get(dateKey) || {
           date: dateKey,
@@ -482,6 +591,7 @@ export function computeInfraAnalytics(filteredHistory, latestSnapshot, rawSettin
           incidents: 0,
           latencySum: 0,
           latencyCount: 0,
+          isRollup: false,
         }
       : null;
 
@@ -510,7 +620,8 @@ export function computeInfraAnalytics(filteredHistory, latestSnapshot, rawSettin
       totalServerProbes += 1;
       if (s.status === 'UP') totalServerUp += 1;
       if (s.latencyMs !== null && s.latencyMs !== undefined) {
-        allLatencies.push(s.latencyMs);
+        totalLatencySum += s.latencyMs;
+        totalLatencyCount += 1;
       }
 
       if (dayBucket) {
@@ -554,30 +665,66 @@ export function computeInfraAnalytics(filteredHistory, latestSnapshot, rawSettin
       cctvSlaPct: d.cctvChecks > 0 ? Number(((d.cctvRecording / d.cctvChecks) * 100).toFixed(1)) : 0,
       incidents: d.incidents,
       avgLatencyMs: d.latencyCount > 0 ? Number((d.latencySum / d.latencyCount).toFixed(1)) : 0,
+      isRollup: Boolean(d.isRollup),
     }));
 
-  // Seri kronologis Ping Latency per Server (hanya server yang tidak disembunyikan)
-  const chrono = [...history].sort(
-    (a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
-  );
+  // Chronological Ping Latency Series: archived rollup daily averages + recent high-res points
   const multiDay = dailyAvailabilitySeries.length > 1;
-  const step = chrono.length > 90 ? Math.ceil(chrono.length / 90) : 1;
-  const latencyTrendSeries = chrono
-    .filter((_, idx) => idx % step === 0 || idx === chrono.length - 1)
-    .map((rec) => {
+  const rollupTrendPoints = [...activeRollups]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((r) => {
+      const ts = `${r.date}T12:00:00+07:00`;
+      let latSum = 0;
+      let latCnt = 0;
       const point = {
-        label: formatTimePointLabel(rec.timestamp, multiDay),
-        timestamp: rec.timestamp,
-        avgLatencyMs: rec.avgLatencyMs,
-        serversUp: rec.serversUp,
-        serversDown: rec.serversDown,
+        label: `${formatShortDateLabel(r.date)} (avg)`,
+        timestamp: ts,
+        isRollup: true,
+        avgLatencyMs: null,
       };
-      for (const s of rec.servers || []) {
-        if (hiddenSrvSet.has(s.name)) continue;
-        point[s.name] = s.status === 'UP' ? s.latencyMs : null;
+      for (const [srvName, st] of Object.entries(r.servers || {})) {
+        if (hiddenSrvSet.has(srvName)) continue;
+        const avgSrv = st.latencyCount > 0 ? Number((st.latencySum / st.latencyCount).toFixed(1)) : null;
+        point[srvName] = avgSrv;
+        if (!maintSrvSet.has(srvName) && st.latencyCount > 0) {
+          latSum += st.latencySum;
+          latCnt += st.latencyCount;
+        }
       }
+      point.avgLatencyMs = latCnt > 0 ? Number((latSum / latCnt).toFixed(1)) : null;
       return point;
     });
+
+  const rawTrendRecords = history.filter((rec) => {
+    const dk = getLocalDateKey(rec.timestamp);
+    return !dk || !rollupDateSet.has(dk);
+  });
+  const chronoRaw = [...rawTrendRecords].sort(
+    (a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
+  );
+  const rawTrendPoints = chronoRaw.map((rec) => {
+    const point = {
+      label: formatTimePointLabel(rec.timestamp, multiDay),
+      timestamp: rec.timestamp,
+      avgLatencyMs: rec.avgLatencyMs,
+      serversUp: rec.serversUp,
+      serversDown: rec.serversDown,
+      isRollup: false,
+    };
+    for (const s of rec.servers || []) {
+      if (hiddenSrvSet.has(s.name)) continue;
+      point[s.name] = s.status === 'UP' ? s.latencyMs : null;
+    }
+    return point;
+  });
+
+  const combinedTrend = [...rollupTrendPoints, ...rawTrendPoints].sort(
+    (a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
+  );
+  const step = combinedTrend.length > 120 ? Math.ceil(combinedTrend.length / 120) : 1;
+  const latencyTrendSeries = combinedTrend.filter(
+    (_, idx) => idx % step === 0 || idx === combinedTrend.length - 1
+  );
 
   // Filter Drive CCTV: pisahkan drive tampil vs tersembunyi (manual atau autoHideOfflineDrives)
   const allDrives = (latestSnapshot?.cctv?.drives || []).map((d) => {
@@ -637,8 +784,8 @@ export function computeInfraAnalytics(filteredHistory, latestSnapshot, rawSettin
           : null;
 
   const avgPingMs =
-    allLatencies.length > 0
-      ? Number((allLatencies.reduce((a, b) => a + b, 0) / allLatencies.length).toFixed(1))
+    totalLatencyCount > 0
+      ? Number((totalLatencySum / totalLatencyCount).toFixed(1))
       : latestSnapshot?.avgLatencyMs ?? null;
 
   const visibleOnlineDrives = visibleDrives.filter((d) => d.online && d.freeGb !== null);
@@ -664,7 +811,8 @@ export function computeInfraAnalytics(filteredHistory, latestSnapshot, rawSettin
     latencyTrendSeries,
     driveChartData,
     summary: {
-      totalPushRecords: history.length,
+      totalPushRecords: totalPushSamples,
+      rollupDaysUsed: activeRollups.length,
       overallServerSlaPct,
       overallCctvSlaPct,
       avgPingMs,
@@ -745,7 +893,16 @@ export function getPresetDateRange(presetKey) {
   if (presetKey === 'all') return { from: '', to: '' };
   if (presetKey === 'today') return { from: to, to };
 
-  const days = presetKey === '7d' ? 6 : presetKey === '30d' ? 29 : 89;
+  const days =
+    presetKey === '7d'
+      ? 6
+      : presetKey === '30d'
+        ? 29
+        : presetKey === '90d'
+          ? 89
+          : presetKey === '1y'
+            ? 364
+            : 89;
   const start = new Date(now);
   start.setDate(start.getDate() - days);
   return { from: toLocalDateInputValue(start), to };
@@ -834,13 +991,23 @@ export function filterAndSortHistory(
 
 /**
  * Menghitung seluruh metrik SLA & dataset untuk 6 grafik interaktif POV Klien.
+ * Menggabungkan Tier 1 (Raw History) + Tier 2 (2-Year Daily Rollups) tanpa double-counting.
  */
-export function computeAnalyticsBundle(filteredRecords, domains, reportsMap) {
-  const totalChecks = filteredRecords.length;
+export function computeAnalyticsBundle(
+  filteredRecords,
+  domains,
+  reportsMap,
+  { dailyRollups = [], fromDate = '', toDate = '', domainFilter = 'all', statusFilter = 'all' } = {}
+) {
+  let totalChecks = 0;
   let onlineChecks = 0;
   let warningChecks = 0;
   let downChecks = 0;
   const latencies = [];
+  let latencySumTotal = 0;
+  let latencyCountTotal = 0;
+  let minLatencyAgg = null;
+  let maxLatencyAgg = null;
   let healthSum = 0;
   let secSum = 0;
   let emailSum = 0;
@@ -852,17 +1019,141 @@ export function computeAnalyticsBundle(filteredRecords, domains, reportsMap) {
   const dailyMap = new Map();
   const perDomainMap = new Map();
 
-  for (const r of filteredRecords) {
-    if (r.overallStatus === 'online') onlineChecks += 1;
-    else if (r.overallStatus === 'warning') warningChecks += 1;
-    else downChecks += 1;
+  // Count raw records per (date|domain) so archived/partial days seamlessly use complete daily rollups
+  const rawDateDomCount = new Map();
+  for (const r of filteredRecords || []) {
+    const dk = getLocalDateKey(r.timestamp);
+    if (!dk) continue;
+    const key = `${dk}|${r.domain}`;
+    rawDateDomCount.set(key, (rawDateDomCount.get(key) || 0) + 1);
+  }
 
+  const rollupDateDomKeys = new Set();
+  const rollupLatencyPoints = [];
+  let rollupDaysUsed = 0;
+
+  if (statusFilter === 'all' && Array.isArray(dailyRollups) && dailyRollups.length > 0) {
+    const rollupsInRange = dailyRollups.filter((day) => {
+      if (!day?.date) return false;
+      if (fromDate && day.date < fromDate) return false;
+      if (toDate && day.date > toDate) return false;
+      return true;
+    });
+
+    for (const day of rollupsInRange) {
+      let dayUsedRollup = false;
+      for (const [dom, st] of Object.entries(day.domains || {})) {
+        if (domainFilter && domainFilter !== 'all' && dom !== domainFilter) continue;
+        const key = `${day.date}|${dom}`;
+        const rawCnt = rawDateDomCount.get(key) || 0;
+        if ((st.total || 0) <= rawCnt) continue;
+
+        rollupDateDomKeys.add(key);
+        dayUsedRollup = true;
+
+        totalChecks += st.total || 0;
+        onlineChecks += st.online || 0;
+        warningChecks += st.warning || 0;
+        downChecks += st.down || 0;
+        healthSum += st.healthSum || 0;
+        secSum += st.secSum || 0;
+        emailSum += st.emailSum || 0;
+        httpsCount += st.httpsCount || 0;
+        sslMeasuredCount += st.sslMeasured || 0;
+        sslHealthyCount += st.sslHealthy || 0;
+
+        if ((st.latencyCount || 0) > 0) {
+          const avgDayLat = Math.round(st.latencySum / st.latencyCount);
+          latencySumTotal += st.latencySum;
+          latencyCountTotal += st.latencyCount;
+          latencies.push(avgDayLat);
+          const dayMin = st.minLatencyMs ?? avgDayLat;
+          const dayMax = st.maxLatencyMs ?? avgDayLat;
+          minLatencyAgg = minLatencyAgg === null ? dayMin : Math.min(minLatencyAgg, dayMin);
+          maxLatencyAgg = maxLatencyAgg === null ? dayMax : Math.max(maxLatencyAgg, dayMax);
+          rollupLatencyPoints.push({
+            label: `${formatShortDateLabel(day.date)} (avg)`,
+            timestamp: `${day.date}T12:00:00+07:00`,
+            domain: dom,
+            latencyMs: avgDayLat,
+            healthScore: st.total > 0 ? Math.round((st.healthSum || 0) / st.total) : 0,
+            httpStatus: (st.down || 0) > 0 ? 500 : 200,
+            status: (st.down || 0) > 0 ? 'down' : (st.warning || 0) > 0 ? 'warning' : 'online',
+            isRollup: true,
+          });
+        }
+
+        const bucket = dailyMap.get(day.date) || {
+          date: day.date,
+          shortDate: formatShortDateLabel(day.date),
+          online: 0,
+          warning: 0,
+          down: 0,
+          total: 0,
+          latencySum: 0,
+          latencyCount: 0,
+          maxLatency: 0,
+          healthSum: 0,
+        };
+        bucket.total += st.total || 0;
+        bucket.online += st.online || 0;
+        bucket.warning += st.warning || 0;
+        bucket.down += st.down || 0;
+        bucket.latencySum += st.latencySum || 0;
+        bucket.latencyCount += st.latencyCount || 0;
+        bucket.maxLatency = Math.max(bucket.maxLatency, st.maxLatencyMs || 0);
+        bucket.healthSum += st.healthSum || 0;
+        dailyMap.set(day.date, bucket);
+
+        const dStat = perDomainMap.get(dom) || {
+          domain: dom,
+          label: st.label || '',
+          checks: 0,
+          online: 0,
+          warning: 0,
+          down: 0,
+          latencySum: 0,
+          latencyCount: 0,
+          healthSum: 0,
+          secSum: 0,
+          lastTimestamp: `${day.date}T12:00:00+07:00`,
+          lastStatus: (st.down || 0) > 0 ? 'down' : (st.warning || 0) > 0 ? 'warning' : 'online',
+        };
+        dStat.checks += st.total || 0;
+        dStat.online += st.online || 0;
+        dStat.warning += st.warning || 0;
+        dStat.down += st.down || 0;
+        dStat.latencySum += st.latencySum || 0;
+        dStat.latencyCount += st.latencyCount || 0;
+        dStat.healthSum += st.healthSum || 0;
+        dStat.secSum += st.secSum || 0;
+        perDomainMap.set(dom, dStat);
+      }
+      if (dayUsedRollup) rollupDaysUsed += 1;
+    }
+  }
+
+  for (const r of filteredRecords) {
     if (r.overallStatus !== 'online') {
       incidents.push(r);
     }
 
+    const dateKey = getLocalDateKey(r.timestamp);
+    if (dateKey && rollupDateDomKeys.has(`${dateKey}|${r.domain}`)) {
+      continue;
+    }
+
+    totalChecks += 1;
+    if (r.overallStatus === 'online') onlineChecks += 1;
+    else if (r.overallStatus === 'warning') warningChecks += 1;
+    else downChecks += 1;
+
     if (r.latencyMs !== null && r.latencyMs !== undefined) {
       latencies.push(r.latencyMs);
+      latencySumTotal += r.latencyMs;
+      latencyCountTotal += 1;
+      minLatencyAgg = minLatencyAgg === null ? r.latencyMs : Math.min(minLatencyAgg, r.latencyMs);
+      maxLatencyAgg = maxLatencyAgg === null ? r.latencyMs : Math.max(maxLatencyAgg, r.latencyMs);
     }
     healthSum += Number(r.healthScore) || 0;
     secSum += Number(r.securityScore) || 0;
@@ -874,7 +1165,6 @@ export function computeAnalyticsBundle(filteredRecords, domains, reportsMap) {
     }
 
     // Agregasi harian
-    const dateKey = getLocalDateKey(r.timestamp);
     if (dateKey) {
       const bucket = dailyMap.get(dateKey) || {
         date: dateKey,
@@ -936,11 +1226,9 @@ export function computeAnalyticsBundle(filteredRecords, domains, reportsMap) {
   // Hitung Avg, Min, Max, P95 Latency
   latencies.sort((a, b) => a - b);
   const avgLatency =
-    latencies.length > 0
-      ? Math.round(latencies.reduce((acc, v) => acc + v, 0) / latencies.length)
-      : null;
-  const minLatency = latencies.length > 0 ? latencies[0] : null;
-  const maxLatency = latencies.length > 0 ? latencies[latencies.length - 1] : null;
+    latencyCountTotal > 0 ? Math.round(latencySumTotal / latencyCountTotal) : null;
+  const minLatency = minLatencyAgg;
+  const maxLatency = maxLatencyAgg;
   const p95Latency =
     latencies.length > 0
       ? latencies[Math.min(latencies.length - 1, Math.floor(latencies.length * 0.95))]
@@ -973,14 +1261,13 @@ export function computeAnalyticsBundle(filteredRecords, domains, reportsMap) {
       avgHealthScore: b.total > 0 ? Math.round(b.healthSum / b.total) : 0,
     }));
 
-  // 2. Chronological Latency Series (urut lama -> baru, downsample ringan bila > 90 titik)
-  const chrono = [...filteredRecords].sort(
-    (a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
-  );
+  // 2. Chronological Latency Series (archived daily rollups + recent high-res points)
   const multiDay = dailySlaSeries.length > 1;
-  const step = chrono.length > 90 ? Math.ceil(chrono.length / 90) : 1;
-  const latencySeries = chrono
-    .filter((_, idx) => idx % step === 0 || idx === chrono.length - 1)
+  const rawLatencyPoints = filteredRecords
+    .filter((r) => {
+      const dk = getLocalDateKey(r.timestamp);
+      return !dk || !rollupDateDomKeys.has(`${dk}|${r.domain}`);
+    })
     .map((r) => ({
       label: formatTimePointLabel(r.timestamp, multiDay),
       timestamp: r.timestamp,
@@ -989,7 +1276,16 @@ export function computeAnalyticsBundle(filteredRecords, domains, reportsMap) {
       healthScore: r.healthScore ?? 0,
       httpStatus: r.httpStatus,
       status: r.overallStatus,
+      isRollup: false,
     }));
+
+  const chrono = [...rollupLatencyPoints, ...rawLatencyPoints].sort(
+    (a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
+  );
+  const step = chrono.length > 120 ? Math.ceil(chrono.length / 120) : 1;
+  const latencySeries = chrono.filter(
+    (_, idx) => idx % step === 0 || idx === chrono.length - 1
+  );
 
   // 3. Status Distribution (Donut)
   const statusDistribution = [
@@ -1084,6 +1380,7 @@ export function computeAnalyticsBundle(filteredRecords, domains, reportsMap) {
       avgSecurityScore,
       avgEmailScore,
       incidentCount: incidents.length,
+      rollupDaysUsed,
     },
     incidents,
     dailySlaSeries,

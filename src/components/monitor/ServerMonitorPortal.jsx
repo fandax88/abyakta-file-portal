@@ -43,6 +43,7 @@ import {
   fetchCloudInfraTelemetry,
   filterAndSortInfraHistory,
   getPresetDateRange,
+  mergeInfraRecordsWithIncidents,
   normalizeInfraSettings,
   saveCloudInfraSettings,
 } from '../../utils/monitorApi.js';
@@ -221,19 +222,29 @@ export default function ServerMonitorPortal({
     onCopyText?.(url.toString(), 'Server & CCTV Client Report Link');
   };
 
+  const mergedInfraHistory = useMemo(
+    () => mergeInfraRecordsWithIncidents(infraData?.history || [], infraData?.incidents || []),
+    [infraData]
+  );
+
   const filteredHistory = useMemo(
     () =>
-      filterAndSortInfraHistory(infraData?.history || [], {
+      filterAndSortInfraHistory(mergedInfraHistory, {
         fromDate,
         toDate,
         sortBy: 'timestamp_desc',
       }),
-    [infraData, fromDate, toDate]
+    [mergedInfraHistory, fromDate, toDate]
   );
 
   const clientAnalytics = useMemo(
-    () => computeInfraAnalytics(filteredHistory, infraData?.latest || null, infraSettings),
-    [filteredHistory, infraData, infraSettings]
+    () =>
+      computeInfraAnalytics(filteredHistory, infraData?.latest || null, infraSettings, {
+        dailyRollups: infraData?.dailyRollups || [],
+        fromDate,
+        toDate,
+      }),
+    [filteredHistory, infraData, infraSettings, fromDate, toDate]
   );
 
   const periodLabel =

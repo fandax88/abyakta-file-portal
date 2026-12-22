@@ -309,6 +309,7 @@ export function GrafanaTimeBar({
               { key: '7d', label: '7D' },
               { key: '30d', label: '30D' },
               { key: '90d', label: '90D' },
+              { key: '1y', label: '1Y' },
               { key: 'all', label: 'ALL' },
             ].map((pr) => (
               <button

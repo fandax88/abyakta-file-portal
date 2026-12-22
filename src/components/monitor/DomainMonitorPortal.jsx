@@ -78,6 +78,8 @@ export default function DomainMonitorPortal({
   const [domains, setDomains] = useState(() => getCachedDomains());
   const [reports, setReports] = useState(() => getCachedReports());
   const [historyRecords, setHistoryRecords] = useState(() => getCachedHistory());
+  const [cloudDailyRollups, setCloudDailyRollups] = useState([]);
+  const [cloudStorageMeta, setCloudStorageMeta] = useState(null);
   const [cloudStatus, setCloudStatus] = useState('loading'); // 'loading' | 'synced' | 'local_only' | 'dirty'
   const [cloudUpdatedAt, setCloudUpdatedAt] = useState(null);
 
@@ -166,9 +168,19 @@ export default function DomainMonitorPortal({
         }
 
         if (histRes.status === 'fulfilled' && Array.isArray(histRes.value.records)) {
-          const merged = mergeHistoryRecords(getCachedHistory(), histRes.value.records);
+          const withIncidents = mergeHistoryRecords(
+            histRes.value.records,
+            Array.isArray(histRes.value.incidents) ? histRes.value.incidents : []
+          );
+          const merged = mergeHistoryRecords(getCachedHistory(), withIncidents);
           setHistoryRecords(merged);
           saveCachedHistory(merged);
+          if (Array.isArray(histRes.value.dailyRollups)) {
+            setCloudDailyRollups(histRes.value.dailyRollups);
+          }
+          if (histRes.value.storage) {
+            setCloudStorageMeta(histRes.value.storage);
+          }
         }
       }
     );
@@ -401,6 +413,8 @@ export default function DomainMonitorPortal({
 
   const handleClearHistory = async () => {
     setHistoryRecords([]);
+    setCloudDailyRollups([]);
+    setCloudStorageMeta(null);
     saveCachedHistory([]);
     if (isEditor && editorToken) {
       try {
@@ -660,6 +674,8 @@ export default function DomainMonitorPortal({
           domains={domains}
           reports={reports}
           historyRecords={historyRecords}
+          dailyRollups={cloudDailyRollups}
+          storageMeta={cloudStorageMeta}
           fromDate={fromDate}
           toDate={toDate}
           domainFilter={analyticsDomainFilter}

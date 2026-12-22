@@ -31,8 +31,13 @@ const HIDDEN_SYSTEM_FILENAMES = new Set([
   MONITOR_HISTORY_FILENAME,
   MONITOR_INFRA_FILENAME,
 ]);
-const MAX_CLOUD_HISTORY_RECORDS = 3000;
-const MAX_CLOUD_INFRA_HISTORY = 3000;
+const MAX_CLOUD_HISTORY_RECORDS = 2500;
+const MAX_CLOUD_DOMAIN_ROLLUP_DAYS = 730; // 2 years of daily domain rollups
+const MAX_CLOUD_DOMAIN_INCIDENTS = 500;
+const MAX_CLOUD_INFRA_HISTORY = 2500;
+const MAX_CLOUD_INFRA_ROLLUP_DAYS = 730; // 2 years of daily infra/CCTV rollups
+const MAX_CLOUD_INFRA_INCIDENTS = 600;
+const ROLLUP_TZ_OFFSET_MS = 7 * 60 * 60 * 1000; // Asia/Jakarta (UTC+7) daily bucket alignment
 const AGENT_STALE_THRESHOLD_MINUTES = 15;
 const MAX_JSON_BODY_BYTES = 512 * 1024; // 512 KB batas aman payload JSON
 const MAX_PUSH_BODY_BYTES = 256 * 1024; // 256 KB batas aman push webhook
@@ -1086,9 +1091,124 @@ function sanitizeHistoryEntries(rawEntries) {
   return clean;
 }
 
+function toRollupDateKey(isoTimestamp) {
+  const ts = new Date(isoTimestamp).getTime();
+  if (Number.isNaN(ts)) return null;
+  const shifted = new Date(ts + ROLLUP_TZ_OFFSET_MS);
+  const y = shifted.getUTCFullYear();
+  const m = String(shifted.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(shifted.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function sanitizeDomainRollups(rawRollups) {
+  if (!Array.isArray(rawRollups)) return [];
+  const byDate = new Map();
+  for (const item of rawRollups) {
+    const date = typeof item?.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.date) ? item.date : null;
+    if (!date) continue;
+    const rawDomains = item?.domains && typeof item.domains === 'object' ? item.domains : {};
+    const domains = {};
+    for (const [domKey, stat] of Object.entries(rawDomains)) {
+      const domain = normalizeHostname(domKey);
+      if (!domain || !stat || typeof stat !== 'object') continue;
+      const total = Math.max(0, Math.round(Number(stat.total) || 0));
+      if (total <= 0) continue;
+      domains[domain] = {
+        label: typeof stat.label === 'string' ? stat.label.slice(0, 60) : '',
+        total,
+        online: Math.max(0, Math.round(Number(stat.online) || 0)),
+        warning: Math.max(0, Math.round(Number(stat.warning) || 0)),
+        down: Math.max(0, Math.round(Number(stat.down) || 0)),
+        latencySum: Math.max(0, Math.round(Number(stat.latencySum) || 0)),
+        latencyCount: Math.max(0, Math.round(Number(stat.latencyCount) || 0)),
+        minLatencyMs: Number.isFinite(Number(stat.minLatencyMs)) ? Math.max(0, Math.round(Number(stat.minLatencyMs))) : null,
+        maxLatencyMs: Number.isFinite(Number(stat.maxLatencyMs)) ? Math.max(0, Math.round(Number(stat.maxLatencyMs))) : 0,
+        healthSum: Math.max(0, Math.round(Number(stat.healthSum) || 0)),
+        secSum: Math.max(0, Math.round(Number(stat.secSum) || 0)),
+        emailSum: Math.max(0, Math.round(Number(stat.emailSum) || 0)),
+        httpsCount: Math.max(0, Math.round(Number(stat.httpsCount) || 0)),
+        sslMeasured: Math.max(0, Math.round(Number(stat.sslMeasured) || 0)),
+        sslHealthy: Math.max(0, Math.round(Number(stat.sslHealthy) || 0)),
+      };
+    }
+    if (Object.keys(domains).length > 0) {
+      byDate.set(date, { date, domains });
+    }
+  }
+  return Array.from(byDate.values())
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(-MAX_CLOUD_DOMAIN_ROLLUP_DAYS);
+}
+
+function foldDomainRecordsIntoRollups(existingRollups, newRecords) {
+  const byDate = new Map();
+  for (const r of sanitizeDomainRollups(existingRollups)) {
+    byDate.set(r.date, {
+      date: r.date,
+      domains: Object.fromEntries(Object.entries(r.domains).map(([k, v]) => [k, { ...v }])),
+    });
+  }
+
+  for (const rec of newRecords || []) {
+    const dateKey = toRollupDateKey(rec.timestamp);
+    if (!dateKey || !rec.domain) continue;
+    let dayEntry = byDate.get(dateKey);
+    if (!dayEntry) {
+      dayEntry = { date: dateKey, domains: {} };
+      byDate.set(dateKey, dayEntry);
+    }
+    let st = dayEntry.domains[rec.domain];
+    if (!st) {
+      st = {
+        label: rec.label || '',
+        total: 0,
+        online: 0,
+        warning: 0,
+        down: 0,
+        latencySum: 0,
+        latencyCount: 0,
+        minLatencyMs: null,
+        maxLatencyMs: 0,
+        healthSum: 0,
+        secSum: 0,
+        emailSum: 0,
+        httpsCount: 0,
+        sslMeasured: 0,
+        sslHealthy: 0,
+      };
+      dayEntry.domains[rec.domain] = st;
+    }
+    if (rec.label) st.label = rec.label;
+    st.total += 1;
+    if (rec.overallStatus === 'online') st.online += 1;
+    else if (rec.overallStatus === 'warning') st.warning += 1;
+    else st.down += 1;
+    if (rec.latencyMs !== null && rec.latencyMs !== undefined && Number.isFinite(Number(rec.latencyMs))) {
+      const lat = Math.max(0, Math.round(Number(rec.latencyMs)));
+      st.latencySum += lat;
+      st.latencyCount += 1;
+      st.minLatencyMs = st.minLatencyMs === null ? lat : Math.min(st.minLatencyMs, lat);
+      st.maxLatencyMs = Math.max(st.maxLatencyMs, lat);
+    }
+    st.healthSum += Number(rec.healthScore) || 0;
+    st.secSum += Number(rec.securityScore) || 0;
+    st.emailSum += Number(rec.emailScore) || 0;
+    if (rec.httpsEnforced) st.httpsCount += 1;
+    if (rec.sslDaysRemaining !== null && rec.sslDaysRemaining !== undefined) {
+      st.sslMeasured += 1;
+      if (Number(rec.sslDaysRemaining) > 14) st.sslHealthy += 1;
+    }
+  }
+
+  return Array.from(byDate.values())
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(-MAX_CLOUD_DOMAIN_ROLLUP_DAYS);
+}
+
 /**
  * GET /api/monitor/history?from=YYYY-MM-DD&to=YYYY-MM-DD&domain=...&sort=desc|asc
- * Mengambil log riwayat pemantauan (time-series) untuk grafik & laporan klien.
+ * Mengambil log riwayat pemantauan (time-series) + 2-year daily rollups + incident archive.
  */
 async function handleGetMonitorHistory(request, env) {
   const url = new URL(request.url);
@@ -1105,22 +1225,46 @@ async function handleGetMonitorHistory(request, env) {
     MONITOR_HISTORY_FILENAME
   );
 
-  let records = sanitizeHistoryEntries(data?.records || []);
+  const allRecords = sanitizeHistoryEntries(data?.records || []);
+  const allRollups =
+    Array.isArray(data?.dailyRollups) && data.dailyRollups.length > 0
+      ? sanitizeDomainRollups(data.dailyRollups)
+      : foldDomainRecordsIntoRollups([], allRecords);
+  const allIncidents =
+    Array.isArray(data?.incidents) && data.incidents.length > 0
+      ? sanitizeHistoryEntries(data.incidents)
+      : allRecords.filter((r) => r.overallStatus !== 'online').slice(0, MAX_CLOUD_DOMAIN_INCIDENTS);
+
+  let records = allRecords;
+  let dailyRollups = allRollups;
+  let incidents = allIncidents;
 
   if (domainParam) {
     records = records.filter((r) => r.domain === domainParam);
+    incidents = incidents.filter((r) => r.domain === domainParam);
+    dailyRollups = dailyRollups
+      .map((day) =>
+        day.domains[domainParam]
+          ? { date: day.date, domains: { [domainParam]: day.domains[domainParam] } }
+          : null
+      )
+      .filter(Boolean);
   }
   if (fromParam) {
     const fromMs = new Date(`${fromParam}T00:00:00.000Z`).getTime();
     if (!Number.isNaN(fromMs)) {
       records = records.filter((r) => new Date(r.timestamp).getTime() >= fromMs);
+      incidents = incidents.filter((r) => new Date(r.timestamp).getTime() >= fromMs);
     }
+    dailyRollups = dailyRollups.filter((d) => d.date >= fromParam);
   }
   if (toParam) {
     const toMs = new Date(`${toParam}T23:59:59.999Z`).getTime();
     if (!Number.isNaN(toMs)) {
       records = records.filter((r) => new Date(r.timestamp).getTime() <= toMs);
+      incidents = incidents.filter((r) => new Date(r.timestamp).getTime() <= toMs);
     }
+    dailyRollups = dailyRollups.filter((d) => d.date <= toParam);
   }
 
   records.sort((a, b) => {
@@ -1133,22 +1277,29 @@ async function handleGetMonitorHistory(request, env) {
     total: records.length,
     updatedAt: data?.updatedAt || modifiedTime,
     records,
+    dailyRollups,
+    incidents,
+    storage: {
+      tier: 'hybrid_rollup_v2',
+      rawCount: allRecords.length,
+      rawCap: MAX_CLOUD_HISTORY_RECORDS,
+      rollupDays: allRollups.length,
+      rollupCapDays: MAX_CLOUD_DOMAIN_ROLLUP_DAYS,
+      incidentCount: allIncidents.length,
+      incidentCap: MAX_CLOUD_DOMAIN_INCIDENTS,
+      oldestRollupDate: allRollups[0]?.date || null,
+    },
   });
 }
 
 /**
  * POST /api/monitor/history (Protected by Admin PIN Bearer Token)
- * Menggabungkan & menyimpan snapshot riwayat pengecekan baru ke Cloud.
+ * Menggabungkan & menyimpan snapshot riwayat pengecekan baru ke Cloud (Tier 1 Raw + Tier 2 Daily Rollup + Tier 3 Incidents).
  */
 async function handleAppendMonitorHistory(request, env) {
   await requireEditorAuth(request, env);
 
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    throw new HttpError(400, 'Request body must be valid JSON.');
-  }
+  const body = await parseJsonBodyBounded(request, MAX_JSON_BODY_BYTES);
 
   const incoming = sanitizeHistoryEntries(body?.records);
   if (incoming.length === 0) {
@@ -1164,6 +1315,30 @@ async function handleAppendMonitorHistory(request, env) {
   );
 
   const existing = sanitizeHistoryEntries(data?.records || []);
+  const existingIds = new Set(existing.map((item) => item.id));
+  const trulyNew = incoming.filter((item) => !existingIds.has(item.id));
+
+  // Bootstrap Tier 2 rollups from existing v1 records if migrating
+  const baseRollups =
+    Array.isArray(data?.dailyRollups) && data.dailyRollups.length > 0
+      ? sanitizeDomainRollups(data.dailyRollups)
+      : foldDomainRecordsIntoRollups([], existing);
+  const nextRollups = foldDomainRecordsIntoRollups(baseRollups, trulyNew);
+
+  // Merge Tier 3 dedicated incident archive
+  const baseIncidents =
+    Array.isArray(data?.incidents) && data.incidents.length > 0
+      ? sanitizeHistoryEntries(data.incidents)
+      : existing.filter((r) => r.overallStatus !== 'online');
+  const incidentMap = new Map();
+  for (const inc of baseIncidents) incidentMap.set(inc.id, inc);
+  for (const item of trulyNew) {
+    if (item.overallStatus !== 'online') incidentMap.set(item.id, item);
+  }
+  const nextIncidents = Array.from(incidentMap.values())
+    .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+    .slice(0, MAX_CLOUD_DOMAIN_INCIDENTS);
+
   const mergedMap = new Map();
   for (const item of existing) mergedMap.set(item.id, item);
   for (const item of incoming) mergedMap.set(item.id, item);
@@ -1174,21 +1349,25 @@ async function handleAppendMonitorHistory(request, env) {
 
   const updatedAt = new Date().toISOString();
   await writeHiddenJsonToDrive(accessToken, rootFolderId, MONITOR_HISTORY_FILENAME, {
-    version: 1,
+    version: 2,
     updatedAt,
     records: merged,
+    dailyRollups: nextRollups,
+    incidents: nextIncidents,
   });
 
   return jsonResponse({
     ok: true,
     total: merged.length,
+    rollupDays: nextRollups.length,
+    incidentCount: nextIncidents.length,
     updatedAt,
   });
 }
 
 /**
  * DELETE /api/monitor/history (Protected by Admin PIN Bearer Token)
- * Menghapus log riwayat pemantauan di Cloud.
+ * Menghapus log riwayat pemantauan di Cloud (Tier 1 + Tier 2 + Tier 3).
  */
 async function handleClearMonitorHistory(request, env) {
   await requireEditorAuth(request, env);
@@ -1196,11 +1375,13 @@ async function handleClearMonitorHistory(request, env) {
   const accessToken = await getGoogleAccessToken(env);
   const updatedAt = new Date().toISOString();
   await writeHiddenJsonToDrive(accessToken, rootFolderId, MONITOR_HISTORY_FILENAME, {
-    version: 1,
+    version: 2,
     updatedAt,
     records: [],
+    dailyRollups: [],
+    incidents: [],
   });
-  return jsonResponse({ ok: true, total: 0, updatedAt });
+  return jsonResponse({ ok: true, total: 0, rollupDays: 0, incidentCount: 0, updatedAt });
 }
 
 async function findMonitorConfigFileId(accessToken, rootFolderId) {
@@ -1419,8 +1600,7 @@ function sanitizeInfraServers(rawServers) {
     const lat = s?.latencyMs !== null && s?.latencyMs !== undefined ? roundNum(s.latencyMs, 1) : null;
     clean.push({
       name,
-      ip: typeof s?.ip === 'string' && s.ip.trim() ? s.ip.trim().slice(0, 64) : null,
-      // Demi keamanan jaringan lokal, alamat IP/Host tidak disimpan maupun diekspos ke web
+      // Zero-IP policy: local/LAN IPs are never stored or exposed to the web
       ip: null,
       status,
       latencyMs: lat !== null && lat >= 0 ? lat : null,
@@ -1520,7 +1700,6 @@ function sanitizeInfraSnapshot(raw, includeDrives = true) {
     source: typeof raw?.source === 'string' && raw.source.trim() ? raw.source.trim().slice(0, 60) : 'Local Monitor Agent',
     timestamp: isoTs,
     eventType,
-    eventMessage: typeof raw?.eventMessage === 'string' && raw.eventMessage.trim() ? raw.eventMessage.trim().slice(0, 240) : null,
     eventMessage:
       typeof raw?.eventMessage === 'string' && raw.eventMessage.trim()
         ? redactIpAddressesInText(raw.eventMessage.trim().slice(0, 240))
@@ -1537,7 +1716,7 @@ function sanitizeInfraSnapshot(raw, includeDrives = true) {
 
 function redactIpAddressesInText(text) {
   if (typeof text !== 'string') return text;
-  return text.replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, '[IP tersembunyi]');
+  return text.replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, '[IP redacted]');
 }
 
 function normalizeDriveKey(drive) {
@@ -1650,10 +1829,187 @@ function maskInfraSnapshotForPublic(snapshot, settings = null) {
   };
 }
 
+function isInfraIncidentSnapshot(snapshot) {
+  if (!snapshot) return false;
+  return (
+    snapshot.eventType === 'server_down' ||
+    snapshot.eventType === 'server_recovery' ||
+    snapshot.eventType === 'cctv_stopped' ||
+    snapshot.eventType === 'cctv_recovery' ||
+    (snapshot.serversDown || 0) > 0 ||
+    snapshot.cctv?.status === 'STOPPED'
+  );
+}
+
+function sanitizeInfraDailyRollups(rawRollups) {
+  if (!Array.isArray(rawRollups)) return [];
+  const byDate = new Map();
+  for (const item of rawRollups) {
+    const date = typeof item?.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.date) ? item.date : null;
+    if (!date) continue;
+    const samples = Math.max(0, Math.round(Number(item.samples) || 0));
+    if (samples <= 0) continue;
+
+    const servers = {};
+    if (item.servers && typeof item.servers === 'object') {
+      for (const [srvNameRaw, stat] of Object.entries(item.servers)) {
+        const srvName = String(srvNameRaw || '').trim().slice(0, 80);
+        if (!srvName || !stat || typeof stat !== 'object') continue;
+        const checks = Math.max(0, Math.round(Number(stat.checks) || 0));
+        if (checks <= 0) continue;
+        servers[srvName] = {
+          checks,
+          up: Math.max(0, Math.round(Number(stat.up) || 0)),
+          down: Math.max(0, Math.round(Number(stat.down) || 0)),
+          latencySum: roundNum(Math.max(0, Number(stat.latencySum) || 0), 1) ?? 0,
+          latencyCount: Math.max(0, Math.round(Number(stat.latencyCount) || 0)),
+          minLatencyMs:
+            stat.minLatencyMs !== null && stat.minLatencyMs !== undefined
+              ? roundNum(Math.max(0, Number(stat.minLatencyMs)), 1)
+              : null,
+          maxLatencyMs: roundNum(Math.max(0, Number(stat.maxLatencyMs) || 0), 1) ?? 0,
+        };
+      }
+    }
+
+    byDate.set(date, {
+      date,
+      samples,
+      incidents: Math.max(0, Math.round(Number(item.incidents) || 0)),
+      cctvChecks: Math.max(0, Math.round(Number(item.cctvChecks) || 0)),
+      cctvRecording: Math.max(0, Math.round(Number(item.cctvRecording) || 0)),
+      cctvFreeGbSum: roundNum(Math.max(0, Number(item.cctvFreeGbSum) || 0), 1) ?? 0,
+      cctvFreeGbCount: Math.max(0, Math.round(Number(item.cctvFreeGbCount) || 0)),
+      cctvMinFreeGb:
+        item.cctvMinFreeGb !== null && item.cctvMinFreeGb !== undefined
+          ? roundNum(Math.max(0, Number(item.cctvMinFreeGb)), 1)
+          : null,
+      cctvTotalCapacityGb:
+        item.cctvTotalCapacityGb !== null && item.cctvTotalCapacityGb !== undefined
+          ? roundNum(Math.max(0, Number(item.cctvTotalCapacityGb)), 1)
+          : null,
+      servers,
+    });
+  }
+
+  return Array.from(byDate.values())
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(-MAX_CLOUD_INFRA_ROLLUP_DAYS);
+}
+
+function foldInfraSnapshotsIntoRollups(existingRollups, snapshots) {
+  const byDate = new Map();
+  for (const r of sanitizeInfraDailyRollups(existingRollups)) {
+    byDate.set(r.date, {
+      ...r,
+      servers: Object.fromEntries(Object.entries(r.servers).map(([k, v]) => [k, { ...v }])),
+    });
+  }
+
+  for (const snap of snapshots || []) {
+    const dateKey = toRollupDateKey(snap?.timestamp);
+    if (!dateKey) continue;
+
+    let day = byDate.get(dateKey);
+    if (!day) {
+      day = {
+        date: dateKey,
+        samples: 0,
+        incidents: 0,
+        cctvChecks: 0,
+        cctvRecording: 0,
+        cctvFreeGbSum: 0,
+        cctvFreeGbCount: 0,
+        cctvMinFreeGb: null,
+        cctvTotalCapacityGb: null,
+        servers: {},
+      };
+      byDate.set(dateKey, day);
+    }
+
+    day.samples += 1;
+    if (
+      snap.eventType === 'cctv_stopped' ||
+      (snap.serversDown || 0) > 0 ||
+      snap.cctv?.status === 'STOPPED'
+    ) {
+      day.incidents += 1;
+    }
+
+    if (snap.cctv?.status === 'RECORDING' || snap.cctv?.status === 'STOPPED') {
+      day.cctvChecks += 1;
+      if (snap.cctv.status === 'RECORDING') day.cctvRecording += 1;
+    }
+    if (snap.cctv?.totalFreeGb !== null && snap.cctv?.totalFreeGb !== undefined) {
+      const freeGb = Number(snap.cctv.totalFreeGb);
+      if (Number.isFinite(freeGb) && freeGb >= 0) {
+        day.cctvFreeGbSum = roundNum(day.cctvFreeGbSum + freeGb, 1) ?? day.cctvFreeGbSum;
+        day.cctvFreeGbCount += 1;
+        day.cctvMinFreeGb =
+          day.cctvMinFreeGb === null ? roundNum(freeGb, 1) : roundNum(Math.min(day.cctvMinFreeGb, freeGb), 1);
+      }
+    }
+    if (snap.cctv?.totalCapacityGb !== null && snap.cctv?.totalCapacityGb !== undefined) {
+      const cap = roundNum(snap.cctv.totalCapacityGb, 1);
+      if (cap !== null && cap > 0) day.cctvTotalCapacityGb = cap;
+    }
+
+    for (const s of snap.servers || []) {
+      if (!s?.name) continue;
+      let st = day.servers[s.name];
+      if (!st) {
+        st = {
+          checks: 0,
+          up: 0,
+          down: 0,
+          latencySum: 0,
+          latencyCount: 0,
+          minLatencyMs: null,
+          maxLatencyMs: 0,
+        };
+        day.servers[s.name] = st;
+      }
+      st.checks += 1;
+      if (s.status === 'UP') st.up += 1;
+      else st.down += 1;
+      if (s.latencyMs !== null && s.latencyMs !== undefined && Number.isFinite(Number(s.latencyMs))) {
+        const lat = roundNum(Math.max(0, Number(s.latencyMs)), 1);
+        if (lat !== null) {
+          st.latencySum = roundNum(st.latencySum + lat, 1) ?? st.latencySum;
+          st.latencyCount += 1;
+          st.minLatencyMs = st.minLatencyMs === null ? lat : Math.min(st.minLatencyMs, lat);
+          st.maxLatencyMs = Math.max(st.maxLatencyMs, lat);
+        }
+      }
+    }
+  }
+
+  return Array.from(byDate.values())
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(-MAX_CLOUD_INFRA_ROLLUP_DAYS);
+}
+
+function maskInfraDailyRollupForPublic(rollup, settings = null) {
+  if (!rollup || typeof rollup !== 'object') return null;
+  const hiddenSrvSet = new Set(settings?.hiddenServers || []);
+  const servers = {};
+  for (const [name, stat] of Object.entries(rollup.servers || {})) {
+    if (hiddenSrvSet.has(name)) continue;
+    servers[name] = stat;
+  }
+  return {
+    ...rollup,
+    servers,
+  };
+}
+
 /**
  * POST /api/monitor/push
  * Endpoint Push Webhook satu arah (Outbound HTTPS) dari agen lokal (Server CCTV / Router Monitor).
- * Tidak membutuhkan port forwarding di jaringan lokal.
+ * Tiered Storage v2:
+ *   Tier 1: Raw 5-min history (cap 2500)
+ *   Tier 2: Daily Rollup Archive (cap 730 days / 2 years)
+ *   Tier 3: Dedicated Incident Archive (cap 600 events)
  */
 async function handlePushInfraTelemetry(request, env) {
   enforceRateLimit(request, 'monitor_push', 60, 60 * 1000);
@@ -1691,25 +2047,55 @@ async function handlePushInfraTelemetry(request, env) {
   const accessToken = await getGoogleAccessToken(env);
   const { data } = await readHiddenJsonFromDrive(accessToken, rootFolderId, MONITOR_INFRA_FILENAME);
 
-  const existingHistory = Array.isArray(data?.history) ? data.history : [];
+  const existingHistory = Array.isArray(data?.history)
+    ? data.history.map((item) => sanitizeInfraSnapshot(item, false))
+    : [];
   const mergedMap = new Map();
   for (const item of existingHistory) {
     if (item?.id) mergedMap.set(item.id, item);
   }
+  const isNewEntry = !mergedMap.has(historyEntry.id);
   mergedMap.set(historyEntry.id, historyEntry);
 
   const mergedHistory = Array.from(mergedMap.values())
     .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
     .slice(0, MAX_CLOUD_INFRA_HISTORY);
 
+  // Tier 2: Bootstrap dailyRollups from existing v1 history if migrating, then fold new entry
+  const baseRollups =
+    Array.isArray(data?.dailyRollups) && data.dailyRollups.length > 0
+      ? sanitizeInfraDailyRollups(data.dailyRollups)
+      : foldInfraSnapshotsIntoRollups([], existingHistory);
+  const nextRollups = isNewEntry
+    ? foldInfraSnapshotsIntoRollups(baseRollups, [historyEntry])
+    : baseRollups;
+
+  // Tier 3: Dedicated Incident Archive (persists incidents for months/years)
+  const baseIncidents =
+    Array.isArray(data?.incidents) && data.incidents.length > 0
+      ? data.incidents.map((item) => sanitizeInfraSnapshot(item, false))
+      : existingHistory.filter(isInfraIncidentSnapshot);
+  const incidentMap = new Map();
+  for (const inc of baseIncidents) {
+    if (inc?.id) incidentMap.set(inc.id, inc);
+  }
+  if (isInfraIncidentSnapshot(historyEntry)) {
+    incidentMap.set(historyEntry.id, historyEntry);
+  }
+  const nextIncidents = Array.from(incidentMap.values())
+    .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+    .slice(0, MAX_CLOUD_INFRA_INCIDENTS);
+
   const existingSettings = sanitizeInfraSettings(data?.settings);
   const updatedAt = new Date().toISOString();
   await writeHiddenJsonToDrive(accessToken, rootFolderId, MONITOR_INFRA_FILENAME, {
-    version: 1,
+    version: 2,
     updatedAt,
     settings: existingSettings,
     latest: latestSnapshot,
     history: mergedHistory,
+    dailyRollups: nextRollups,
+    incidents: nextIncidents,
   });
 
   return jsonResponse({
@@ -1721,13 +2107,15 @@ async function handlePushInfraTelemetry(request, env) {
     serversDown: latestSnapshot.serversDown,
     cctvStatus: latestSnapshot.cctv?.status || null,
     totalHistory: mergedHistory.length,
+    rollupDays: nextRollups.length,
+    incidentCount: nextIncidents.length,
   });
 }
 
 /**
  * GET /api/monitor/infra?from=YYYY-MM-DD&to=YYYY-MM-DD&sort=desc|asc
- * Mengambil status live & riwayat telemetri infrastruktur (Router, Server Lokal, D-ViewCam Pool).
- * KEAMANAN: Secara otomatis menyembunyikan (masking) semua alamat IP di sisi server bila bukan Editor Mode.
+ * Mengambil status live, raw history, 2-year daily rollups, dan incident archive.
+ * KEAMANAN: Zero-IP & menyembunyikan hiddenServers/hiddenDrives bila bukan Editor Mode.
  */
 async function handleGetInfraTelemetry(request, env) {
   const url = new URL(request.url);
@@ -1746,21 +2134,37 @@ async function handleGetInfraTelemetry(request, env) {
 
   const settings = sanitizeInfraSettings(data?.settings);
   const rawLatest = data?.latest ? sanitizeInfraSnapshot(data.latest, true) : null;
-  let history = Array.isArray(data?.history)
+  const allHistory = Array.isArray(data?.history)
     ? data.history.map((item) => sanitizeInfraSnapshot(item, false))
     : [];
+  const allRollups =
+    Array.isArray(data?.dailyRollups) && data.dailyRollups.length > 0
+      ? sanitizeInfraDailyRollups(data.dailyRollups)
+      : foldInfraSnapshotsIntoRollups([], allHistory);
+  const allIncidents =
+    Array.isArray(data?.incidents) && data.incidents.length > 0
+      ? data.incidents.map((item) => sanitizeInfraSnapshot(item, false))
+      : allHistory.filter(isInfraIncidentSnapshot).slice(0, MAX_CLOUD_INFRA_INCIDENTS);
+
+  let history = allHistory;
+  let dailyRollups = allRollups;
+  let incidents = allIncidents;
 
   if (fromParam) {
     const fromMs = new Date(`${fromParam}T00:00:00.000Z`).getTime();
     if (!Number.isNaN(fromMs)) {
       history = history.filter((r) => new Date(r.timestamp).getTime() >= fromMs);
+      incidents = incidents.filter((r) => new Date(r.timestamp).getTime() >= fromMs);
     }
+    dailyRollups = dailyRollups.filter((d) => d.date >= fromParam);
   }
   if (toParam) {
     const toMs = new Date(`${toParam}T23:59:59.999Z`).getTime();
     if (!Number.isNaN(toMs)) {
       history = history.filter((r) => new Date(r.timestamp).getTime() <= toMs);
+      incidents = incidents.filter((r) => new Date(r.timestamp).getTime() <= toMs);
     }
+    dailyRollups = dailyRollups.filter((d) => d.date <= toParam);
   }
 
   history.sort((a, b) => {
@@ -1778,6 +2182,12 @@ async function handleGetInfraTelemetry(request, env) {
   const safeHistory = editorAuthed
     ? history
     : history.map((item) => maskInfraSnapshotForPublic(item, settings));
+  const safeRollups = editorAuthed
+    ? dailyRollups
+    : dailyRollups.map((item) => maskInfraDailyRollupForPublic(item, settings));
+  const safeIncidents = editorAuthed
+    ? incidents
+    : incidents.map((item) => maskInfraSnapshotForPublic(item, settings));
 
   return jsonResponse({
     ok: true,
@@ -1791,6 +2201,18 @@ async function handleGetInfraTelemetry(request, env) {
     latest: safeLatest,
     totalHistory: safeHistory.length,
     history: safeHistory,
+    dailyRollups: safeRollups,
+    incidents: safeIncidents,
+    storage: {
+      tier: 'hybrid_rollup_v2',
+      rawCount: allHistory.length,
+      rawCap: MAX_CLOUD_INFRA_HISTORY,
+      rollupDays: allRollups.length,
+      rollupCapDays: MAX_CLOUD_INFRA_ROLLUP_DAYS,
+      incidentCount: allIncidents.length,
+      incidentCap: MAX_CLOUD_INFRA_INCIDENTS,
+      oldestRollupDate: allRollups[0]?.date || null,
+    },
   });
 }
 
@@ -1801,12 +2223,7 @@ async function handleGetInfraTelemetry(request, env) {
 async function handleSaveInfraSettings(request, env) {
   await requireEditorAuth(request, env);
 
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    throw new HttpError(400, 'Settings request body must be valid JSON.');
-  }
+  const body = await parseJsonBodyBounded(request, 64 * 1024);
 
   const nextSettings = sanitizeInfraSettings(body?.settings ?? body);
   const rootFolderId = getRootFolderId(env);
@@ -1815,11 +2232,13 @@ async function handleSaveInfraSettings(request, env) {
 
   const updatedAt = new Date().toISOString();
   await writeHiddenJsonToDrive(accessToken, rootFolderId, MONITOR_INFRA_FILENAME, {
-    version: 1,
+    version: 2,
     updatedAt,
     settings: nextSettings,
     latest: data?.latest || null,
     history: Array.isArray(data?.history) ? data.history : [],
+    dailyRollups: Array.isArray(data?.dailyRollups) ? data.dailyRollups : [],
+    incidents: Array.isArray(data?.incidents) ? data.incidents : [],
   });
 
   return jsonResponse({
@@ -1841,13 +2260,15 @@ async function handleClearInfraTelemetry(request, env) {
   const existingSettings = sanitizeInfraSettings(data?.settings);
   const updatedAt = new Date().toISOString();
   await writeHiddenJsonToDrive(accessToken, rootFolderId, MONITOR_INFRA_FILENAME, {
-    version: 1,
+    version: 2,
     updatedAt,
     settings: existingSettings,
     latest: null,
     history: [],
+    dailyRollups: [],
+    incidents: [],
   });
-  return jsonResponse({ ok: true, totalHistory: 0, updatedAt });
+  return jsonResponse({ ok: true, totalHistory: 0, rollupDays: 0, incidentCount: 0, updatedAt });
 }
 
 /**

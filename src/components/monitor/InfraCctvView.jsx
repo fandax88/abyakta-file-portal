@@ -51,6 +51,7 @@ import {
   exportInfraHistoryCsv,
   filterAndSortInfraHistory,
   getPresetDateRange,
+  mergeInfraRecordsWithIncidents,
   normalizeInfraSettings,
 } from '../../utils/monitorApi.js';
 import { formatModifiedDate } from '../../utils/fileHelpers.js';
@@ -127,7 +128,12 @@ export default function InfraCctvView({
   );
 
   const latest = infraData?.latest || null;
-  const rawHistory = infraData?.history || [];
+  const rawHistory = useMemo(
+    () => mergeInfraRecordsWithIncidents(infraData?.history || [], infraData?.incidents || []),
+    [infraData]
+  );
+  const dailyRollups = infraData?.dailyRollups || [];
+  const storageMeta = infraData?.storage || null;
   const agentOnline = Boolean(infraData?.agentOnline);
   const staleMinutes = infraData?.staleMinutes ?? null;
   const lastPushAt = infraData?.lastPushAt || null;
@@ -145,8 +151,14 @@ export default function InfraCctvView({
   );
 
   const analytics = useMemo(
-    () => computeInfraAnalytics(filteredHistory, latest, settings),
-    [filteredHistory, latest, settings]
+    () =>
+      computeInfraAnalytics(filteredHistory, latest, settings, {
+        dailyRollups,
+        fromDate,
+        toDate,
+        serverFilter,
+      }),
+    [filteredHistory, latest, settings, dailyRollups, fromDate, toDate, serverFilter]
   );
 
   const {
@@ -347,6 +359,14 @@ export default function InfraCctvView({
                   <ShieldCheck className="h-3 w-3 text-lime-500" aria-hidden="true" />
                   ZERO-IP MODE
                 </span>
+                {storageMeta && (
+                  <span
+                    className="inline-flex items-center gap-1 rounded border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-cyan-700 dark:text-cyan-300"
+                    title={`Hybrid Tiered Storage: ${storageMeta.rawCount}/${storageMeta.rawCap} raw pushes • ${storageMeta.rollupDays}/${storageMeta.rollupCapDays} daily rollup days (2Y) • ${storageMeta.incidentCount} archived incidents`}
+                  >
+                    TIERED 2Y • {storageMeta.rollupDays}D ARCHIVE
+                  </span>
+                )}
               </div>
 
               <p className="mt-0.5 font-mono text-[11px] text-[var(--text-secondary)]">

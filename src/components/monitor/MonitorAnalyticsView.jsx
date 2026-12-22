@@ -55,6 +55,8 @@ export default function MonitorAnalyticsView({
   domains,
   reports,
   historyRecords,
+  dailyRollups = [],
+  storageMeta = null,
   fromDate,
   toDate,
   domainFilter,
@@ -87,8 +89,15 @@ export default function MonitorAnalyticsView({
   );
 
   const analytics = useMemo(
-    () => computeAnalyticsBundle(filteredRecords, domains, reports),
-    [filteredRecords, domains, reports]
+    () =>
+      computeAnalyticsBundle(filteredRecords, domains, reports, {
+        dailyRollups,
+        fromDate,
+        toDate,
+        domainFilter,
+        statusFilter,
+      }),
+    [filteredRecords, domains, reports, dailyRollups, fromDate, toDate, domainFilter, statusFilter]
   );
 
   const {
@@ -195,6 +204,7 @@ export default function MonitorAnalyticsView({
               <p className="mt-1 font-mono text-[11px] text-[var(--text-secondary)]">
                 RANGE: <strong className="text-[var(--text-primary)]">{periodLabel}</strong> • GENERATED:{' '}
                 {formatModifiedDate(new Date().toISOString())}
+                {storageMeta ? ` • TIERED 2Y (${storageMeta.rollupDays}D ARCHIVE)` : ''}
               </p>
             </div>
 
