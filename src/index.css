@@ -140,3 +140,46 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(148, 163, 184, 0.5);
 }
+
+/* Mode Cetak / Simpan PDF Laporan Klien (/monitoring?view=client) */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  :root,
+  .dark {
+    --bg-canvas: #ffffff !important;
+    --bg-surface: #ffffff !important;
+    --bg-elevated: #f8fafc !important;
+    --border-subtle: #e2e8f0 !important;
+    --border-strong: #cbd5e1 !important;
+    --text-primary: #0f172a !important;
+    --text-secondary: #475569 !important;
+    --shadow-surface: none !important;
+  }
+
+  body,
+  .bg-lab-atmosphere {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+  }
+
+  .surface-card {
+    box-shadow: none !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

@@ -16,11 +16,16 @@
  * - ADMIN_PIN
  */
 
+import { inspectDomainFull, normalizeHostname } from '../../shared/monitorEngine.js';
+
 const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const GOOGLE_DRIVE_API = 'https://www.googleapis.com/drive/v3';
 const GOOGLE_DRIVE_UPLOAD_API = 'https://www.googleapis.com/upload/drive/v3';
 const GOOGLE_DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive';
 const FOLDER_MIME_TYPE = 'application/vnd.google-apps.folder';
+const MONITOR_CONFIG_FILENAME = '_abyakta_domains_config.json';
+const MONITOR_HISTORY_FILENAME = '_abyakta_monitor_history.json';
+const MAX_CLOUD_HISTORY_RECORDS = 3000;
 const SESSION_TTL_SECONDS = 8 * 60 * 60; // 8 jam
 
 // Cache Access Token Google per isolate untuk menghemat latency OAuth2
@@ -465,6 +470,10 @@ async function handleListFiles(request, env) {
   const rawFiles = Array.isArray(listData.files) ? listData.files : [];
 
   const items = rawFiles
+    .filter(
+      (item) =>
+        item.name !== MONITOR_CONFIG_FILENAME && item.name !== MONITOR_HISTORY_FILENAME
+    )
     .map((item) => {
       const isFolder = item.mimeType === FOLDER_MIME_TYPE;
       const directLink = isFolder
@@ -766,6 +775,449 @@ async function handleDeleteItem(request, env, routeId = null) {
   });
 }
 
+/* ==========================================================================
+ * Handler Domain Monitoring (/api/monitor/domains & /api/monitor/inspect)
+ * ========================================================================== */
+
+async function findHiddenDriveFile(accessToken, rootFolderId, filename) {
+  const params = new URLSearchParams({
+    q: `'${rootFolderId}' in parents and name = '${filename}' and trashed = false`,
+    fields: 'files(id,name,modifiedTime)',
+    pageSize: '1',
+    supportsAllDrives: 'true',
+    includeItemsFromAllDrives: 'true',
+  });
+  const res = await fetch(`${GOOGLE_DRIVE_API}/files?${params.toString()}`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (!res.ok) return null;
+  const data = await res.json();
+  return data.files?.[0] || null;
+}
+
+async function writeHiddenJsonToDrive(accessToken, rootFolderId, filename, payloadObj) {
+  const payloadStr = JSON.stringify(payloadObj);
+  const existing = await findHiddenDriveFile(accessToken, rootFolderId, filename);
+
+  if (existing) {
+    const patchRes = await fetch(
+      `${GOOGLE_DRIVE_UPLOAD_API}/files/${encodeURIComponent(existing.id)}?uploadType=media&supportsAllDrives=true`,
+      {
+        method: 'PATCH',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json; charset=UTF-8',
+        },
+        body: payloadStr,
+      }
+    );
+    if (!patchRes.ok) {
+      const errText = await patchRes.text();
+      throw new HttpError(
+        patchRes.status,
+        `Gagal memperbarui ${filename} di Cloud (${patchRes.status}): ${safeParseGoogleError(errText)}`
+      );
+    }
+    return existing.id;
+  }
+
+  const boundary = `abyakta_json_${Date.now()}`;
+  const metadata = JSON.stringify({
+    name: filename,
+    mimeType: 'application/json',
+    parents: [rootFolderId],
+  });
+  const multipartBody =
+    `--${boundary}\r\n` +
+    `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+    `${metadata}\r\n` +
+    `--${boundary}\r\n` +
+    `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+    `${payloadStr}\r\n` +
+    `--${boundary}--`;
+
+  const createRes = await fetch(
+    `${GOOGLE_DRIVE_UPLOAD_API}/files?uploadType=multipart&supportsAllDrives=true&fields=id,name`,
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': `multipart/related; boundary=${boundary}`,
+      },
+      body: multipartBody,
+    }
+  );
+  if (!createRes.ok) {
+    const errText = await createRes.text();
+    throw new HttpError(
+      createRes.status,
+      `Gagal membuat ${filename} di Cloud (${createRes.status}): ${safeParseGoogleError(errText)}`
+    );
+  }
+  const created = await createRes.json();
+  return created.id;
+}
+
+async function readHiddenJsonFromDrive(accessToken, rootFolderId, filename) {
+  const fileMeta = await findHiddenDriveFile(accessToken, rootFolderId, filename);
+  if (!fileMeta) return { data: null, modifiedTime: null };
+
+  const dlRes = await fetch(
+    `${GOOGLE_DRIVE_API}/files/${encodeURIComponent(fileMeta.id)}?alt=media&supportsAllDrives=true`,
+    { headers: { Authorization: `Bearer ${accessToken}` } }
+  );
+  if (!dlRes.ok) {
+    throw new HttpError(502, `Gagal membaca ${filename} dari Cloud (${dlRes.status}).`);
+  }
+  try {
+    const data = await dlRes.json();
+    return { data, modifiedTime: fileMeta.modifiedTime || null };
+  } catch {
+    return { data: null, modifiedTime: fileMeta.modifiedTime || null };
+  }
+}
+
+function sanitizeHistoryEntries(rawEntries) {
+  if (!Array.isArray(rawEntries)) return [];
+  const clean = [];
+  for (const e of rawEntries) {
+    const domain = normalizeHostname(e?.domain);
+    if (!domain) continue;
+    const ts = e?.timestamp ? new Date(e.timestamp) : null;
+    if (!ts || Number.isNaN(ts.getTime())) continue;
+
+    clean.push({
+      id: typeof e.id === 'string' && e.id.trim() ? e.id.trim().slice(0, 80) : `chk-${ts.getTime()}-${domain}`,
+      domain,
+      rootDomain: typeof e.rootDomain === 'string' ? e.rootDomain.slice(0, 253) : domain,
+      label: typeof e.label === 'string' ? e.label.slice(0, 60) : '',
+      group: typeof e.group === 'string' ? e.group.slice(0, 32) : 'Umum',
+      timestamp: ts.toISOString(),
+      overallStatus: ['online', 'warning', 'down'].includes(e.overallStatus) ? e.overallStatus : 'down',
+      healthScore: Number.isFinite(Number(e.healthScore)) ? Math.max(0, Math.min(100, Math.round(Number(e.healthScore)))) : 0,
+      httpStatus: e.httpStatus !== null && e.httpStatus !== undefined ? Number(e.httpStatus) : null,
+      latencyMs: e.latencyMs !== null && e.latencyMs !== undefined ? Math.max(0, Math.round(Number(e.latencyMs))) : null,
+      httpsEnforced: Boolean(e.httpsEnforced),
+      http3: Boolean(e.http3),
+      securityScore: Number.isFinite(Number(e.securityScore)) ? Math.round(Number(e.securityScore)) : 0,
+      securityGrade: typeof e.securityGrade === 'string' ? e.securityGrade.slice(0, 4) : 'F',
+      emailScore: Number.isFinite(Number(e.emailScore)) ? Math.round(Number(e.emailScore)) : 0,
+      sslDaysRemaining: e.sslDaysRemaining !== null && e.sslDaysRemaining !== undefined ? Number(e.sslDaysRemaining) : null,
+      domainDaysRemaining: e.domainDaysRemaining !== null && e.domainDaysRemaining !== undefined ? Number(e.domainDaysRemaining) : null,
+      cdn: typeof e.cdn === 'string' ? e.cdn.slice(0, 40) : null,
+      ip: typeof e.ip === 'string' ? e.ip.slice(0, 45) : null,
+      alertsCount: Number.isFinite(Number(e.alertsCount)) ? Number(e.alertsCount) : 0,
+      incidentSummary: typeof e.incidentSummary === 'string' ? e.incidentSummary.slice(0, 180) : null,
+    });
+  }
+  return clean;
+}
+
+/**
+ * GET /api/monitor/history?from=YYYY-MM-DD&to=YYYY-MM-DD&domain=...&sort=desc|asc
+ * Mengambil log riwayat pemantauan (time-series) untuk grafik & laporan klien.
+ */
+async function handleGetMonitorHistory(request, env) {
+  const url = new URL(request.url);
+  const fromParam = url.searchParams.get('from')?.trim() || '';
+  const toParam = url.searchParams.get('to')?.trim() || '';
+  const domainParam = normalizeHostname(url.searchParams.get('domain') || '');
+  const sortDir = url.searchParams.get('sort') === 'asc' ? 'asc' : 'desc';
+
+  const rootFolderId = getRootFolderId(env);
+  const accessToken = await getGoogleAccessToken(env);
+  const { data, modifiedTime } = await readHiddenJsonFromDrive(
+    accessToken,
+    rootFolderId,
+    MONITOR_HISTORY_FILENAME
+  );
+
+  let records = sanitizeHistoryEntries(data?.records || []);
+
+  if (domainParam) {
+    records = records.filter((r) => r.domain === domainParam);
+  }
+  if (fromParam) {
+    const fromMs = new Date(`${fromParam}T00:00:00.000Z`).getTime();
+    if (!Number.isNaN(fromMs)) {
+      records = records.filter((r) => new Date(r.timestamp).getTime() >= fromMs);
+    }
+  }
+  if (toParam) {
+    const toMs = new Date(`${toParam}T23:59:59.999Z`).getTime();
+    if (!Number.isNaN(toMs)) {
+      records = records.filter((r) => new Date(r.timestamp).getTime() <= toMs);
+    }
+  }
+
+  records.sort((a, b) => {
+    const diff = new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime();
+    return sortDir === 'asc' ? diff : -diff;
+  });
+
+  return jsonResponse({
+    ok: true,
+    total: records.length,
+    updatedAt: data?.updatedAt || modifiedTime,
+    records,
+  });
+}
+
+/**
+ * POST /api/monitor/history (Protected by Admin PIN Bearer Token)
+ * Menggabungkan & menyimpan snapshot riwayat pengecekan baru ke Cloud.
+ */
+async function handleAppendMonitorHistory(request, env) {
+  await requireEditorAuth(request, env);
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    throw new HttpError(400, 'Body request harus berupa JSON.');
+  }
+
+  const incoming = sanitizeHistoryEntries(body?.records);
+  if (incoming.length === 0) {
+    throw new HttpError(400, 'Tidak ada data riwayat valid untuk disimpan.');
+  }
+
+  const rootFolderId = getRootFolderId(env);
+  const accessToken = await getGoogleAccessToken(env);
+  const { data } = await readHiddenJsonFromDrive(
+    accessToken,
+    rootFolderId,
+    MONITOR_HISTORY_FILENAME
+  );
+
+  const existing = sanitizeHistoryEntries(data?.records || []);
+  const mergedMap = new Map();
+  for (const item of existing) mergedMap.set(item.id, item);
+  for (const item of incoming) mergedMap.set(item.id, item);
+
+  const merged = Array.from(mergedMap.values())
+    .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+    .slice(0, MAX_CLOUD_HISTORY_RECORDS);
+
+  const updatedAt = new Date().toISOString();
+  await writeHiddenJsonToDrive(accessToken, rootFolderId, MONITOR_HISTORY_FILENAME, {
+    version: 1,
+    updatedAt,
+    records: merged,
+  });
+
+  return jsonResponse({
+    ok: true,
+    total: merged.length,
+    updatedAt,
+  });
+}
+
+/**
+ * DELETE /api/monitor/history (Protected by Admin PIN Bearer Token)
+ * Menghapus log riwayat pemantauan di Cloud.
+ */
+async function handleClearMonitorHistory(request, env) {
+  await requireEditorAuth(request, env);
+  const rootFolderId = getRootFolderId(env);
+  const accessToken = await getGoogleAccessToken(env);
+  const updatedAt = new Date().toISOString();
+  await writeHiddenJsonToDrive(accessToken, rootFolderId, MONITOR_HISTORY_FILENAME, {
+    version: 1,
+    updatedAt,
+    records: [],
+  });
+  return jsonResponse({ ok: true, total: 0, updatedAt });
+}
+
+async function findMonitorConfigFileId(accessToken, rootFolderId) {
+  return findHiddenDriveFile(accessToken, rootFolderId, MONITOR_CONFIG_FILENAME);
+}
+
+function sanitizeDomainEntries(rawList) {
+  if (!Array.isArray(rawList)) return [];
+  const seen = new Set();
+  const clean = [];
+
+  for (const entry of rawList) {
+    const rawHost = typeof entry === 'string' ? entry : entry?.domain;
+    const domain = normalizeHostname(rawHost);
+    if (!domain || seen.has(domain)) continue;
+    seen.add(domain);
+    clean.push({
+      domain,
+      label: typeof entry?.label === 'string' ? entry.label.trim().slice(0, 60) : '',
+      group: typeof entry?.group === 'string' ? entry.group.trim().slice(0, 32) : 'Umum',
+      notes: typeof entry?.notes === 'string' ? entry.notes.trim().slice(0, 200) : '',
+      addedAt: typeof entry?.addedAt === 'string' ? entry.addedAt : new Date().toISOString(),
+    });
+    if (clean.length >= 150) break;
+  }
+
+  return clean;
+}
+
+/**
+ * GET /api/monitor/domains
+ * Membaca daftar domain terpantau yang tersimpan di Cloud (Google Drive).
+ */
+async function handleGetMonitorDomains(env) {
+  const rootFolderId = getRootFolderId(env);
+  const accessToken = await getGoogleAccessToken(env);
+  const fileMeta = await findMonitorConfigFileId(accessToken, rootFolderId);
+
+  if (!fileMeta) {
+    return jsonResponse({
+      ok: true,
+      domains: [],
+      updatedAt: null,
+      source: 'cloud',
+    });
+  }
+
+  const dlRes = await fetch(
+    `${GOOGLE_DRIVE_API}/files/${encodeURIComponent(fileMeta.id)}?alt=media&supportsAllDrives=true`,
+    { headers: { Authorization: `Bearer ${accessToken}` } }
+  );
+
+  if (!dlRes.ok) {
+    throw new HttpError(502, `Gagal membaca konfigurasi monitoring domain (${dlRes.status}).`);
+  }
+
+  let parsed = { domains: [], updatedAt: fileMeta.modifiedTime || null };
+  try {
+    parsed = await dlRes.json();
+  } catch {
+    parsed = { domains: [], updatedAt: fileMeta.modifiedTime || null };
+  }
+
+  return jsonResponse({
+    ok: true,
+    domains: sanitizeDomainEntries(parsed.domains),
+    updatedAt: parsed.updatedAt || fileMeta.modifiedTime || null,
+    source: 'cloud',
+  });
+}
+
+/**
+ * PUT /api/monitor/domains (Protected by Admin PIN Bearer Token)
+ * Menyimpan/memperbarui daftar domain monitoring langsung ke Cloud tanpa menyentuh server.
+ */
+async function handleSaveMonitorDomains(request, env) {
+  await requireEditorAuth(request, env);
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    throw new HttpError(400, 'Body request harus berupa JSON.');
+  }
+
+  const cleanDomains = sanitizeDomainEntries(body?.domains);
+  const updatedAt = new Date().toISOString();
+  const payloadStr = JSON.stringify(
+    {
+      version: 1,
+      updatedAt,
+      domains: cleanDomains,
+    },
+    null,
+    2
+  );
+
+  const rootFolderId = getRootFolderId(env);
+  const accessToken = await getGoogleAccessToken(env);
+  const existing = await findMonitorConfigFileId(accessToken, rootFolderId);
+
+  if (existing) {
+    const patchRes = await fetch(
+      `${GOOGLE_DRIVE_UPLOAD_API}/files/${encodeURIComponent(existing.id)}?uploadType=media&supportsAllDrives=true`,
+      {
+        method: 'PATCH',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json; charset=UTF-8',
+        },
+        body: payloadStr,
+      }
+    );
+    if (!patchRes.ok) {
+      const errText = await patchRes.text();
+      throw new HttpError(
+        patchRes.status,
+        `Gagal memperbarui daftar domain di Cloud (${patchRes.status}): ${safeParseGoogleError(errText)}`
+      );
+    }
+  } else {
+    // Buat file baru menggunakan multipart upload Google Drive v3
+    const boundary = `abyakta_mon_${Date.now()}`;
+    const metadata = JSON.stringify({
+      name: MONITOR_CONFIG_FILENAME,
+      mimeType: 'application/json',
+      parents: [rootFolderId],
+    });
+    const multipartBody =
+      `--${boundary}\r\n` +
+      `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+      `${metadata}\r\n` +
+      `--${boundary}\r\n` +
+      `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+      `${payloadStr}\r\n` +
+      `--${boundary}--`;
+
+    const createRes = await fetch(
+      `${GOOGLE_DRIVE_UPLOAD_API}/files?uploadType=multipart&supportsAllDrives=true&fields=id,name`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': `multipart/related; boundary=${boundary}`,
+        },
+        body: multipartBody,
+      }
+    );
+    if (!createRes.ok) {
+      const errText = await createRes.text();
+      throw new HttpError(
+        createRes.status,
+        `Gagal menyimpan daftar domain baru ke Cloud (${createRes.status}): ${safeParseGoogleError(errText)}`
+      );
+    }
+  }
+
+  return jsonResponse({
+    ok: true,
+    domains: cleanDomains,
+    updatedAt,
+    source: 'cloud',
+  });
+}
+
+/**
+ * POST /api/monitor/inspect
+ * Mengumpulkan seluruh data live (HTTP, Security Headers, DNS, SPF/DMARC, SSL CT, RDAP, IP/ASN) untuk 1 domain.
+ */
+async function handleInspectDomain(request) {
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    throw new HttpError(400, 'Body request harus berupa JSON.');
+  }
+
+  const rawDomain = typeof body?.domain === 'string' ? body.domain.trim() : '';
+  if (!rawDomain) {
+    throw new HttpError(400, 'Parameter domain wajib diisi.');
+  }
+
+  try {
+    const report = await inspectDomainFull(rawDomain);
+    return jsonResponse({ ok: true, report });
+  } catch (err) {
+    throw new HttpError(400, err?.message || 'Gagal menganalisis domain.');
+  }
+}
+
 /**
  * GET /api/health
  * Memeriksa kesiapan variabel environment tanpa membocorkan nilai rahasia.
@@ -803,7 +1255,7 @@ export async function onRequest(context) {
       status: 204,
       headers: {
         'Access-Control-Allow-Origin': request.headers.get('Origin') || '*',
-        'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+        'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
         'Access-Control-Allow-Headers': 'Content-Type, Authorization',
         'Access-Control-Max-Age': '86400',
       },
@@ -850,6 +1302,36 @@ export async function onRequest(context) {
     // POST /api/folders
     if (segments.length === 1 && segments[0] === 'folders' && method === 'POST') {
       return await handleCreateFolder(request, env);
+    }
+
+    // GET /api/monitor/domains
+    if (segments.length === 2 && segments[0] === 'monitor' && segments[1] === 'domains' && method === 'GET') {
+      return await handleGetMonitorDomains(env);
+    }
+
+    // PUT /api/monitor/domains
+    if (segments.length === 2 && segments[0] === 'monitor' && segments[1] === 'domains' && method === 'PUT') {
+      return await handleSaveMonitorDomains(request, env);
+    }
+
+    // POST /api/monitor/inspect
+    if (segments.length === 2 && segments[0] === 'monitor' && segments[1] === 'inspect' && method === 'POST') {
+      return await handleInspectDomain(request);
+    }
+
+    // GET /api/monitor/history
+    if (segments.length === 2 && segments[0] === 'monitor' && segments[1] === 'history' && method === 'GET') {
+      return await handleGetMonitorHistory(request, env);
+    }
+
+    // POST /api/monitor/history
+    if (segments.length === 2 && segments[0] === 'monitor' && segments[1] === 'history' && method === 'POST') {
+      return await handleAppendMonitorHistory(request, env);
+    }
+
+    // DELETE /api/monitor/history
+    if (segments.length === 2 && segments[0] === 'monitor' && segments[1] === 'history' && method === 'DELETE') {
+      return await handleClearMonitorHistory(request, env);
     }
 
     return jsonResponse(

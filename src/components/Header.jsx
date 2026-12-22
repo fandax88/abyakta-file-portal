@@ -11,7 +11,7 @@ import {
   LogOut,
   HardDrive,
   FolderOpen,
-  GraduationCap,
+  Radar,
 } from 'lucide-react';
 
 export default function Header({
@@ -64,7 +64,7 @@ export default function Header({
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-3 py-3 lg:flex-row lg:items-center lg:justify-between">
-          {/* Row 1: Brand + Primary Portal Tabs + Mobile Utilities */}
+          {/* Row 1: Brand + Primary Portal Navigation + Mobile Utilities */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 sm:gap-4">
               <button
@@ -98,14 +98,17 @@ export default function Header({
                 </div>
               </button>
 
-              {/* Segmented Portal Navigation: File Repository vs Simulasi UAS */}
+              {/* Segmented Portal Navigation: File Repository (/) vs Domain Monitoring (/monitoring) */}
               <nav
                 aria-label="Navigasi utama portal"
                 className="inline-flex h-10 items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1"
               >
-                <button
-                  type="button"
-                  onClick={() => onSectionChange('files')}
+                <a
+                  href="/"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onSectionChange('files');
+                  }}
                   aria-current={isFilesView ? 'page' : undefined}
                   className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500 sm:px-3 ${
                     isFilesView
@@ -115,10 +118,13 @@ export default function Header({
                 >
                   <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Repository</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onSectionChange('uas')}
+                </a>
+                <a
+                  href="/monitoring"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onSectionChange('monitoring');
+                  }}
                   aria-current={!isFilesView ? 'page' : undefined}
                   className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500 sm:px-3 ${
                     !isFilesView
@@ -126,18 +132,9 @@ export default function Header({
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Simulasi UAS</span>
-                  <span
-                    className={`hidden rounded px-1.5 py-0.2 font-mono text-[10px] font-bold sm:inline-block ${
-                      !isFilesView
-                        ? 'bg-white/20 text-white'
-                        : 'bg-lab-500/15 text-lab-700 dark:text-lab-300'
-                    }`}
-                  >
-                    8
-                  </span>
-                </button>
+                  <Radar className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Monitoring</span>
+                </a>
               </nav>
             </div>
 
@@ -156,26 +153,25 @@ export default function Header({
                 )}
               </button>
 
-              {isFilesView &&
-                (isEditor ? (
-                  <button
-                    type="button"
-                    onClick={onExitEditor}
-                    className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3 text-xs font-semibold text-emerald-700 dark:text-emerald-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                  >
-                    <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Keluar</span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={onOpenAuthModal}
-                    className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-lab-600 px-3.5 text-xs font-semibold text-white shadow-sm transition hover:bg-lab-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500"
-                  >
-                    <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Editor</span>
-                  </button>
-                ))}
+              {isEditor ? (
+                <button
+                  type="button"
+                  onClick={onExitEditor}
+                  className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3 text-xs font-semibold text-emerald-700 dark:text-emerald-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                >
+                  <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Keluar</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onOpenAuthModal}
+                  className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-lab-600 px-3.5 text-xs font-semibold text-white shadow-sm transition hover:bg-lab-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500"
+                >
+                  <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Editor</span>
+                </button>
+              )}
             </div>
           </div>
 
@@ -276,35 +272,34 @@ export default function Header({
               )}
             </button>
 
-            {/* Tombol Editor Mode (Desktop, khusus Repository) */}
-            {isFilesView &&
-              (isEditor ? (
-                <div className="hidden items-center gap-1.5 lg:flex">
-                  <span className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                    <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                    <span>Editor Aktif</span>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={onExitEditor}
-                    className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--text-secondary)] transition hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
-                    title="Keluar dari sesi Editor Mode"
-                  >
-                    <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Keluar</span>
-                  </button>
-                </div>
-              ) : (
+            {/* Tombol Editor Mode (Tersedia di Repository & Monitoring untuk Cloud Sync!) */}
+            {isEditor ? (
+              <div className="hidden items-center gap-1.5 lg:flex">
+                <span className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                  <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                  <span>Editor Aktif</span>
+                </span>
                 <button
-                  ref={authTriggerRef}
                   type="button"
-                  onClick={onOpenAuthModal}
-                  className="hidden h-10 shrink-0 items-center gap-1.5 rounded-xl bg-lab-600 px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-lab-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950 lg:inline-flex"
+                  onClick={onExitEditor}
+                  className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--text-secondary)] transition hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                  title="Keluar dari sesi Editor Mode"
                 >
-                  <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Editor Mode</span>
+                  <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Keluar</span>
                 </button>
-              ))}
+              </div>
+            ) : (
+              <button
+                ref={authTriggerRef}
+                type="button"
+                onClick={onOpenAuthModal}
+                className="hidden h-10 shrink-0 items-center gap-1.5 rounded-xl bg-lab-600 px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-lab-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-lab-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950 lg:inline-flex"
+              >
+                <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Editor Mode</span>
+              </button>
+            )}
           </div>
         </div>
       </div>

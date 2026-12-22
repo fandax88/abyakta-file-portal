@@ -11,7 +11,9 @@ import CreateFolderModal from './components/CreateFolderModal.jsx';
 import DeleteModal from './components/DeleteModal.jsx';
 import ToastContainer from './components/ToastContainer.jsx';
 
-const QuizPortal = React.lazy(() => import('./components/quiz/QuizPortal.jsx'));
+const DomainMonitorPortal = React.lazy(() =>
+  import('./components/monitor/DomainMonitorPortal.jsx')
+);
 import {
   fetchFolderContents,
   authenticateEditorPin,
@@ -29,10 +31,13 @@ import {
 } from './utils/fileHelpers.js';
 
 export default function App() {
-  // Navigasi Utama: 'files' (File Repository) | 'uas' (Simulasi UAS Quiz)
+  // Navigasi Utama: '/' ('files') | '/monitoring' ('monitoring')
   const [activeSection, setActiveSection] = useState(() => {
+    const path = window.location.pathname.toLowerCase();
     const params = new URLSearchParams(window.location.search);
-    return params.get('tab') === 'uas' ? 'uas' : 'files';
+    return path.startsWith('/monitoring') || params.get('tab') === 'monitoring'
+      ? 'monitoring'
+      : 'files';
   });
 
   // Preferensi Tema (Dark / Light) & Mode Tampilan (List / Grid)
@@ -152,19 +157,21 @@ export default function App() {
 
   const handleSectionChange = (section) => {
     setActiveSection(section);
-    const url = new URL(window.location.href);
-    if (section === 'uas') {
-      url.searchParams.set('tab', 'uas');
+    if (section === 'monitoring') {
+      window.history.pushState({}, '', '/monitoring');
     } else {
-      url.searchParams.delete('tab');
+      const folderId = currentFolder?.id;
+      const targetUrl = folderId && folderId !== 'root' ? `/?folder=${encodeURIComponent(folderId)}` : '/';
+      window.history.pushState({}, '', targetUrl);
     }
-    window.history.pushState({}, '', url.toString());
   };
 
   useEffect(() => {
     const handlePopState = () => {
+      const path = window.location.pathname.toLowerCase();
       const params = new URLSearchParams(window.location.search);
-      setActiveSection(params.get('tab') === 'uas' ? 'uas' : 'files');
+      const isMon = path.startsWith('/monitoring') || params.get('tab') === 'monitoring';
+      setActiveSection(isMon ? 'monitoring' : 'files');
       const folderParam = params.get('folder') || 'root';
       setActiveCategory('all');
       if (folderParam === 'root') {
@@ -671,18 +678,28 @@ export default function App() {
         id="main-repository-content"
         className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-4 px-4 py-5 sm:px-6 lg:px-8"
       >
-        {activeSection === 'uas' ? (
+        {activeSection === 'monitoring' ? (
           <Suspense
             fallback={
               <div className="surface-card flex flex-col items-center justify-center rounded-2xl py-20 text-center">
                 <Loader2 className="h-7 w-7 animate-spin text-lab-500" aria-hidden="true" />
                 <p className="mt-3 text-xs font-medium text-[var(--text-secondary)]">
-                  Menyiapkan Simulator UAS…
+                  Menyiapkan Domain Monitoring…
                 </p>
               </div>
             }
           >
-            <QuizPortal onNotify={addToast} />
+            <DomainMonitorPortal
+              isEditor={isEditor}
+              editorToken={editorToken}
+              onOpenAuthModal={() => {
+                lastFocusedElementRef.current = document.activeElement;
+                setIsAuthModalOpen(true);
+              }}
+              onAuthExpired={handleAuthExpired}
+              onNotify={addToast}
+              onCopyText={handleCopyText}
+            />
           </Suspense>
         ) : (
           <>
